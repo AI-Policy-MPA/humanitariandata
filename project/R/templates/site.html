@@ -188,6 +188,7 @@ a { color: var(--series-1); }
     <li><a href="#pilots">Syria and oPt</a></li>
     <li><a href="#alternatives">Alternatives</a></li>
     <li><a href="#criteria">Criteria</a></li>
+    <li><a href="#outcomes">Outcomes</a></li>
     <li><a href="#reproduce">Files and code</a></li>
     <li><a href="toolkit.html"><strong>Pilot OCHA toolkit →</strong></a></li>
   </ul>
@@ -391,7 +392,9 @@ a { color: var(--series-1); }
   <p class="src">Data: {{src_m_months}}</p>
 
   <h3>How many are in the SHCC record?</h3>
-  <p>The public SHCC file gives the date and oblast of each incident, but not the town (coordinates are withheld) or a description. So an attack found by the model can only be paired with an SHCC incident in the same oblast within a few days. In busy oblasts an SHCC incident falls near almost any date, so some pairs are chance. To measure that, the matching is repeated with every attack moved 7, 14, 21 and 28 days earlier and later: the share matched then is what chance alone gives.</p>
+  <p>Each attack found by the model is paired with an SHCC incident in the same oblast within a set number of days, closest dates first, each SHCC incident used once.</p>
+  <p><strong>Why the matches are compared with chance.</strong> The public SHCC file gives the date and oblast of each incident, but not the town (coordinates are withheld) or a description. A match therefore shows that a model attack and an SHCC incident fall in the same oblast on nearby dates, not that they are the same attack. Where SHCC records many incidents, different attacks pair up often: from 24 Feb to 31 Dec 2022, a period of {{m_period_days}} days, SHCC records {{m_busy}}, about one every {{m_busy_every}} days. A high match rate on its own could reflect how busy an oblast was rather than the model finding the attacks in the record.</p>
+  <p><strong>How chance is measured.</strong> The matching is run eight more times, with every attack moved 7, 14, 21 or 28 days earlier or later, and the share matched is averaged over the eight runs. A moved attack keeps its oblast and stays within four weeks of its real date, on the same day of the week, so it meets SHCC incidents about as often as a real attack in that place and period would. But it is too far from its own incident to match it, so whatever it matches is a different attack. The share matched with moved dates is the "by chance" share: the match rate expected from how busy each oblast was alone. In {{m_busy_areas}} it is about half ({{m_busy_chance}} within ±{{m_window}} day); across all {{m_events}} attacks, {{m_chance_pct}}. The gap between the actual share and the chance share is the evidence that the matches are real. Within ±7 days, a date moved by 7 days can still reach its own incident, so the chance share there is too high; ±{{m_window}} day is the main result.</p>
   <figure>
     <figcaption><strong>Share of the attacks found that match an SHCC incident</strong>, by how many days apart the dates may be · same oblast; each SHCC incident used once</figcaption>
     <div class="legend"><span style="--sw: var(--series-1)">Actual dates</span><span style="--sw: var(--series-2)">Dates moved by 1 to 4 weeks (chance)</span></div>
@@ -464,13 +467,20 @@ a { color: var(--series-1); }
   {{criteria_table}}
 </section>
 
+<section id="outcomes">
+  <p class="kicker">Projected outcomes</p>
+  <h2>How each alternative is likely to do</h2>
+  <p>{{outcomes_intro}}</p>
+  {{outcomes_table}}
+</section>
+
 <section id="reproduce">
   <p class="kicker">Files and code</p>
   <h2>Rebuild this page</h2>
   <p>Everything on this page is computed in R from files in the <a href="{{repo_url}}">repository</a> and public downloads, with no API keys. The README lists what each script needs.</p>
   <pre><code>{{install_code}}</code></pre>
   <pre><code>{{run_code}}</code></pre>
-  <p>Page: {{src_site}} fills {{src_template}}; the text of the question, problem, alternatives and criteria comes from {{src_readme}}.</p>
+  <p>Page: {{src_site}} fills {{src_template}}; the text of the question, problem, alternatives, criteria and projected outcomes comes from {{src_readme}}.</p>
   <div class="scroll"><table class="text">
     <thead><tr><th>Results file</th><th>What it holds</th></tr></thead>
     <tbody>

@@ -125,6 +125,12 @@ problem_html <- paste0("<p>", md_inline(problem), "</p>", collapse = "\n")
 alternatives <- md_table(section_lines("## Alternatives"))
 names(alternatives)[1] <- ""
 criteria <- md_table(section_lines("## Criteria"))
+# Projected outcomes: the intro sentence and the table, alternatives by criteria
+outcomes_lines <- section_lines("## Projected Outcomes")
+outcomes <- md_table(outcomes_lines)
+outcomes_intro <- str_trim(outcomes_lines[nzchar(str_trim(outcomes_lines)) & !str_detect(outcomes_lines, "^\\|")])
+# The README numbers its results; the page does not, so drop "(results 4 and 6)" and the like
+drop_result_refs <- function(df) mutate(df, across(everything(), \(x) str_remove_all(x, " \\(results? [0-9]+( and [0-9]+)?\\)")))
 not_yet <- grep("^\\*\\*Limits\\.\\*\\*", readme, value = TRUE)
 if (length(not_yet) != 1) stop("README has no single 'Limits' paragraph.")
 why <- section_lines("## Why UN OCHA")
@@ -390,6 +396,10 @@ m_match <- read_csv(file.path(pilot, "llm_match.csv"), show_col_types = FALSE) |
 m_month <- read_csv(file.path(pilot, "llm_by_month.csv"), show_col_types = FALSE)
 m_oblast <- read_csv(file.path(pilot, "llm_by_area.csv"), show_col_types = FALSE) |>
   rename(shcc_2022 = shcc)
+# The two oblasts with the most SHCC incidents, to show why matches are set
+# against chance: how often an incident falls there, and the chance match share
+m_busy <- slice_max(m_oblast, shcc_2022, n = 2, with_ties = FALSE)
+m_period_days <- as.numeric(as.Date("2022-12-31") - as.Date("2022-02-24")) + 1
 m_source <- read_csv(file.path(pilot, "llm_by_source.csv"), show_col_types = FALSE)
 m_time <- read_csv(file.path(pilot, "llm_timeliness.csv"), show_col_types = FALSE)
 m_hand <- read_csv(file.path(pilot, "llm_hand_code_check.csv"), show_col_types = FALSE, col_types = cols(rw_id = "c"))
@@ -435,7 +445,7 @@ m_hand_text <- sprintf(
   same_as_first, nrow(m_hand))
 tot_n <- function(a) sum(m_tot$agreement == a)
 m_tot_text <- sprintf(
-  "In the reports both methods read, the text pattern (result 3) found a WHO total of attacks on health care in %d reports. The model recorded a WHO total in %d of them, with the same number in %d. It also recorded a WHO total in %d reports the pattern missed.",
+  "In the reports both methods read, the text pattern found a WHO total of attacks on health care in %d reports. The model recorded a WHO total in %d of them, with the same number in %d. It also recorded a WHO total in %d reports the pattern missed.",
   tot_n("same count") + tot_n("different count") + tot_n("pattern only"),
   tot_n("same count") + tot_n("different count"), tot_n("same count"), tot_n("model only"))
 
@@ -507,7 +517,9 @@ values <- list(
   f_codebook = gh("project/docs/codebook_screen_v1.md"),
   f_extract = gh("project/docs/codebook_extract_v2.md"),
   alternatives_table = html_table(alternatives),
-  criteria_table = html_table(criteria),
+  criteria_table = html_table(drop_result_refs(criteria)),
+  outcomes_intro = md_inline(paste(outcomes_intro, collapse = " ")),
+  outcomes_table = html_table(drop_result_refs(outcomes)),
   pilots_table = html_table(record3), src_pilots = src_pilots, syr_text = syr_text, src_syr = src_syr,
   not_yet = md_inline(str_remove(not_yet, "^\\*\\*Limits\\.\\*\\* ")),
   counted_on = counted_on,
@@ -585,6 +597,11 @@ values <- list(
   m_same_day_pct = pct(m_match$share_events_matched[m_match$window_days == 0]),
   m_same_day_chance = pct(m_match$chance_share_events_matched[m_match$window_days == 0]),
   m_shcc_known = fmt_n(mm$shcc_2022_with_oblast),
+  m_period_days = fmt_n(m_period_days),
+  m_busy = paste(fmt_n(m_busy$shcc_2022), "incidents in", m_busy$area, collapse = " and "),
+  m_busy_every = paste(floor(m_period_days / max(m_busy$shcc_2022)), "to", ceiling(m_period_days / min(m_busy$shcc_2022))),
+  m_busy_areas = paste(m_busy$area, collapse = " and "),
+  m_busy_chance = paste(pct(m_busy$chance_share), collapse = " and "),
   m_shcc_cov = sprintf("%.0f%%", 100 * mm$share_shcc_matched),
   m_repeat = fmt_n(m_status("likely repeat of a matched attack")),
   m_possible = fmt_n(m_status("possibly in SHCC (no oblast)")),

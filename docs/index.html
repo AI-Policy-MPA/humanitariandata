@@ -188,6 +188,7 @@ a { color: var(--series-1); }
     <li><a href="#pilots">Syria and oPt</a></li>
     <li><a href="#alternatives">Alternatives</a></li>
     <li><a href="#criteria">Criteria</a></li>
+    <li><a href="#outcomes">Outcomes</a></li>
     <li><a href="#reproduce">Files and code</a></li>
     <li><a href="toolkit.html"><strong>Pilot OCHA toolkit →</strong></a></li>
   </ul>
@@ -197,7 +198,7 @@ a { color: var(--series-1); }
 <header>
   <p class="kicker">Policy analysis · Ukraine 2022, with Syria and the occupied Palestinian territory 2023</p>
   <h1>Attacks on health care: complete and current data for OCHA</h1>
-  <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · Audience: UN OCHA, in particular its Centre for Humanitarian Data · Page built 2 Dec 2026 from <a href="https://github.com/AI-Policy-MPA/humanitariandata">the project repository</a></p>
+  <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · Audience: UN OCHA, in particular its Centre for Humanitarian Data · Page built 3 Dec 2026 from <a href="https://github.com/AI-Policy-MPA/humanitariandata">the project repository</a></p>
 </header>
 
 <section id="summary">
@@ -394,7 +395,9 @@ a { color: var(--series-1); }
   <p class="src">Data: <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/output/ukr_2022/llm_by_month.csv"><code>llm_by_month.csv</code></a> · <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/R/11_match_shcc.R"><code>11_match_shcc.R</code></a></p>
 
   <h3>How many are in the SHCC record?</h3>
-  <p>The public SHCC file gives the date and oblast of each incident, but not the town (coordinates are withheld) or a description. So an attack found by the model can only be paired with an SHCC incident in the same oblast within a few days. In busy oblasts an SHCC incident falls near almost any date, so some pairs are chance. To measure that, the matching is repeated with every attack moved 7, 14, 21 and 28 days earlier and later: the share matched then is what chance alone gives.</p>
+  <p>Each attack found by the model is paired with an SHCC incident in the same oblast within a set number of days, closest dates first, each SHCC incident used once.</p>
+  <p><strong>Why the matches are compared with chance.</strong> The public SHCC file gives the date and oblast of each incident, but not the town (coordinates are withheld) or a description. A match therefore shows that a model attack and an SHCC incident fall in the same oblast on nearby dates, not that they are the same attack. Where SHCC records many incidents, different attacks pair up often: from 24 Feb to 31 Dec 2022, a period of 311 days, SHCC records 130 incidents in Donetsk and 125 incidents in Kharkiv, about one every 2 to 3 days. A high match rate on its own could reflect how busy an oblast was rather than the model finding the attacks in the record.</p>
+  <p><strong>How chance is measured.</strong> The matching is run eight more times, with every attack moved 7, 14, 21 or 28 days earlier or later, and the share matched is averaged over the eight runs. A moved attack keeps its oblast and stays within four weeks of its real date, on the same day of the week, so it meets SHCC incidents about as often as a real attack in that place and period would. But it is too far from its own incident to match it, so whatever it matches is a different attack. The share matched with moved dates is the "by chance" share: the match rate expected from how busy each oblast was alone. In Donetsk and Kharkiv it is about half (54% and 55% within ±1 day); across all 59 attacks, 43%. The gap between the actual share and the chance share is the evidence that the matches are real. Within ±7 days, a date moved by 7 days can still reach its own incident, so the chance share there is too high; ±1 day is the main result.</p>
   <figure>
     <figcaption><strong>Share of the attacks found that match an SHCC incident</strong>, by how many days apart the dates may be · same oblast; each SHCC incident used once</figcaption>
     <div class="legend"><span style="--sw: var(--series-1)">Actual dates</span><span style="--sw: var(--series-2)">Dates moved by 1 to 4 weeks (chance)</span></div>
@@ -437,7 +440,7 @@ a { color: var(--series-1); }
   <h3>Checks</h3>
   <ul class="findings">
     <li><strong>The 20 hand-coded reports.</strong> The model's codes for the 20 reports coded by hand agree with the hand codes on 17. It codes yes 1 of the 4 coded yes by hand, as in the hand-coding test, and gives the same code as the first run on these 20 reports for 20 of the 20 reports.</li>
-    <li><strong>WHO totals.</strong> In the reports both methods read, the text pattern (result 3) found a WHO total of attacks on health care in 57 reports. The model recorded a WHO total in 57 of them, with the same number in 52. It also recorded a WHO total in 67 reports the pattern missed.</li>
+    <li><strong>WHO totals.</strong> In the reports both methods read, the text pattern found a WHO total of attacks on health care in 57 reports. The model recorded a WHO total in 57 of them, with the same number in 52. It also recorded a WHO total in 67 reports the pattern missed.</li>
   </ul>
   <p class="src">Data: <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/output/ukr_2022/llm_hand_code_check.csv"><code>llm_hand_code_check.csv</code></a> · <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/output/ukr_2022/llm_totals_check.csv"><code>llm_totals_check.csv</code></a></p>
   <ul class="findings note">
@@ -488,11 +491,26 @@ a { color: var(--series-1); }
   <div class="scroll"><table class="text">
 <thead><tr><th>Criterion</th><th>Question</th><th>Measure</th><th>Evidence</th></tr></thead>
 <tbody>
-<tr><th scope="row">Completeness</th><td>Does the record include the attacks described in OCHA's own reports?</td><td>Share of incidents found in ReliefWeb reports that are not in the SHCC record</td><td>Ukraine 2022: 51 of the 59 attacks found match an SHCC incident (same oblast, ±1 day; 43% by chance), and they cover 7% of the SHCC incidents that give an oblast. Syria 2023: 9 of 12 match in the same month (36% by chance) (results 4 and 6)</td></tr>
-<tr><th scope="row">Timeliness</th><td>How soon after an attack is it in the record OCHA can use?</td><td>Days from the incident, or from the first ReliefWeb report, to entry in the SHCC record; growth of the published count after its first release</td><td>Entered by the end of the year: Ukraine 2022, 59%; Syria 2023, 79%; oPt 2023, 55%. Matched Ukraine attacks reached the first public release a median of 345 days after their first ReliefWeb report (results 1 and 5)</td></tr>
-<tr><th scope="row">Accuracy</th><td>Are the codes right?</td><td>Agreement with hand codes (recall and precision for <code>yes</code>); for incident details, agreement with SHCC's coding of the same attacks, against chance</td><td>Screening, 20 hand-coded reports: recall 0.25, precision 1.00. Details: health workers killed in 6 of the 9 matched attacks where SHCC records it (29% by chance); damage no better than chance (results 3 and 7)</td></tr>
+<tr><th scope="row">Completeness</th><td>Does the record include the attacks described in OCHA's own reports?</td><td>Share of incidents found in ReliefWeb reports that are not in the SHCC record</td><td>Ukraine 2022: 51 of the 59 attacks found match an SHCC incident (same oblast, ±1 day; 43% by chance), and they cover 7% of the SHCC incidents that give an oblast. Syria 2023: 9 of 12 match in the same month (36% by chance)</td></tr>
+<tr><th scope="row">Timeliness</th><td>How soon after an attack is it in the record OCHA can use?</td><td>Days from the incident, or from the first ReliefWeb report, to entry in the SHCC record; growth of the published count after its first release</td><td>Entered by the end of the year: Ukraine 2022, 59%; Syria 2023, 79%; oPt 2023, 55%. Matched Ukraine attacks reached the first public release a median of 345 days after their first ReliefWeb report</td></tr>
+<tr><th scope="row">Accuracy</th><td>Are the codes right?</td><td>Agreement with hand codes (recall and precision for <code>yes</code>); for incident details, agreement with SHCC's coding of the same attacks, against chance</td><td>Screening, 20 hand-coded reports: recall 0.25, precision 1.00. Details: health workers killed in 6 of the 9 matched attacks where SHCC records it (29% by chance); damage no better than chance</td></tr>
 <tr><th scope="row">Cost</th><td>What does coding cost?</td><td>Model cost per 1,000 reports; analyst time</td><td>$17.55 per 1,000 reports (hand-coding test, standard prices); about $7 per 1,000 with the Batch API: $11.45 for 1,583 Ukraine reports and $3.99 for 663 Syria reports</td></tr>
 <tr><th scope="row">Equity</th><td>Are some places missed more than others?</td><td>Model miss rate and record gaps in front-line and occupied areas, against the rest</td><td>Not measured in the pilots</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="outcomes">
+  <p class="kicker">Projected outcomes</p>
+  <h2>How each alternative is likely to do</h2>
+  <p>Each alternative is projected on each criterion from the results above. Cells marked <em>projection</em> are judgments drawn from those results; <em>not measured</em> marks what the pilots did not test.</p>
+  <div class="scroll"><table class="text">
+<thead><tr><th>Alternative</th><th>Completeness</th><th>Timeliness</th><th>Accuracy</th><th>Cost</th><th>Equity</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>A. Let present trends continue</strong></th><td>Most attacks found in ReliefWeb are already in the record: 51 of 59 in Ukraine (43% by chance) and 9 of 12 in Syria (36% by chance); 2 Ukraine attacks have no SHCC incident nearby</td><td>Entered by 31 Dec of the year: Ukraine 59%, Syria 79%, oPt 55%. Matched Ukraine attacks reached the first public release a median of 345 days after their first ReliefWeb report</td><td>Analysts' coding, the reference for the other alternatives</td><td>No new cost</td><td>Not measured</td></tr>
+<tr><th scope="row"><strong>B. More analysts</strong></th><td>Could add incidents from sources not coded now (<em>projection</em>)</td><td>Could shorten entry, a median of 189 days from attack to entry in Ukraine 2022, but not the time to each release (<em>projection</em>)</td><td>As A</td><td>Staff cost not estimated</td><td>Not measured</td></tr>
+<tr><th scope="row"><strong>C. Two-speed release</strong></th><td>No change</td><td>Matched Ukraine attacks were entered a median of 27 days after their first ReliefWeb report; a core record released soon after entry could make them public in about a month rather than about a year (<em>projection</em>)</td><td>Core fields only (date, first-level area, type of attack), which analysts already code</td><td>Low: a release standard on HDX, no new coding (<em>projection</em>)</td><td>Not measured</td></tr>
+<tr><th scope="row"><strong>D. Pool the sources</strong></th><td>Likely the largest gain: WHO's and Insecurity Insight's records shared 33 of 254 events in 2017 (Parada et al., 2023) (<em>projection</em>)</td><td>Slower at first, while a shared codebook and de-duplication are agreed (<em>projection</em>)</td><td>Depends on the shared codebook (not measured)</td><td>High: coordination across four organizations (not estimated)</td><td>Not measured</td></tr>
+<tr><th scope="row"><strong>E. AI-assisted coding to support analysts</strong></th><td>An early signal rather than more coverage: the attacks found in ReliefWeb cover 7% of SHCC's Ukraine 2022 incidents with an oblast and 20% of Syria's 2023 incidents with a governorate</td><td>The first ReliefWeb report came a median of 7 days after the attack, and each pilot year was coded in one batch run</td><td>Screening: precision 1.00, recall 0.25 on 20 hand-coded reports. Details: who was harmed well above chance; damage no better than chance</td><td>About $7 per 1,000 reports with the Batch API; analyst review time not measured</td><td>Not measured</td></tr>
 </tbody></table></div>
 </section>
 
@@ -508,7 +526,7 @@ Rscript R/11_match_shcc.R ukr
 Rscript R/11_match_shcc.R syr
 Rscript R/12_build_site.R
 Rscript R/13_build_toolkit.R</code></pre>
-  <p>Page: <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/R/12_build_site.R"><code>12_build_site.R</code></a> fills <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/R/templates/site.html"><code>site.html</code></a>; the text of the question, problem, alternatives and criteria comes from <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/README.md"><code>README.md</code></a>.</p>
+  <p>Page: <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/R/12_build_site.R"><code>12_build_site.R</code></a> fills <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/R/templates/site.html"><code>site.html</code></a>; the text of the question, problem, alternatives, criteria and projected outcomes comes from <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/README.md"><code>README.md</code></a>.</p>
   <div class="scroll"><table class="text">
     <thead><tr><th>Results file</th><th>What it holds</th></tr></thead>
     <tbody>
