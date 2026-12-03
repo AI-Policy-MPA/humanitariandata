@@ -1,0 +1,453 @@
+{
+  "type": "object",
+  "properties": {
+    "attack_hc": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "incidents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "incident_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incident_month": {
+            "type": "string"
+          },
+          "date_basis": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "worked_out",
+              "month_only",
+              "unknown"
+            ]
+          },
+          "country": {
+            "type": "string"
+          },
+          "admin1": {
+            "type": "string"
+          },
+          "settlement": {
+            "type": "string"
+          },
+          "facility_name": {
+            "type": "string"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "health_facility",
+                "health_transport",
+                "health_worker",
+                "patient",
+                "medical_supplies"
+              ]
+            }
+          },
+          "facility_type": {
+            "type": "string",
+            "enum": [
+              "hospital",
+              "primary_care",
+              "mobile_clinic",
+              "pharmacy",
+              "laboratory",
+              "medical_warehouse",
+              "medical_school",
+              "other",
+              "none"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "enum": [
+              "in_facility",
+              "near_facility",
+              "road_or_checkpoint",
+              "other_place",
+              "not_stated"
+            ]
+          },
+          "facility_harm": {
+            "type": "string",
+            "enum": [
+              "destroyed",
+              "damaged",
+              "none_or_unclear"
+            ]
+          },
+          "armed_entry": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "military_occupation": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "supplies_looted": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "transport_harm": {
+            "type": "string",
+            "enum": [
+              "destroyed",
+              "damaged",
+              "stolen_or_hijacked",
+              "none_or_unclear"
+            ]
+          },
+          "transport_n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emergency_services": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "children_or_maternity": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "utilities_hit": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "hw_killed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hw_injured": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hw_kidnapped": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hw_arrested": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patients_killed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patients_injured": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "others_killed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "others_injured": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "any_death": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not_stated"
+            ]
+          },
+          "weapon": {
+            "type": "string",
+            "enum": [
+              "air_strike",
+              "drone",
+              "missile",
+              "rocket",
+              "shelling_or_artillery",
+              "cluster_munition",
+              "mine_or_ied",
+              "unspecified_explosive",
+              "firearms",
+              "arson_or_other",
+              "no_direct_violence",
+              "not_stated"
+            ]
+          },
+          "perpetrator_type": {
+            "type": "string",
+            "enum": [
+              "state_military",
+              "state_police_or_security",
+              "state_authorities",
+              "non_state_armed_group",
+              "unidentified_armed_men",
+              "multiple",
+              "not_stated",
+              "non_conflict_actor"
+            ]
+          },
+          "perpetrator_name": {
+            "type": "string"
+          },
+          "intent_as_reported": {
+            "type": "string",
+            "enum": [
+              "deliberate",
+              "unintentional",
+              "disputed",
+              "not_stated"
+            ]
+          },
+          "intent_signs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "direct_hit",
+                "repeat_strike",
+                "double_tap",
+                "marked_or_notified",
+                "precision_weapon",
+                "military_use_claimed",
+                "warning_given"
+              ]
+            }
+          },
+          "service_impact": {
+            "type": "string",
+            "enum": [
+              "closed",
+              "partly_suspended",
+              "evacuated_or_patients_moved",
+              "continued",
+              "not_stated"
+            ]
+          },
+          "days_out_of_service": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "alleged"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "incident_date",
+          "incident_month",
+          "date_basis",
+          "country",
+          "admin1",
+          "settlement",
+          "facility_name",
+          "targets",
+          "facility_type",
+          "location",
+          "facility_harm",
+          "armed_entry",
+          "military_occupation",
+          "supplies_looted",
+          "transport_harm",
+          "transport_n",
+          "emergency_services",
+          "children_or_maternity",
+          "utilities_hit",
+          "hw_killed",
+          "hw_injured",
+          "hw_kidnapped",
+          "hw_arrested",
+          "patients_killed",
+          "patients_injured",
+          "others_killed",
+          "others_injured",
+          "any_death",
+          "weapon",
+          "perpetrator_type",
+          "perpetrator_name",
+          "intent_as_reported",
+          "intent_signs",
+          "service_impact",
+          "days_out_of_service",
+          "certainty",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "totals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "organisation": {
+            "type": "string",
+            "enum": [
+              "WHO",
+              "OHCHR",
+              "ministry_of_health",
+              "Insecurity_Insight_or_SHCC",
+              "Physicians_for_Human_Rights",
+              "other",
+              "not_stated"
+            ]
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "attacks_on_health_care",
+              "health_facilities_damaged_or_destroyed",
+              "health_workers_killed",
+              "health_workers_injured",
+              "other"
+            ]
+          },
+          "count": {
+            "type": "integer"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "country",
+          "organisation",
+          "measure",
+          "count",
+          "period_start",
+          "as_of"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "attack_hc",
+    "reason",
+    "incidents",
+    "totals"
+  ],
+  "additionalProperties": false
+}

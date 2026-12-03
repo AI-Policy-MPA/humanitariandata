@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilot OCHA toolkit: reading incident reports on attacks on health care</title>
+<meta name="description" content="A pilot toolkit that reads incident reports on attacks on health care and returns an incident card, checked against the SHCC record for Ukraine (2022) and Syria (2023).">
+<style>{{style}}
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+.card { border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; background: var(--plane); }
+.card h3 { margin: 2px 0 6px; font-size: 15px; }
+.card-when { font-size: 13px; color: var(--muted); margin: 0; }
+.card p { font-size: 14px; }
+.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; font-size: 13px; margin: 8px 0; }
+.card dt { color: var(--ink-2); }
+.card dd { margin: 0; }
+.steps { padding-left: 22px; }
+.steps li { margin: 6px 0; }
+.calc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0; }
+.calc input { font: inherit; width: 9em; padding: 5px 8px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.calc output { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+th .note { font-weight: 400; font-size: 12px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#summary">Skip to content</a>
+<nav class="toc" aria-label="Sections">
+  <ul>
+    <li><a href="index.html">← Ukraine pilot</a></li>
+    <li><a href="#summary">Toolkit</a></li>
+    <li><a href="#card">Incident card</a></li>
+    <li><a href="#record">The record</a></li>
+    <li><a href="#reading">Reading</a></li>
+    <li><a href="#checks">Checks</a></li>
+    <li><a href="#response">Response</a></li>
+    <li><a href="#inputs">What goes in</a></li>
+    <li><a href="#rerun">Rerun</a></li>
+    <li><a href="#limits">Limits</a></li>
+  </ul>
+</nav>
+<main>
+
+<header>
+  <p class="kicker">Pilot OCHA toolkit · Ukraine 2022 and Syria 2023</p>
+  <h1>Reading incident reports on attacks on health care: a pilot toolkit for OCHA</h1>
+  <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · For UN OCHA and its Centre for Humanitarian Data · Page built {{built_on}} from <a href="{{repo_url}}">the project repository</a></p>
+</header>
+
+<section id="summary">
+  <p class="kicker">What the toolkit does</p>
+  <p class="lede">The toolkit takes the text of an incident report and returns, for each attack on health care it describes, an <strong>incident card</strong>: was health care attacked, was anyone killed, who was harmed, were ambulances hit, who carried it out, what the report says about intent, and what happened to care. One codebook is used for every country. Each card is checked against the coded record that OCHA publishes on HDX, compiled by Insecurity Insight for the Safeguarding Health in Conflict Coalition (SHCC).</p>
+  <div class="tiles">
+    <div class="tile"><div class="tile-label">ReliefWeb reports read in two pilots</div><div class="tile-value">{{reports_total}}</div><div class="tile-sub">Ukraine {{ukr_reports}} (2022), Syria {{syr_reports}} (2023)</div></div>
+    <div class="tile"><div class="tile-label">Cost of reading them</div><div class="tile-value">{{cost_total}}</div><div class="tile-sub">about {{per_1000_all}} per 1,000 reports</div></div>
+    <div class="tile"><div class="tile-label">Attacks found, each as one card</div><div class="tile-value">{{events_total}}</div><div class="tile-sub">Ukraine {{ukr_events}}, Syria {{syr_events}}</div></div>
+    <div class="tile"><div class="tile-label">Ukraine: matched to SHCC within a day</div><div class="tile-value">{{ukr_day_share}}</div><div class="tile-sub">{{ukr_day_chance}} expected by chance alone</div></div>
+  </div>
+  <p>The toolkit has five parts. Each is an R script in the repository that runs for any country set up in {{f_countries}}.</p>
+  <div class="scroll"><table class="text">
+    <thead><tr><th>Part</th><th>Question it answers</th><th>Scripts</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1. Measure the record</th><td>How complete was the published SHCC record at each release, and how long after an attack was it entered?</td><td><code>R/07</code>, <code>R/08</code></td></tr>
+      <tr><th scope="row">2. Read the reports</th><td>Which reports describe a specific attack on health care, and what does each say about it?</td><td><code>R/05</code>, <code>R/09</code></td></tr>
+      <tr><th scope="row">3. Check against people</th><td>Does the model code reports as a person does? (20 reports coded by hand)</td><td><code>hand-coding/R/</code></td></tr>
+      <tr><th scope="row">4. Check against the record and chance</th><td>Are the attacks found in the SHCC record, more often than chance? Does the model code their details as SHCC does?</td><td><code>R/11</code></td></tr>
+      <tr><th scope="row">5. Inform response</th><td>What do the cards add that the public record does not hold: deaths, signs of intent, the effect on care, and the record of each force?</td><td><code>R/11</code>, this page</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="card">
+  <p class="kicker">The incident card</p>
+  <h2>One codebook for every country</h2>
+  <p>The model applies two codebooks to each report in one call. The screening codebook ({{f_screen}}, unchanged since the hand-coding test) asks whether the report describes at least one specific attack on health care. The extraction codebook ({{f_codebook}}) then lists each attack. Its fields follow the columns of the published SHCC data and the SHCC <em>Attacks Data Codebook</em> (2019), so each card can be compared with SHCC's coding; the fields that SHCC does not publish record what responders need to know. The model records only what the report says and never judges intent itself.</p>
+  <div class="scroll"><table class="text">
+    <thead><tr><th>Question on the card</th><th>Fields</th><th>Same as an SHCC column?</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">When and where</th><td>date (and how it was dated), country, first-level area, town, facility name</td><td>Date, Country, Admin 1; the town is not public (coordinates withheld)</td></tr>
+      <tr><th scope="row">Was health care attacked, and what was hit?</th><td>targets (facility, transport, health worker, patient, supplies), facility type, location, damage, armed entry, occupation, looting</td><td>Yes: location, damage, entry, occupation, access to medicines</td></tr>
+      <tr><th scope="row">Were ambulances hit?</th><td>transport destroyed, damaged or taken; number; emergency medical services attacked</td><td>Yes</td></tr>
+      <tr><th scope="row">Who was harmed?</th><td>health workers killed, injured, kidnapped, arrested; patients and others killed and injured; children's or maternity services; utilities</td><td>Health workers and services, yes; patients and others, no</td></tr>
+      <tr><th scope="row">Was anyone killed?</th><td>yes, no, or not stated</td><td>No</td></tr>
+      <tr><th scope="row">How, and by whom?</th><td>weapon; type of perpetrator (state, non-state, unidentified, multiple); the force as named</td><td>Yes</td></tr>
+      <tr><th scope="row">Intentional or not?</th><td>intent as the report states it; signs of intent the report states (the facility itself struck, struck before, a second strike on responders, marked or notified, precision weapon, military use claimed, warning given)</td><td>No</td></tr>
+      <tr><th scope="row">What happened to care?</th><td>closed, partly suspended, patients moved, continued; days out of service; whether the report presents the attack as alleged</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Example cards: Ukraine, 2022</h3>
+  <div class="cards">
+{{cards_ukr}}
+  </div>
+  <h3>Example cards: Syria, 2023</h3>
+  <div class="cards">
+{{cards_syr}}
+  </div>
+  <p class="note">Each card is the model's coding of the ReliefWeb reports of one attack, combined over every report of it; the summary is in the model's own words. "Signs of intent" lists what the reports state, including claims by a party, and is not a finding on intent. Cards were chosen to show the range of fields, not at random.</p>
+  <p class="src">Data: {{src_cards}}</p>
+</section>
+
+<section id="record">
+  <p class="kicker">Part 1 · Measure the record</p>
+  <h2>The published record arrives late and keeps growing</h2>
+  <p>Every release of the SHCC data on HDX that covers the pilot year was downloaded and compared with the current file. The pattern is the same in all three places: the first release holds well under the final count, and a large share of each year's incidents is entered after the year ends.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Pilot</th><th>First release</th><th class="num">Incidents then</th><th class="num">Incidents now</th><th class="num">Growth</th><th class="num">Entered by 31 Dec of the year</th><th class="num">Median days, attack to entry</th></tr></thead>
+    <tbody>
+{{record_rows}}
+    </tbody>
+  </table></div>
+  <p class="src">Data: {{src_record}}</p>
+  <ul class="findings">
+    <li><strong>Ukraine 2022.</strong> {{ukr_first_n}} incidents in the first release, {{ukr_now_n}} now; {{ukr_end_share}} were in the database by the end of 2022.</li>
+    <li><strong>Syria 2023.</strong> Small and unstable: {{syr_first_n}} incidents in the first release and {{syr_now_n}} now, and {{syr_dropped}} incidents in a later release are no longer in the current file. Incidents are entered quickly (median {{syr_lag}} days), but the record is small for a year in which ReliefWeb carried {{syr_reports}} English reports on Syria that mention health care.</li>
+    <li><strong>Occupied Palestinian territory 2023.</strong> {{pse_first_n}} incidents in the first release, {{pse_now_n}} now; {{pse_end_share}} were entered by the end of 2023. In the current file, {{gaza_n}} of the {{pse_2023}} incidents of 2023 are in the Gaza Strip, {{gaza_after}} of them from 7 October. Earlier releases give no area, so their Gaza share cannot be measured. No model run was made for oPt.</li>
+  </ul>
+  <p class="note">"Entered" is SHCC's own date of entry in the current file. Release dates are the dates HDX first published each file. A file named "2023–2025" for Syria holds only 2025 incidents and is left out; the oPt "2023–2025" file holds only part of 2023 and is labelled so in the data.</p>
+</section>
+
+<section id="reading">
+  <p class="kicker">Part 2 · Read the reports</p>
+  <h2>What the model found in the ReliefWeb reports</h2>
+  <p>The model ({{model}}, through the Anthropic Message Batches API, {{run_date}}) read every English ReliefWeb report on the pilot country and year with at least 50 words of page text that mentions health care.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Pilot</th><th class="num">Reports read</th><th class="num">Coded yes (a specific attack)</th><th class="num">Incidents listed</th><th class="num">Dated to the day</th><th class="num">Attacks, dated to the day</th><th class="num">Attacks, month only</th><th class="num">Cost</th><th class="num">Per 1,000 reports</th></tr></thead>
+    <tbody>
+{{runs_rows}}
+    </tbody>
+  </table></div>
+  <p class="src">Data: {{src_runs}}</p>
+  <p>An attack is counted once however many reports describe it. The two pilots differ in what the reports hold. In Ukraine, most reports of an attack date it to the day. In Syria, {{syr_yes}} reports describe a specific attack, but only {{syr_day_dated}} of the {{syr_incidents}} incidents they list are dated to the day. The others come from periodic summaries that give the month at best: {{syr_notday_ii}} of the {{syr_notday_n}} from Insecurity Insight's own monthly news briefs and the SHCC annual report, the rest mostly from monthly human rights reports and situation reports. So for Syria the toolkit works mainly at the level of the month, and partly reads SHCC's own publications back.</p>
+</section>
+
+<section id="checks">
+  <p class="kicker">Parts 3 and 4 · Checks</p>
+  <h2>Against people, against the record, against chance</h2>
+
+  <h3>Against people: 20 reports coded by hand</h3>
+  <p>Twenty Ukraine reports were coded by hand before any model output existed. The model agreed with the hand codes on {{hc_acc}} of them (accuracy), with precision {{hc_prec}} and recall {{hc_rec}}: every report it coded yes was yes by hand, but it found {{hc_tp}} of the {{hc_yes}} that were yes by hand. In the full Ukraine run, with the same screening codebook, the model's codes for these 20 reports agree with the hand codes on {{hand_agree}} of {{hand_n}}. The model is cautious: it misses some attacks rather than inventing them. No further hand coding was done for the toolkit.</p>
+  <p class="src">Data: {{src_hand}}</p>
+
+  <h3>Against the record and chance</h3>
+  <p>The public SHCC file gives the date and first-level area of each incident, but not the town or a description. An attack found by the model is matched to an SHCC incident in the same area within a day (attacks dated to the day) or in the same month (attacks dated to the month), each SHCC incident used once. To see how much of that is chance, the matching is repeated with the dates moved by 1 to 4 weeks (or 1 to 3 months).</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Pilot</th><th class="num">Dated to the day: matched within a day</th><th class="num">Share</th><th class="num">By chance</th><th class="num">All attacks: matched in the same month</th><th class="num">Share</th><th class="num">By chance</th></tr></thead>
+    <tbody>
+{{match_rows}}
+    </tbody>
+  </table></div>
+  <p class="src">Data: {{src_match}}</p>
+  <p>In Ukraine the day-level match is far above chance ({{ukr_day_share}} against {{ukr_day_chance}}); the month-level match is not informative there, because nearly every oblast has an SHCC incident in nearly every month ({{ukr_month_chance}} by chance). In Syria, where incidents are fewer, the month-level match is informative: {{syr_month_matched}} of {{syr_month_events}} attacks match ({{syr_month_share}}, against {{syr_month_chance}} by chance), and they cover {{syr_shcc_share}} of the {{syr_shcc_area}} SHCC incidents of 2023 with a governorate. The reports on ReliefWeb hold only a fraction of what SHCC records for Syria; SHCC draws on many sources besides ReliefWeb, such as partners, media and social media.</p>
+
+  <h3>Does the model code the details as SHCC does?</h3>
+  <p>For the matched attacks, each detail on the card is set beside the SHCC column for the same thing. For yes-or-no details the table shows, of the attacks where SHCC records the detail, how many the model's reports also show; and the same share for the pairs produced by moved dates, which is what base rates alone give. For who did it and the weapon, it shows agreement where both sources state one.</p>
+  <div class="scroll"><table>
+    <thead><tr><th rowspan="2">Detail</th><th colspan="2" class="num">Ukraine 2022, {{ukr_pairs}} attacks matched within a day</th><th colspan="2" class="num">Syria 2023, {{syr_pairs}} attacks matched in the same month</th></tr>
+    <tr><th class="num">Of SHCC's yes, model also yes</th><th class="num">By chance</th><th class="num">Of SHCC's yes, model also yes</th><th class="num">By chance</th></tr></thead>
+    <tbody>
+{{field_rows}}
+    </tbody>
+  </table></div>
+  <p class="src">Data: {{src_fields}} · {{src_match}}</p>
+  <ul class="findings">
+    <li><strong>Who was harmed is picked up well above chance.</strong> In Ukraine, of the matched attacks where SHCC records health workers killed, the model's reports say so for {{found_hw_killed}}; health workers injured, {{found_hw_injured}}; emergency medical services attacked, {{found_ems}}; children's or women's services hit, {{found_children}}.</li>
+    <li><strong>Damage is coded differently.</strong> Facility damaged or destroyed: {{found_damaged}}, no better than chance. SHCC codes destruction in {{ukr_destroyed_shcc}} of the matched attacks, the model in {{ukr_destroyed_model}}, and they agree on {{ukr_destroyed_both}}. The model codes damage only when a report says so; SHCC codes from more sources than ReliefWeb. Why the two differ is not yet known.</li>
+    <li><strong>Who did it.</strong> The reports name the perpetrator for {{ukr_perp_named}} of the {{ukr_pairs}} matched Ukraine attacks; SHCC attributes all of them. Where both name one, the group (state, non-state) agrees for {{ukr_perp_agree}}, but chance pairs agree as often ({{ukr_perp_chance}}), because almost all attacks in Ukraine are attributed to a state force, so this says little. The weapon group agrees for {{ukr_weapon_agree}} (by chance {{ukr_weapon_chance}}).</li>
+    <li><strong>Syria.</strong> Only {{syr_pairs}} matched attacks, paired by month, so the comparison is too small to judge.</li>
+  </ul>
+</section>
+
+<section id="response">
+  <p class="kicker">Part 5 · Inform response</p>
+  <h2>From cards to protection and access decisions</h2>
+  <p>The public SHCC file says what happened, where and when, and who did it. It does not publish whether patients or bystanders were killed, what the reports say about intent, or whether the facility kept working. The cards record these whenever a report states them.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Attacks whose reports state…</th><th class="num">Ukraine 2022 ({{resp_ukr_n}} attacks)</th><th class="num">Syria 2023 ({{resp_syr_n}} attacks)</th><th>In the public SHCC file?</th></tr></thead>
+    <tbody>
+{{resp_rows}}
+    </tbody>
+  </table></div>
+
+  <h3>The record of each force</h3>
+  <p>The policy brief behind this toolkit (written for MPA 2723 at Brown) argues that protection should match the kind of strike a facility is most likely to face. Physical protection (fortification, dispersal, concealment) is aimed at intentional strikes; humanitarian notification and deconfliction, which share facility locations with warring parties, are aimed at unintentional ones, and can backfire against a force that strikes on purpose. Its first recommendation is to judge, before sharing locations, whether a force's past strikes look deliberate or mistaken, using signs such as repeat strikes, precise weapons and strikes on notified sites (Briody et al. 2018). The cards collect exactly those signs, for each force, as reports state them.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Force named in the reports</th><th class="num">Attacks</th><th class="num">Any sign</th><th class="num">Facility itself struck</th><th class="num">Struck before</th><th class="num">Second strike on responders</th><th class="num">Marked or notified</th><th class="num">Precision weapon</th><th class="num">Military use claimed</th><th class="num">Reported deliberate</th><th class="num">Reported unintentional</th></tr></thead>
+    <tbody>
+{{force_rows}}
+    </tbody>
+  </table></div>
+  <p class="src">Data: {{src_resp}}</p>
+  <div class="scroll"><table class="text">
+    <thead><tr><th>If a force's record shows…</th><th>The brief's reading</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Repeat strikes on the same facilities, second strikes on responders, precision weapons</th><td>Signs of intentional strikes: physical protection (fortification, dispersal); be cautious about sharing locations with this force.</td></tr>
+      <tr><th scope="row">A strike on a marked or notified facility</th><td>Stop sending coordinates to that force, whose list of notified sites can become a list of targets; the strike calls for investigation.</td></tr>
+      <tr><th scope="row">Strikes described as mistakes, stray fire, facilities hit by attacks nearby</th><td>Signs of unintentional strikes: notification and deconfliction help, with fortification against blast and stray fire.</td></tr>
+      <tr><th scope="row">No clear signs</th><td>Fortify and notify, and keep watching the record.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="callout">The cards do not decide intent. A sign is what a report says; the force's own claims are recorded as claims. In Ukraine, {{ru_signs}} of the {{ru_events}} attacks attributed to Russian forces carry at least one sign, but most are "the facility itself was struck", which a mistaken strike can also produce; {{ru_repeat}} note an earlier strike on the same facility, {{ru_double}} a second strike on responders and {{ru_notified}} a marked or notified facility. Judging a force's record stays with analysts, who can read the reports linked from each card.</p>
+</section>
+
+<section id="inputs">
+  <p class="kicker">What goes in</p>
+  <h2>Which incident reports and files the toolkit can read</h2>
+  <p>The toolkit reads text. It needs the text of the report, its date and the country it is about; the codebook does the rest, whatever the source. What has been tested so far is narrower than what it could read.</p>
+  <div class="scroll"><table class="text">
+    <thead><tr><th>Input</th><th>Status</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">ReliefWeb report pages in English: news and press releases, situation reports, flash updates, analyses</th><td>Tested in both pilots</td><td>Read through the ReliefWeb API with the report's date, source and country. Only the page text was read: {{attach_share}} of the reports read also had an attached file, usually a PDF, that the model did not see. Median length {{words_median}} words.</td></tr>
+      <tr><th scope="row">Statements and alerts from UN agencies, NGOs, ministries of health and human rights groups, and news articles, as plain text</th><td>Should work; not tested outside ReliefWeb</td><td>The same codebook applies. Each text needs a date and a country. Many already reach ReliefWeb (OCHA, MSF, Human Rights Watch, OHCHR and the Syrian Network for Human Rights are among the sources of the attacks found).</td></tr>
+      <tr><th scope="row">PDF situation reports and attachments</th><td>Needs a text step</td><td>Convert to text first (for example with <code>pdftools</code> in R). Tables and maps in PDFs need checking; scanned PDFs need OCR.</td></tr>
+      <tr><th scope="row">Reports in Arabic, Ukrainian, Russian, French and other languages</th><td>Not yet tested</td><td>The model reads them, but the codebook was written and checked in English. A sample of cards should be checked by a reader of the language before use.</td></tr>
+      <tr><th scope="row">WHO SSA records, partner incident forms, field reports</th><td>Possible, with agreement of the owner</td><td>Structured records may already hold the fields; the toolkit would add the response fields. Confidential data should not be sent to an outside model without the owner's agreement and a data-protection review.</td></tr>
+      <tr><th scope="row">Reports that give only totals ("WHO has verified 136 attacks")</th><td>Read, but not as cards</td><td>Recorded as totals with the organisation, measure and period, not as incidents.</td></tr>
+      <tr><th scope="row">Social media posts, photos and videos</th><td>Out of scope</td><td>Unverified, often identify people, and need verification steps the toolkit does not have.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Report formats read in the pilots</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>ReliefWeb format</th><th class="num">Reports read</th><th class="num">Coded yes</th></tr></thead>
+    <tbody>
+{{format_rows}}
+    </tbody>
+  </table></div>
+  <p class="src">Data: {{src_runs}}</p>
+</section>
+
+<section id="rerun">
+  <p class="kicker">Rerun</p>
+  <h2>Run it for another country</h2>
+  <ol class="steps">
+    <li>Add the country to {{f_countries}}: its name, pilot year, the HDX dataset and resource ids of the current SHCC file and earlier releases, and, if area names vary in spelling, a function that gives one name per area.</li>
+    <li>Download the ReliefWeb reports for each year and flag the ones that mention health care: <code>Rscript R/02_reliefweb_pull.R syr 2023</code> (once per year), then <code>Rscript R/05_reliefweb_combine.R syr 2022 2026</code>.</li>
+    <li>Download the SHCC record and its releases, and measure them: <code>Rscript R/03_download_shcc.R syr</code>, <code>R/07_download_shcc_versions.R syr</code>, <code>R/08_shcc_versions.R syr</code>.</li>
+    <li>Estimate the cost, then read the reports: <code>Rscript R/09_code_reports_llm.R syr 2023 --estimate</code>, then <code>--submit</code> and <code>--collect --wait</code>. This needs an Anthropic API key in <code>~/.Renviron</code>; nothing else does.</li>
+    <li>Match to SHCC and compare the details: <code>Rscript R/11_match_shcc.R syr</code>. Then rebuild this page: <code>Rscript R/13_build_toolkit.R</code>.</li>
+  </ol>
+  <h3>What a run costs</h3>
+  <div class="calc">
+    <label for="n-reports">Reports to read</label>
+    <input id="n-reports" type="number" min="0" step="100" value="1000">
+    <output id="cost-out" for="n-reports"></output>
+  </div>
+  <p class="note">At the average cost per report of the two pilot runs (batch prices, with the codebook cached). Long reports cost more. The ReliefWeb download and the SHCC files are free.</p>
+</section>
+
+<section id="limits">
+  <p class="kicker">Limits</p>
+  <h2>What the pilot does not show</h2>
+  <ul class="findings">
+    <li><strong>One source.</strong> Only ReliefWeb was read. SHCC draws on many more sources, so SHCC incidents with no match are expected; the figures measure what ReliefWeb and a model add, not the completeness of SHCC.</li>
+    <li><strong>Partly circular.</strong> Insecurity Insight posts its own updates on ReliefWeb, so some attacks reach ReliefWeb through the organisation that compiles SHCC.</li>
+    <li><strong>Matching by date and area only.</strong> The public SHCC file has no town or description, so some pairs are chance; the moved-date baseline measures how many. The field comparison inherits this.</li>
+    <li><strong>How the cards are checked.</strong> The yes/no screening is checked against people on 20 reports coded by hand; the details on each card are checked against SHCC's analysts' coding of the same attacks (the field comparison above). Where reports give different figures, a card shows the range; the field comparison counts a detail as reported if any report of the attack gives it.</li>
+    <li><strong>Spelling.</strong> The same attack can appear twice when reports spell a town differently (Vilniansk and Vilnyansk); such pairs are flagged as likely repeats only when one of them matches SHCC.</li>
+    <li><strong>English page text.</strong> Attachments and other languages were not read.</li>
+    <li><strong>Intent.</strong> The cards record what reports say about intent and the signs they state. They are a starting point for an analyst's judgement, not a substitute for it, and the records they rest on may later be used for accountability.</li>
+  </ul>
+  <p>Page: {{src_page}} fills {{src_template}}. Repository: <a href="{{repo_url}}">{{repo_url}}</a> · Website: <a href="{{site_url}}">{{site_url}}</a></p>
+</section>
+
+<footer>
+  <p><strong>Sources</strong></p>
+  <ul>
+    <li>ReliefWeb (OCHA), API version 2, reports with primary country Ukraine (2022) and Syria (2023).</li>
+    <li>Insecurity Insight, attacks on health care incident data for Ukraine, Syria and the occupied Palestinian territory, 2016 to 2026, and earlier releases, Humanitarian Data Exchange, CC BY-SA.</li>
+    <li>Safeguarding Health in Conflict Coalition and Insecurity Insight, <a href="https://www.insecurityinsight.org/wp-content/uploads/2019/05/2018-SHCC-Attacks-Data-Codebook-v-May-2019.pdf"><em>Attacks Data Codebook</em></a>, version May 2019.</li>
+    <li>Carolyn Briody et al., "Review of Attacks on Health Care Facilities in Six Conflicts of the Past Three Decades," <em>Conflict and Health</em> 12 (2018), <a href="https://doi.org/10.1186/s13031-018-0152-2">doi:10.1186/s13031-018-0152-2</a>.</li>
+    <li>S. Mangalesh, <em>Healthcare Under Fire: Protecting Health Facilities from Intentional and Unintentional Strikes in Armed Conflict</em>, policy brief, MPA 2723, Brown University, 2026 (Table 1).</li>
+  </ul>
+</footer>
+
+</main>
+<script id="calc-data" type="application/json">{{calc_json}}</script>
+<script>
+(function () {
+  const C = JSON.parse(document.getElementById("calc-data").textContent);
+  const input = document.getElementById("n-reports"), out = document.getElementById("cost-out");
+  function update() {
+    const n = Math.max(0, Number(input.value) || 0);
+    out.textContent = "about $" + (n * C.per_report).toFixed(2);
+  }
+  input.addEventListener("input", update);
+  update();
+})();
+</script>
+</body>
+</html>

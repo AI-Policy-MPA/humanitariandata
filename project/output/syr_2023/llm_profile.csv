@@ -1,0 +1,24 @@
+field,value,label,model_events,model_share,shcc_incidents,shcc_share
+perp,state,"Who did it (state, non-state, multiple): state",12,0.4166666666666667,48,0.7291666666666666
+perp,non_state,"Who did it (state, non-state, multiple): non_state",12,0,48,0.20833333333333334
+perp,multiple,"Who did it (state, non-state, multiple): multiple",12,0,48,0.041666666666666664
+perp,unknown,"Who did it (state, non-state, multiple): unknown",12,0.5833333333333334,48,0.020833333333333332
+weapon,explosive,"Weapon (explosive, firearms, other or none): explosive",12,0.5,48,0.5625
+weapon,firearms,"Weapon (explosive, firearms, other or none): firearms",12,0.08333333333333333,48,0.4375
+weapon,other_or_none,"Weapon (explosive, firearms, other or none): other_or_none",12,0.08333333333333333,48,0
+weapon,unknown,"Weapon (explosive, firearms, other or none): unknown",12,0.3333333333333333,48,0
+in_facility,yes,Attack at a health facility,12,0.5,48,0.6458333333333334
+near,yes,Facility hit by an attack nearby,12,0.08333333333333333,48,0.020833333333333332
+damaged,yes,Facility damaged or destroyed,12,0.5833333333333334,48,0.375
+destroyed,yes,Facility destroyed,12,0.25,48,0.08333333333333333
+entry,yes,Armed entry into a facility,12,0,48,0.10416666666666667
+occupation,yes,Facility occupied,12,0,48,0.020833333333333332
+transport,yes,Ambulance or health transport hit or taken,12,0,48,0.125
+supplies,yes,Supplies looted (model); access to medicines affected (SHCC),12,0,48,0.0625
+hw_killed,yes,Health workers killed,12,0.16666666666666666,48,0.14583333333333334
+hw_injured,yes,Health workers injured,12,0.08333333333333333,48,0.08333333333333333
+hw_kidnapped,yes,Health workers kidnapped,12,0,48,0.0625
+hw_arrested,yes,Health workers arrested,12,0,48,0.14583333333333334
+ems,yes,Emergency medical services attacked,12,0,48,0
+children,yes,Children's or women's health services hit,12,0,48,0.020833333333333332
+utilities,yes,"Hospital power, water or heating hit",12,0,48,0.020833333333333332

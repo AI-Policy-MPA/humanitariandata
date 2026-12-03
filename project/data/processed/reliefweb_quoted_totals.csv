@@ -1,0 +1,96 @@
+rw_id,date_original,date_created,source,organisation,measure,qualifier,count,url
+3825596,2022-03-09,2022-03-10,GCR2P,WHO,attacks on health care,at least,20,https://reliefweb.int/node/3825596
+3825772,2022-03-09,2022-03-10,PHR,WHO,attacks on health care,at least,18,https://reliefweb.int/node/3825772
+3826045,2022-03-10,2022-03-10,OCHA,WHO,attacks on health facilities,at least,24,https://reliefweb.int/node/3826045
+3826475,2022-03-11,2022-03-11,UN DPPA,WHO,attacks on health facilities,,26,https://reliefweb.int/node/3826475
+3826512,2022-03-12,2022-03-12,UN SC,WHO,attacks on health facilities,,26,https://reliefweb.int/node/3826512
+3826694,2022-03-13,2022-03-13,UNFPA; WHO; UNICEF,WHO,attacks on health care,,31,https://reliefweb.int/node/3826694
+3826751,2022-03-14,2022-03-14,WHO,WHO,attacks on health care,,31,https://reliefweb.int/node/3826751
+3828108,2022-03-16,2022-03-17,GCR2P,WHO,attacks on health care,at least,43,https://reliefweb.int/node/3828108
+3828532,2022-03-17,2022-03-17,SCR,WHO,attacks on health care,,49,https://reliefweb.int/node/3828532
+3828574,2022-03-17,2022-03-17,WHO,WHO,attacks on health care,,43,https://reliefweb.int/node/3828574
+3828590,2022-03-17,2022-03-17,WHO,WHO,attacks on health care,,43,https://reliefweb.int/node/3828590
+3828605,2022-03-17,2022-03-17,UN SC,WHO,attacks on health care,,43,https://reliefweb.int/node/3828605
+3828686,2022-03-17,2022-03-18,UNCT Ukraine,WHO,attacks on health care,,43,https://reliefweb.int/node/3828686
+3829617,2022-03-21,2022-03-21,UN DGC,WHO,attacks on health care,,52,https://reliefweb.int/node/3829617
+3830070,2022-03-21,2022-03-22,UNCT Ukraine,WHO,attacks on health care,,52,https://reliefweb.int/node/3830070
+3830351,2022-03-22,2022-03-23,Direct Relief,WHO,attacks on health facilities,,49,https://reliefweb.int/node/3830351
+3830421,2022-03-23,2022-03-23,WHO,WHO,attacks on health care,,64,https://reliefweb.int/node/3830421
+3830598,2022-03-23,2022-03-23,Direct Relief,WHO,attacks on health facilities,,62,https://reliefweb.int/node/3830598
+3830608,2022-03-23,2022-03-24,OCHA,WHO,attacks on health care,,64,https://reliefweb.int/node/3830608
+3830726,2022-03-24,2022-03-24,UNCT Ukraine,WHO,attacks on health facilities,,64,https://reliefweb.int/node/3830726
+3831005,2022-03-24,2022-03-24,WHO,WHO,attacks on health care,,64,https://reliefweb.int/node/3831005
+3831062,2022-03-24,2022-03-25,UN GA,not stated,attacks on health care,,52,https://reliefweb.int/node/3831062
+3842266,2022-03-24,2022-03-24,HOPE,WHO,attacks on health facilities,at least,64,https://reliefweb.int/node/3842266
+3831265,2022-03-25,2022-03-25,Insecurity Insight,WHO,attacks on health care,,72,https://reliefweb.int/node/3831265
+3832473,2022-03-29,2022-03-30,UN SC,not stated,attacks on health facilities,,73,https://reliefweb.int/node/3832473
+3832930,2022-03-30,2022-03-30,UNHCR,WHO,attacks on health care,some,65,https://reliefweb.int/node/3832930
+3833621,2022-04-01,2022-04-01,World Vision,WHO,attacks on health care,,74,https://reliefweb.int/node/3833621
+3834825,2022-04-05,2022-04-05,UN DPPA,WHO,attacks on health care,,85,https://reliefweb.int/node/3834825
+3835334,2022-04-06,2022-04-06,OCHA,not stated,attacks on health care,,90,https://reliefweb.int/node/3835334
+3835320,2022-04-07,2022-04-06,HA,WHO,attacks on health care,,77,https://reliefweb.int/node/3835320
+3835721,2022-04-07,2022-04-07,WHO,WHO,attacks on health care,,91,https://reliefweb.int/node/3835721
+3835782,2022-04-07,2022-04-07,WHO,WHO,attacks on health care,more than,100,https://reliefweb.int/node/3835782
+3836101,2022-04-08,2022-04-08,DFS,not stated,attacks on health care,,85,https://reliefweb.int/node/3836101
+3836163,2022-04-08,2022-04-08,UN News,WHO,attacks on health care,more than,100,https://reliefweb.int/node/3836163
+3837481,2022-04-13,2022-04-13,Insecurity Insight,WHO,attacks on health care,,103,https://reliefweb.int/node/3837481
+3837775,2022-04-13,2022-04-14,UNAIDS,WHO,attacks on health facilities,more than,100,https://reliefweb.int/node/3837775
+3838067,2022-04-14,2022-04-14,UNHCR; Protection Cluster,WHO,attacks on health care,more than,100,https://reliefweb.int/node/3838067
+3838251,2022-04-15,2022-04-15,UNICEF,WHO,attacks on health care,at least,119,https://reliefweb.int/node/3838251
+3838652,2022-04-18,2022-04-18,UN DGC,WHO,attacks on health care,,136,https://reliefweb.int/node/3838652
+3840065,2022-04-22,2022-04-22,WHO,WHO,attacks on health care,,162,https://reliefweb.int/node/3840065
+3840411,2022-04-23,2022-04-23,UNICEF,not stated,attacks on health care,,150,https://reliefweb.int/node/3840411
+3840886,2022-04-25,2022-04-25,Govt. UK,not stated,attacks on health care,more than,130,https://reliefweb.int/node/3840886
+3844083,2022-05-05,2022-05-05,WHO,WHO,attacks on health care,,191,https://reliefweb.int/node/3844083
+3844525,2022-05-06,2022-05-06,IPS,WHO,attacks on health care,,186,https://reliefweb.int/node/3844525
+3844659,2022-05-07,2022-05-08,WHO,WHO,attacks on health care,,200,https://reliefweb.int/node/3844659
+3846283,2022-05-12,2022-05-12,WHO,WHO,attacks on health care,,200,https://reliefweb.int/node/3846283
+3846827,2022-05-13,2022-05-13,USAID,WHO,attacks on health facilities,more than,210,https://reliefweb.int/node/3846827
+3847969,2022-05-17,2022-05-17,WHO,WHO,attacks on health care,,226,https://reliefweb.int/node/3847969
+3848236,2022-05-18,2022-05-18,WHO,WHO,attacks on health care,over,200,https://reliefweb.int/node/3848236
+3849362,2022-05-22,2022-05-22,UNICEF,WHO,attacks on health care,,235,https://reliefweb.int/node/3849362
+3849362,2022-05-22,2022-05-22,UNICEF,not stated,attacks on health care,,235,https://reliefweb.int/node/3849362
+3853066,2022-06-02,2022-06-02,WHO,WHO,attacks on health care,,269,https://reliefweb.int/node/3853066
+3853272,2022-06-03,2022-06-03,WHO,WHO,attacks on health care,over,260,https://reliefweb.int/node/3853272
+3856952,2022-06-15,2022-06-15,UNICEF,not stated,attacks on health care,at least,256,https://reliefweb.int/node/3856952
+3857476,2022-06-16,2022-06-16,WHO,WHO,attacks on health care,,295,https://reliefweb.int/node/3857476
+3860742,2022-06-27,2022-06-28,UNOPS,WHO,attacks on health facilities,more than,260,https://reliefweb.int/node/3860742
+3861142,2022-06-28,2022-06-28,UN DPPA,WHO,attacks on health care,,323,https://reliefweb.int/node/3861142
+3861169,2022-06-28,2022-06-29,UN SC,WHO,attacks on health care,,323,https://reliefweb.int/node/3861169
+3866246,2022-07-14,2022-07-14,WHO,WHO,attacks on health care,,382,https://reliefweb.int/node/3866246
+3871736,2022-08-01,2022-08-01,Health Cluster; WHO,WHO,attacks on health care,,414,https://reliefweb.int/node/3871736
+3875662,2022-08-11,2022-08-11,WHO,WHO,attacks on health care,,445,https://reliefweb.int/node/3875662
+3879564,2022-08-24,2022-08-24,UNFPA,WHO,attacks on health facilities,,473,https://reliefweb.int/node/3879564
+3882804,2022-09-02,2022-09-02,PHR,Insecurity Insight and partners,attacks on health care,,503,https://reliefweb.int/node/3882804
+3882804,2022-09-02,2022-09-02,PHR,WHO,attacks on health care,at least,500,https://reliefweb.int/node/3882804
+3882828,2022-09-02,2022-09-02,WHO,WHO,attacks on health care,over,500,https://reliefweb.int/node/3882828
+3884681,2022-09-08,2022-09-08,UNFPA,WHO,attacks on health facilities,,503,https://reliefweb.int/node/3884681
+3885679,2022-09-12,2022-09-12,UNFPA,WHO,attacks on health facilities,more than,530,https://reliefweb.int/node/3885679
+3886673,2022-09-13,2022-09-15,UNCT Ukraine,WHO,attacks on health facilities,more than,530,https://reliefweb.int/node/3886673
+4119772,2022-09-15,2022-09-15,OCHA,WHO,attacks on health facilities,more than,260,https://reliefweb.int/node/4119772
+3888975,2022-09-22,2022-09-22,Insecurity Insight; PHR,WHO,attacks on health care,,500,https://reliefweb.int/node/3888975
+4070214,2022-09-27,2022-09-27,WHO,WHO,attacks on health care,,516,https://reliefweb.int/node/4070214
+3898967,2022-10-21,2022-10-21,OCHA; UN RC/HC Ukraine,WHO,attacks on health care,over,630,https://reliefweb.int/node/3898967
+3898996,2022-10-21,2022-10-22,UN SC,WHO,attacks on health care,over,630,https://reliefweb.int/node/3898996
+4070212,2022-11-04,2022-11-04,WHO,WHO,attacks on health care,,600,https://reliefweb.int/node/4070212
+3905128,2022-11-09,2022-11-09,WHO,WHO,attacks on health care,,600,https://reliefweb.int/node/3905128
+3912786,2022-12-02,2022-12-02,WHO,WHO,attacks on health care,,681,https://reliefweb.int/node/3912786
+4070210,2022-12-02,2022-12-02,WHO,WHO,attacks on health care,,681,https://reliefweb.int/node/4070210
+3913020,2022-12-04,2022-12-04,SAMS,WHO,attacks on health care,over,700,https://reliefweb.int/node/3913020
+3913690,2022-12-06,2022-12-06,OCHA,WHO,attacks on health care,at least,715,https://reliefweb.int/node/3913690
+3913802,2022-12-06,2022-12-06,UN SC,WHO,attacks on health care,at least,715,https://reliefweb.int/node/3913802
+3917594,2022-12-19,2022-12-19,HRW,WHO,attacks on health care,more than,715,https://reliefweb.int/node/3917594
+3924033,2023-01-13,2023-01-14,UN SC,not stated,attacks on health care,,745,https://reliefweb.int/node/3924033
+3925503,2023-01-19,2023-01-19,WHO,WHO,attacks on health care,,745,https://reliefweb.int/node/3925503
+3928046,2023-01-27,2023-01-27,IPS,WHO,attacks on health care,,747,https://reliefweb.int/node/3928046
+3932604,2023-02-10,2023-02-10,OCHA,WHO,attacks on health care,,763,https://reliefweb.int/node/3932604
+4119819,2023-02-10,2023-02-10,OCHA,WHO,attacks on health facilities,more than,260,https://reliefweb.int/node/4119819
+3933280,2023-02-15,2023-02-15,UNHCR; OCHA,WHO,attacks on health care,,745,https://reliefweb.int/node/3933280
+3935310,2023-02-20,2023-02-20,CIVIC,not stated,attacks on health care,more than,760,https://reliefweb.int/node/3935310
+3935589,2023-02-20,2023-02-20,UNFPA,not stated,attacks on health care,,780,https://reliefweb.int/node/3935589
+3936040,2023-02-21,2023-02-21,Insecurity Insight; PHR,Insecurity Insight and partners,attacks on health care,at least,707,https://reliefweb.int/node/3936040
+3936091,2023-02-21,2023-02-21,HPIC,not stated,attacks on health care,,747,https://reliefweb.int/node/3936091
+3937207,2023-02-22,2023-02-24,GCR2P,WHO,attacks on health care,over,800,https://reliefweb.int/node/3937207
+3937341,2023-02-24,2023-02-24,HRW,not stated,attacks on health facilities,,700,https://reliefweb.int/node/3937341
+3937554,2023-02-24,2023-02-24,UNFPA,not stated,attacks on health facilities,more than,760,https://reliefweb.int/node/3937554
+3937594,2023-02-24,2023-02-24,UN SG,WHO,attacks on health care,over,700,https://reliefweb.int/node/3937594

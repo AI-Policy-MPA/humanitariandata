@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# R
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Original source data stays local by default.
+# If a dataset is public and its license allows sharing, remove this line
+# (or add a "!data/raw/<file>" line below it) so it is pushed to GitHub.
+# Applies to every data/raw/ folder (project and weekly folders).
+**/data/raw/*
+!**/data/raw/.gitkeep
+
+# Reading sheets with full ReliefWeb report text. The text belongs to its
+# original sources, so it stays local (README, Analysis Plan).
+**/output/local/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Incident rows taken from the SHCC files, rebuilt by project/R/08_shcc_versions.R
+project/data/processed/shcc_*_incidents.csv

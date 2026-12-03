@@ -3,13 +3,16 @@
 Applied AI for Public Policy, Fall 2026 (Prof. Han Zhang).
 Shwetha Mangalesh
 
+**Website:** <https://ai-policy-mpa.github.io/humanitariandata/> (Ukraine pilot) and <https://ai-policy-mpa.github.io/humanitariandata/toolkit.html> (Pilot OCHA toolkit), built from this repository by `project/R/12_build_site.R` and `project/R/13_build_toolkit.R`
+
 ## Summary
 
 | | |
 |---|---|
 | **Policy question** | How can the UN Office for the Coordination of Humanitarian Affairs (OCHA) obtain complete and current data on attacks on health care to guide humanitarian response decisions? |
 | **Audience** | UN OCHA, in particular its Centre for Humanitarian Data |
-| **Data** | Incident data on attacks on health care from the Safeguarding Health in Conflict Coalition (SHCC) and the WHO Surveillance System for Attacks on Health Care (SSA), ACLED and the Aid Worker Security Database |
+| **Data** | Original reports posted on ReliefWeb, OCHA's own information service, read and coded with a language model; compared with the coded incident records of the Safeguarding Health in Conflict Coalition (SHCC) and the WHO Surveillance System for Attacks on Health Care (SSA) |
+| **Pilot** | Ukraine, 2022; extended to Syria, 2023, and, for the release history of the SHCC record only, the occupied Palestinian territory (oPt), 2023 |
 | **End Goal** | A web page for OCHA, and this repository with open-source code, and data where licenses allow, to re-run the analysis and simulations |
 
 ## Problem Statement
@@ -20,17 +23,21 @@ Source: Safeguarding Health in Conflict Coalition and Insecurity Insight (2025),
 
 ## Why UN OCHA
 
-OCHA coordinates the humanitarian response that these data are meant to inform. Its Centre for Humanitarian Data runs the [Humanitarian Data Exchange](https://data.humdata.org/), where the SHCC incident data are published. OCHA does not collect these data. It depends on SHCC, WHO, and others to record attacks, and it uses what they record to make decisions.
+OCHA coordinates the humanitarian response that these data are meant to inform. Its Centre for Humanitarian Data runs the [Humanitarian Data Exchange](https://data.humdata.org/), where the SHCC incident data are published. OCHA does not collect these data. It depends on SHCC, WHO, and others to record attacks, and it uses what they record to make decisions. OCHA also runs [ReliefWeb](https://reliefweb.int), which collects reports from humanitarian agencies, UN missions, NGOs and news outlets. This gives OCHA direct access to report text that can be screened for attacks on health care.
 
 ## Data Sources and Evidence
 
 | Source | What it contains | Utility |
 |---|---|---|
-| [Insecurity Insight, SHCC attacks on health care data](https://data.humdata.org/dataset/shcchealthcare-dataset) | Incident records of attacks on health care in conflict-affected countries, coded by analysts | Main dataset; the analysts' coding is the reference standard |
-| WHO SSA [dashboard](https://extranet.who.int/ssa/) and [methodology](https://www.who.int/publications/i/item/surveillance-system-for-attacks-on-health-care-(-ssa)) | Attacks recorded and verified by WHO | Second main source; compared with SHCC |
-| [ACLED](https://acleddata.com) | Armed conflict event data | Cross-check |
+| [ReliefWeb](https://reliefweb.int) (OCHA) | Full text of situation reports, flash updates, agency statements and news reports, searchable by country and date. All reports are downloaded through the [ReliefWeb API](https://apidoc.reliefweb.int/) (version 2), which needs an approved app name; the public RSS feed returns only the most recent reports. | Main text source: the reports the model reads and codes |
+| [Insecurity Insight, SHCC attacks on health care data](https://data.humdata.org/dataset/shcchealthcare-dataset) | Incident records of attacks on health care in conflict-affected countries, coded by analysts, with the date each incident was entered | Comparison: which incidents found in the reports are already in the coded record, and how long after the report they were entered |
+| Insecurity Insight country data on HDX: [Ukraine](https://data.humdata.org/dataset/ukraine-data-on-attacks-on-aid-operations-education-health-and-protection), [Syria](https://data.humdata.org/dataset/syria-violent-and-threatening-incidents-against-healthcare), [occupied Palestinian territory](https://data.humdata.org/dataset/opt-violent-and-threatening-incidents-against-healthcare) | The same incident records: the current file and each earlier release covering the pilot year (listed in `project/R/countries.R`) | Comparison: how the published record changed after the year ended |
+| WHO SSA [dashboard](https://extranet.who.int/ssa/) and [methodology](https://www.who.int/publications/i/item/surveillance-system-for-attacks-on-health-care-(-ssa)) | Attacks recorded and verified by WHO | Second comparison, at the level of counts. WHO's running totals for Ukraine are taken from the ReliefWeb reports that quoted them at the time |
 | [Aid Worker Security Database](https://humanitarianoutcomes.org/AWSD-codebook) | Major incidents of violence against aid workers | Cross-check for incidents involving health workers |
 
+ACLED is not used. Its licence (section 7.1) bars using ACLED content to test AI systems without written permission.
+
+**Why original reports.** In an earlier test I had a model code the perpetrator of 48 incidents in the SHCC Colombia file for 2022 to 2024, using the "Event Description" field. The model matched the analysts in 38 of 48 incidents. But those descriptions are the analysts' own short summaries, with details removed before publication, and in two incidents the analysts coded an armed actor where the summary names none. Coding the summaries shows whether a model can copy the analysts. It does not test the step that limits capacity, which is reading the reports themselves. This project therefore codes the reports.
 
 **The sources record different attacks.** Parada and colleagues compared WHO's records of attacks on health care in 2017 with Insecurity Insight's Security in Numbers Database. Of 254 unique events, only 33 appeared in both datasets (12.9%), and 22 of 31 countries had no overlap at all. The authors conclude that the minimal overlap suggests significant under-reporting of attacks on health care. 
 
@@ -50,8 +57,138 @@ Each alternative is an action OCHA could potentially take. Alternative A is the 
 | B | More analysts | OCHA funds, or mobilizes donor funding for, additional coding staff at Insecurity Insight (SHCC) and WHO SSA. | Timeliness |
 | C | Two-speed release | OCHA sets a standard on HDX for publishing a short core record of each incident (date, location, type of attack) soon after it is reported, with the full coding released later. | Timeliness |
 | D | Pool the sources | OCHA convenes SHCC, WHO SSA, ACLED, and the Aid Worker Security Database to adopt a shared codebook and publish one merged, de-duplicated dataset on HDX. | Completeness |
-| E | AI-assisted coding to support analysts | OCHA's Centre for Humanitarian Data pilots a shared tool in which a language model drafts the codes for each incident report and analysts review and correct them. | Timeliness |
+| E | AI-assisted coding to support analysts | OCHA's Centre for Humanitarian Data pilots a shared tool in which a language model screens incoming ReliefWeb reports for attacks on health care, drafts the codes for each incident, and analysts review and correct them. | Timeliness, Completeness |
 
+## Criteria
+
+Each alternative is judged on the criteria below. Completeness, timeliness and accuracy are the measures of the Analysis Plan; cost comes from the hand-coding test, and equity from a review of who the coding could miss.
+
+| Criterion | Question | Measure | Evidence |
+|---|---|---|---|
+| Completeness | Does the record include the attacks described in OCHA's own reports? | Share of incidents found in ReliefWeb reports that are not in the SHCC record | Ukraine 2022: 51 of the 59 attacks found match an SHCC incident (same oblast, ±1 day; 43% by chance), and they cover 7% of the SHCC incidents that give an oblast. Syria 2023: 9 of 12 match in the same month (36% by chance) (results 4 and 6) |
+| Timeliness | How soon after an attack is it in the record OCHA can use? | Days from the incident, or from the first ReliefWeb report, to entry in the SHCC record; growth of the published count after its first release | Entered by the end of the year: Ukraine 2022, 59%; Syria 2023, 79%; oPt 2023, 55%. Matched Ukraine attacks reached the first public release a median of 345 days after their first ReliefWeb report (results 1 and 5) |
+| Accuracy | Are the codes right? | Agreement with hand codes (recall and precision for `yes`); for incident details, agreement with SHCC's coding of the same attacks, against chance | Screening, 20 hand-coded reports: recall 0.25, precision 1.00. Details: health workers killed in 6 of the 9 matched attacks where SHCC records it (29% by chance); damage no better than chance (results 3 and 7) |
+| Cost | What does coding cost? | Model cost per 1,000 reports; analyst time | $17.55 per 1,000 reports (hand-coding test, standard prices); about $7 per 1,000 with the Batch API: $11.45 for 1,583 Ukraine reports and $3.99 for 663 Syria reports |
+| Equity | Are some places missed more than others? | Model miss rate and record gaps in front-line and occupied areas, against the rest | Not measured in the pilots |
+
+## Analysis Plan
+
+The analysis follows the staged coding approach used in class. Each stage has its own codebook, and each is audited before the next one runs.
+
+| Stage | Question | Codebook | What was done |
+|---|---|---|---|
+| 1. Collect | All ReliefWeb reports on the pilot country, 2022 to 2026 (`project/R/02_reliefweb_pull.R`, `05_reliefweb_combine.R`) | n/a | Ukraine: 11,062 reports (as of 28 Oct 2026). Syria: 6,919 (as of 2 Dec 2026) |
+| 2. Screen | Does the report describe at least one attack on health care? (yes / no) | SHCC event criteria, *Attacks Data Codebook* (2019): `project/docs/codebook_screen_v1.md` | Run on the English reports that mention health care (`project/R/09_code_reports_llm.R`): Ukraine 2022, 122 of 1,583 coded yes; Syria 2023, 25 of 663 |
+| 3. Extract | For each incident in a "yes" report: date, place, what was hit, who was harmed, weapon, perpetrator, intent as reported and signs of intent, and the effect on care | One codebook for every country, following the SHCC columns: `project/docs/codebook_extract_v2.md` | Run with stage 2: Ukraine, 176 incidents (94 dated to the day); Syria, 39 (8 dated to the day) |
+| 4. Match | Is each incident already in the SHCC record, when was it entered, and are its details coded as SHCC codes them? | Same date and first-level area (the public SHCC file gives no place below it), with the share expected by chance; then detail by detail | Done for Ukraine 2022 and Syria 2023 (`project/R/11_match_shcc.R`); every SHCC release for Ukraine 2022, Syria 2023 and oPt 2023 compared (`project/R/08_shcc_versions.R`) |
+| 5. Audit | Check the model's codes against people | Same codebooks | Screening: the 20 reports coded by hand. Extraction: SHCC's analysts' coding of the same attacks (stage 4) |
+
+What this tells OCHA:
+
+- **Completeness:** the share of incidents described in OCHA's own reports that are missing from the coded record (Alternatives A and D).
+- **Timeliness:** the number of days between a report appearing on ReliefWeb and the incident being entered in the SHCC record (Alternatives B and C).
+- **Model performance:** how often the model's screening misses an attack or flags a report that has none, and how often its codes agree with mine. This is the projected outcome for Alternative E.
+
+ReliefWeb content belongs to its original sources, so this repository stores report links, identifiers and codes, not the full report text.
+
+## Results
+
+Figures and tables are on the website; each result names the file it comes from, in `project/output/` (one folder per pilot: `ukr_2022/`, `syr_2023/`, `pse_2023/`) or `project/data/processed/`. Model results are from the runs of 2 Dec 2026.
+
+**1. The published record arrives late and keeps changing.** Incidents of the pilot year in the first HDX release and now, and how many were entered by the end of that year:
+
+| Pilot | First release | Incidents then | Incidents now (Nov 2026) | Entered by 31 Dec of the year | Median days, attack to entry |
+|---|---|---|---|---|---|
+| Ukraine 2022 | v. 21 Feb 2023 | 707 | 981 | 59% | 189 |
+| Syria 2023 | v. May 2024 | 41 | 48 | 79% | 22.5 |
+| oPt 2023 | v. May 2024 | 761 | 1,191 | 55% | 20 |
+
+For Ukraine the count rose with each release (781 in May 2023, 937 in May 2025) except May 2026 (921), and 619 of today's 981 were in the first release. Entries arrive in batches, so part of the delay may be back-filling. Syria's May 2025 release held 61 incidents for 2023, 16 of which are no longer in the current file. In oPt, 798 of the 1,191 incidents are in the Gaza Strip, 787 of them from 7 October. Source: `shcc_versions.csv`, `shcc_entry_timing.csv`, `shcc_first_release.csv` in each pilot folder.
+
+**2. ReliefWeb carried running totals at the time.** 93 reports dated 24 Feb 2022 to 28 Feb 2023 quote a total of attacks on health care in Ukraine, most of them WHO's count of verified attacks: 72 in March 2022, 323 in June and 715 in December. The totals were found with a fixed text pattern. The model recorded a WHO total in all 57 reports where the pattern found one (the same number in 52) and in 67 more that the pattern missed. Source: `project/data/processed/reliefweb_quoted_totals.csv`, `project/output/ukr_2022/llm_totals_check.csv`.
+
+**3. In the screening test the model and the hand codes disagreed on what counts.** On the 20 reports coded by hand, the model agreed in 17 (accuracy 0.85; always answering no scores 0.80), with recall 0.25 and precision 1.00. All three disagreements are reports that describe attacks only in general terms or as totals, which rule B2 codes `no`. The full run gave the same codes for the 20. Source: `hand-coding/README.md`, `project/output/ukr_2022/llm_hand_code_check.csv`.
+
+**4. In Ukraine, most attacks the reports describe are already in the SHCC record.** The model read the 1,583 English 2022 reports that mention health care and coded 122 `yes`; they list 176 incidents. After removing repeats (the Mariupol maternity hospital strike of 9 March is in 19 reports), 59 attacks have a date and an oblast. Each is matched to an SHCC incident in the same oblast, each SHCC incident used once; chance is measured by moving the dates 1 to 4 weeks.
+
+| Dates within | Attacks matched | Share | By chance |
+|---|---|---|---|
+| The same day | 44 of 59 | 75% | 22% |
+| ±1 day | 51 of 59 | 86% | 43% |
+| ±3 days | 56 of 59 | 95% | 57% |
+| ±7 days | 58 of 59 | 98% | 76% |
+
+Part of the match is circular: the 21 attacks that reached ReliefWeb only through Insecurity Insight's own updates all match; of the other 38, 30 match (79%, against 44% by chance). Of the 8 not matched, 2 repeat a matched attack, 4 fall within a day of an SHCC incident with no oblast, and 2 have no SHCC incident nearby (a pharmaceutical warehouse in Mykolaiv, 17 Oct 2022, and a second spelling of the matched Vilniansk maternity hospital strike). The 59 cover 51 of the 721 SHCC incidents from 24 Feb 2022 that give an oblast (7%). Source: `project/output/ukr_2022/llm_match.csv`, `llm_by_source.csv`, `project/data/processed/llm_events_ukr_2022.csv`.
+
+**5. ReliefWeb carried attacks within a week; the first public release came about a year later.** The first ReliefWeb report came a median of 7 days after the attack. For the 51 matched attacks, Insecurity Insight entered the incident a median of 27 days after that report, and the first HDX release that held it came a median of 345 days after it. Source: `project/output/ukr_2022/llm_timeliness.csv`.
+
+**6. In Syria the reports date few attacks to the day.** The model read the 663 English 2023 reports on Syria that mention health care and coded 25 `yes`, with 39 incidents, only 8 dated to the day; most come from monthly summaries. After removing repeats, 12 attacks have a governorate (7 dated to the day, 5 to the month). By day, 3 of the 7 match (12% by chance); by month, 9 of the 12 (75%, against 36%). The 9 cover 20% of the 46 SHCC incidents of 2023 that give a governorate. Source: `project/output/syr_2023/llm_funnel.csv`, `llm_match.csv`, `project/data/processed/llm_events_syr_2023.csv`.
+
+**7. Who was harmed is picked up well above chance; damage is not.** For the 51 matched Ukraine attacks, each detail is set beside the SHCC column for the same thing. Where SHCC records the detail, the model's reports also show it for:
+
+| Detail (SHCC column) | Model also | By chance |
+|---|---|---|
+| Health workers killed | 6 of 9 (67%) | 29% |
+| Health workers injured | 4 of 8 (50%) | 22% |
+| Attacks on emergency medical services | 5 of 11 (45%) | 8% |
+| Children's or women's health services | 7 of 15 (47%) | 27% |
+| At a health building (Location of Incident) | 29 of 37 (78%) | 67% |
+| Facility damaged or destroyed | 23 of 37 (62%) | 62% |
+| Facility destroyed | 0 of 5 | 6% |
+
+"By chance" is the same share for the pairs formed when the dates are moved 1 to 4 weeks. The weapon group agrees in 39 of 43 attacks (91%; 72% by chance). The perpetrator agrees whenever both name one, but so do the chance pairs, since almost all attacks in Ukraine are attributed to a state force. Syria has too few matches to compare. Source: `project/output/ukr_2022/llm_fields.csv`.
+
+**8. The reports hold details responders need that the public record does not.** Of the 59 Ukraine attacks, the reports state whether anyone was killed for 29 (someone was, in 24), at least one sign used to judge intent for 29 (the facility itself struck, 27; struck before, 4; a second strike on responders, 1; a marked or notified facility, 1), and what happened to care for 7. Of the 12 Syria attacks, 3 state deaths and 5 a sign of intent. The public SHCC file holds none of these. Source: `project/output/ukr_2022/llm_response.csv`, `llm_forces.csv`, and the same files for `syr_2023/`.
+
+**Limits.** Whether each match is the same attack: the public SHCC file gives no place below the first-level area and no description, so some pairs are chance; the moved-date baseline measures how many. Whether incidents without a day (77 of the 171 in Ukraine) or described only in attached PDFs or in other languages would change the picture, how the method does in other years and in oPt, and the equity criterion.
+
+## Reproducing the results
+
+The website and the tables in `project/output/` can be rebuilt from this repository and public downloads, with no API keys. The scripts are in R (version 4.3 or later) and use these packages:
+
+```r
+install.packages(c("dplyr", "readr", "readxl", "stringr", "tidyr", "purrr", "httr2", "jsonlite"))
+```
+
+From the top folder of the repository, in this order:
+
+```bash
+cd project
+for c in ukr syr pse; do Rscript R/03_download_shcc.R $c; Rscript R/07_download_shcc_versions.R $c; Rscript R/08_shcc_versions.R $c; done
+Rscript R/06_download_ukraine_boundaries.R
+Rscript R/11_match_shcc.R ukr
+Rscript R/11_match_shcc.R syr
+Rscript R/12_build_site.R
+Rscript R/13_build_toolkit.R
+```
+
+`03`, `06` and `07` download the SHCC files from HDX and the oblast outlines from geoBoundaries (OpenStreetMap, Open Database License 1.0) into `project/data/raw/`, which is not in the repository. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop with a message; run them again later. `11` matches the saved model answers in `project/data/processed/llm_runs/` to the SHCC files. `12` and `13` write the two pages in `docs/`. HDX updates the current SHCC files in place, so a later download can change the newest counts, entry dates and matches; the results use the files updated on HDX on 23 Nov 2026 (Ukraine, Syria) and 30 Nov 2026 (oPt).
+
+These steps need keys or the report text, which is not in the repository. Their outputs are saved, so they are not needed to rebuild the website:
+
+| Script | Needs | Output in the repository |
+|---|---|---|
+| `project/R/02_reliefweb_pull.R` | A ReliefWeb app name (`RELIEFWEB_APPNAME`); run once per country and year, for example `Rscript R/02_reliefweb_pull.R syr 2023` | None (report text stays in `project/data/raw/`) |
+| `project/R/05_reliefweb_combine.R` | The downloads from `02`; for example `Rscript R/05_reliefweb_combine.R syr 2022 2026` | `project/data/processed/reliefweb_<iso3>_2022_2026_reports.csv`, `project/output/reliefweb_<iso3>_2022_2026_summary.csv` |
+| `project/R/10_quoted_totals.R` | The report text | `project/data/processed/reliefweb_quoted_totals.csv` |
+| `project/R/09_code_reports_llm.R` | The report text and `ANTHROPIC_API_KEY`; costs money (about $7 per 1,000 reports); for example `Rscript R/09_code_reports_llm.R syr 2023 --estimate`, then `--submit` and `--collect --wait` | `project/data/processed/llm_runs/`: the model's answer for each report, the incidents and totals, the exact prompt and output schema, and the batch settings |
+| `hand-coding/R/01_sample_20.R` to `05_topic_model.R` | The 2022 report text; `03` also needs `ANTHROPIC_API_KEY`; packages `openxlsx`, `tm`, `topicmodels` and `slam` | `hand-coding/data/processed/`, `hand-coding/output/` |
+
+## Repository map
+
+| Path | What it is |
+|---|---|
+| [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md) | Instructions for a coding agent working in this repository (`CLAUDE.md` imports `AGENTS.md`) |
+| [`TASK.md`](TASK.md) | A task for a collaborator: checking a sample of the totals found in ReliefWeb reports |
+| [`docs/`](docs/) | The website (GitHub Pages): `index.html` (Ukraine pilot) and `toolkit.html` (Pilot OCHA toolkit) |
+| [`project/R/`](project/R/) | Scripts, numbered in run order; `countries.R` holds the settings of each pilot (HDX files, releases, area names), `hdx_helpers.R` the HDX download functions, `templates/` the two web pages before they are filled in |
+| [`project/data/README.md`](project/data/README.md) | What each data file holds, with its columns and counts |
+| [`project/data/processed/`](project/data/processed/) | ReliefWeb report lists for Ukraine and Syria (no text), quoted totals, the model's answers (`llm_runs/`), and the attacks the model found with their SHCC match |
+| [`project/output/`](project/output/) | Tables from the scripts, one folder per pilot, used by the website |
+| [`project/docs/`](project/docs/) | Codebooks: screening (`codebook_screen_v1.md`), extraction (`codebook_extract_v2.md`; `codebook_extract_v1.md` is the earlier Ukraine-only version), and the crosswalk to SHCC and WHO SSA (`codebook_crosswalk_v0.md`) |
+| [`hand-coding/`](hand-coding/) | 20 reports coded by hand and by the model, and a topic model of the 2022 reports ([`hand-coding/README.md`](hand-coding/README.md)) |
+
+Not in the repository: the report text (it belongs to its sources); working sheets that contain report text or SHCC event descriptions (`project/output/local/`); and the SHCC files and the incident rows taken from them (`project/data/processed/shcc_*_incidents.csv`), which are public on HDX under CC BY-SA and downloaded or rebuilt by the scripts, because Insecurity Insight's terms for academic use are not yet confirmed. The SHCC *Attacks Data Codebook* (May 2019) is on [Insecurity Insight's site](https://www.insecurityinsight.org/wp-content/uploads/2019/05/2018-SHCC-Attacks-Data-Codebook-v-May-2019.pdf).
 
 ## Use of AI
 

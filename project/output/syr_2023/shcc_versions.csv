@@ -1,0 +1,4 @@
+key,label,version,posted,incidents,from_start,ids_in_current,ids_not_in_current,bytes,md5
+syr_2023,SHCC 2023 Syria health care data,v. May 2024,2024-05-21,41,41,41,0,16253,5bf1d4cc0a55044a510fa2bbafbf0b4d
+syr_2022_2024,SHCC 2022-2024 Syria health care data,v. May 2025,2025-05-16,61,61,45,16,35143,33a34bb440dbdc76c2761ceb5b93bd0e
+current,2016-2026 Syria attacks on health care incident data,current,2026-11-23,48,48,48,0,176409,dfae82180f72ca9b4a4ea9a44ea7899a

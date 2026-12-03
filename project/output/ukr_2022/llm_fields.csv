@@ -1,0 +1,35 @@
+level,field,label,shcc_column,kind,pairs,compared,model_says,shcc_says,both_say,agree,agreement,chance_agreement,share_of_shcc_found,chance_share_of_shcc_found,share_of_model_in_shcc,chance_share_of_model_in_shcc,chance_pairs
+day,perp,"Who did it (state, non-state, multiple)",Reported Perpetrator,group,51,33,33,51,,33,1,1,,,,,25.25
+day,weapon,"Weapon (explosive, firearms, other or none)",Weapon Carried/Used,group,51,43,43,51,,39,0.9069767441860465,0.7151515151515152,,,,,25.25
+day,in_facility,Attack at a health facility,Location of Incident: Health Building,yes_no,51,51,35,37,29,37,0.7254901960784313,0.6188118811881188,0.7837837837837838,0.672514619883041,0.8285714285714286,0.8455882352941176,25.25
+day,near,Facility hit by an attack nearby,Vicinity of Health Facility Affected,yes_no,51,51,4,3,0,44,0.8627450980392157,0.905940594059406,0,0.3333333333333333,0,0.26666666666666666,25.25
+day,damaged,Facility damaged or destroyed,Health Facilities Reporting Damaged or Destruction,yes_no,51,51,29,37,23,31,0.6078431372549019,0.5643564356435643,0.6216216216216216,0.6187050359712231,0.7931034482758621,0.7107438016528925,25.25
+day,destroyed,Facility destroyed,Health Facilities Reporting Destruction,yes_no,51,51,3,5,0,43,0.8431372549019608,0.8613861386138614,0,0.05555555555555555,0,0.08333333333333333,25.25
+day,entry,Armed entry into a facility,Forceful Entry into Health Facility,yes_no,51,51,1,0,0,50,0.9803921568627451,0.9207920792079208,,0,0,0,25.25
+day,occupation,Facility occupied,Occupation of Health Facility,yes_no,51,51,1,1,0,49,0.9607843137254902,0.8910891089108911,0,0.08333333333333333,0,0.08333333333333333,25.25
+day,transport,Ambulance or health transport hit or taken,"Health Transportation Destroyed, Damaged, Stolen",yes_no,51,51,3,7,2,45,0.8823529411764706,0.8861386138613861,0.2857142857142857,0,0.6666666666666666,0,25.25
+day,supplies,Supplies looted (model); access to medicines affected (SHCC),"Affects Access to Medicines, Vaccines And Other Health Products",yes_no,51,51,0,2,0,49,0.9607843137254902,0.9108910891089109,0,0,,0,25.25
+day,hw_killed,Health workers killed,Health Workers Killed,yes_no,51,51,8,9,6,46,0.9019607843137255,0.8366336633663366,0.6666666666666666,0.29411764705882354,0.75,0.19230769230769232,25.25
+day,hw_injured,Health workers injured,Health Workers Injured,yes_no,51,51,7,8,4,44,0.8627450980392157,0.8118811881188119,0.5,0.2222222222222222,0.5714285714285714,0.06060606060606061,25.25
+day,hw_kidnapped,Health workers kidnapped,Health Workers Kidnapped,yes_no,51,51,0,0,0,51,1,1,,,,,25.25
+day,hw_arrested,Health workers arrested,Health Workers Arrested,yes_no,51,51,0,0,0,51,1,0.9752475247524752,,0,,,25.25
+day,ems,Emergency medical services attacked,Attacks on Emergency Medical Services,yes_no,51,51,5,11,5,45,0.8823529411764706,0.8217821782178217,0.45454545454545453,0.08,1,0.13333333333333333,25.25
+day,children,Children's or women's health services hit,Children's / Women's Health Services; Children's Hospitals,yes_no,51,51,15,15,7,35,0.6862745098039216,0.7029702970297029,0.4666666666666667,0.2727272727272727,0.4666666666666667,0.2,25.25
+day,utilities,"Hospital power, water or heating hit",Hospital Utilities Affected,yes_no,51,51,0,2,0,49,0.9607843137254902,0.8712871287128713,0,0,,,25.25
+month,perp,"Who did it (state, non-state, multiple)",Reported Perpetrator,group,49,33,34,47,,32,0.9696969696969697,0.9655172413793104,,,,,32.333333333333336
+month,weapon,"Weapon (explosive, firearms, other or none)",Weapon Carried/Used,group,49,42,43,48,,33,0.7857142857142857,0.6993865030674846,,,,,32.333333333333336
+month,in_facility,Attack at a health facility,Location of Incident: Health Building,yes_no,49,49,37,43,32,33,0.673469387755102,0.6391752577319587,0.7441860465116279,0.7225806451612903,0.8648648648648649,0.8057553956834532,32.333333333333336
+month,near,Facility hit by an attack nearby,Vicinity of Health Facility Affected,yes_no,49,49,7,3,0,39,0.7959183673469388,0.865979381443299,0,0.2,0,0.1,32.333333333333336
+month,damaged,Facility damaged or destroyed,Health Facilities Reporting Damaged or Destruction,yes_no,49,49,32,30,21,29,0.5918367346938775,0.5721649484536082,0.7,0.675,0.65625,0.648,32.333333333333336
+month,destroyed,Facility destroyed,Health Facilities Reporting Destruction,yes_no,49,49,4,4,1,43,0.8775510204081632,0.8505154639175257,0.25,0.058823529411764705,0.25,0.07142857142857142,32.333333333333336
+month,entry,Armed entry into a facility,Forceful Entry into Health Facility,yes_no,49,49,2,1,0,46,0.9387755102040817,0.9226804123711341,0,0.1111111111111111,0,0.125,32.333333333333336
+month,occupation,Facility occupied,Occupation of Health Facility,yes_no,49,49,3,1,0,45,0.9183673469387755,0.8814432989690721,0,0,0,0,32.333333333333336
+month,transport,Ambulance or health transport hit or taken,"Health Transportation Destroyed, Damaged, Stolen",yes_no,49,49,5,2,0,42,0.8571428571428571,0.8144329896907216,0,0.15384615384615385,0,0.2222222222222222,32.333333333333336
+month,supplies,Supplies looted (model); access to medicines affected (SHCC),"Affects Access to Medicines, Vaccines And Other Health Products",yes_no,49,49,1,3,0,45,0.9183673469387755,0.8969072164948454,0,0,0,0,32.333333333333336
+month,hw_killed,Health workers killed,Health Workers Killed,yes_no,49,49,8,4,2,41,0.8367346938775511,0.7938144329896907,0.5,0.1875,0.25,0.1,32.333333333333336
+month,hw_injured,Health workers injured,Health Workers Injured,yes_no,49,49,10,3,0,36,0.7346938775510204,0.7731958762886598,0,0.2857142857142857,0,0.10526315789473684,32.333333333333336
+month,hw_kidnapped,Health workers kidnapped,Health Workers Kidnapped,yes_no,49,49,0,0,0,49,1,1,,,,,32.333333333333336
+month,hw_arrested,Health workers arrested,Health Workers Arrested,yes_no,49,49,0,0,0,49,1,0.9948453608247423,,0,,,32.333333333333336
+month,ems,Emergency medical services attacked,Attacks on Emergency Medical Services,yes_no,49,49,5,3,0,41,0.8367346938775511,0.7783505154639175,0,0.07142857142857142,0,0.10526315789473684,32.333333333333336
+month,children,Children's or women's health services hit,Children's / Women's Health Services; Children's Hospitals,yes_no,49,49,19,12,7,32,0.6530612244897959,0.6494845360824743,0.5833333333333334,0.38095238095238093,0.3684210526315789,0.12698412698412698,32.333333333333336
+month,utilities,"Hospital power, water or heating hit",Hospital Utilities Affected,yes_no,49,49,0,6,0,43,0.8775510204081632,0.865979381443299,0,0,,,32.333333333333336

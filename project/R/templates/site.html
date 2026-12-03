@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attacks on health care: complete and current data for OCHA</title>
+<meta name="description" content="Can OCHA's own ReliefWeb reports help fill the gaps and delays in the coded record of attacks on health care? Pilot: Ukraine, 2022.">
+<style>
+:root {
+  color-scheme: light;
+  --plane: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --ring: rgba(11,11,11,0.10);
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --bar-muted: #c3c2b7;
+  --seq-0: #f0efec;
+  --seq-1: #b7d3f6;
+  --seq-2: #86b6ef;
+  --seq-3: #3987e5;
+  --seq-4: #1c5cab;
+  --seq-5: #0d366b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --plane: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --ring: rgba(255,255,255,0.10);
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --bar-muted: #6b6a66;
+    --seq-0: #2c2c2a;
+    --seq-1: #104281;
+    --seq-2: #1c5cab;
+    --seq-3: #2a78d6;
+    --seq-4: #5598e7;
+    --seq-5: #9ec5f4;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 60px; }
+body {
+  margin: 0; background: var(--plane); color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+header { margin: 8px 0 22px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 21px; line-height: 1.3; margin: 0 0 6px; }
+h3 { font-size: 16px; margin: 22px 0 4px; }
+p { margin: 8px 0; }
+.byline, .note, figcaption { color: var(--ink-2); }
+.byline { font-size: 14px; }
+.note { font-size: 14px; }
+.lede { font-size: 18px; line-height: 1.5; }
+nav.toc {
+  position: sticky; top: 0; z-index: 5; background: var(--plane);
+  border-bottom: 1px solid var(--ring);
+}
+nav.toc ul {
+  max-width: 900px; margin: 0 auto; padding: 10px 16px; list-style: none;
+  display: flex; gap: 6px 18px; overflow-x: auto; white-space: nowrap; font-size: 14px;
+}
+nav.toc a { color: var(--ink-2); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--ink); text-decoration: underline; }
+section {
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 12px;
+  padding: 22px 20px; margin: 0 0 18px;
+}
+.kicker { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 4px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 16px 0 4px; }
+.tile { border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+.tile-label { font-size: 13px; color: var(--ink-2); }
+.tile-value { font-size: 28px; font-weight: 650; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile-sub { font-size: 13px; color: var(--muted); }
+figure { margin: 18px 0 6px; }
+figcaption { font-size: 14px; margin-bottom: 6px; }
+figcaption strong { color: var(--ink); font-weight: 600; }
+.src { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.src code { font-size: 12px; }
+.chart { width: 100%; }
+.chart svg { display: block; overflow: visible; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.cat { fill: var(--ink-2); font-size: 12px; }
+.val { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.end { font-size: 12px; font-weight: 600; }
+.bar { fill: var(--series-1); }
+.bar.s2 { fill: var(--series-2); }
+.bar.muted { fill: var(--bar-muted); }
+.line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; }
+.line.s2 { stroke: var(--series-2); }
+.line.muted { stroke: var(--bar-muted); stroke-dasharray: 5 4; }
+.dot { fill: var(--series-2); }
+.dot.ink { fill: var(--ink); }
+.hit { fill: transparent; }
+.mark { outline: none; cursor: default; }
+.mark:hover .bar, .mark:focus .bar { opacity: 0.78; }
+.mark:focus .hit { stroke: var(--axis); stroke-width: 1; }
+.band:hover .hit { fill: var(--grid); fill-opacity: 0.5; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin: 0 0 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--sw); }
+.legend span.dash::before { height: 0; width: 14px; border-top: 2px dashed var(--sw); background: none; border-radius: 0; vertical-align: 3px; }
+.layers { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px; }
+.layers button {
+  font: inherit; font-size: 13px; color: var(--ink-2); background: transparent; cursor: pointer;
+  border: 1px solid var(--axis); border-radius: 999px; padding: 5px 12px;
+}
+.layers button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.layers button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 12px 0 6px; }
+.filters .layers { margin: 0; }
+.filters select { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 8px; }
+.filters select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.events-wrap { max-height: 560px; overflow: auto; border-top: 1px solid var(--grid); }
+.events-wrap th { position: sticky; top: 0; background: var(--surface); }
+.status { white-space: nowrap; font-size: 13px; }
+.events-wrap td:first-child { white-space: nowrap; }
+.map svg { display: block; width: 100%; height: auto; }
+.oblast { stroke: var(--surface); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.region { outline: none; }
+.region:hover .oblast, .region:focus .oblast { stroke: var(--ink); stroke-width: 1.5; }
+.scale { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+.scale span::before { content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--sw); border: 1px solid var(--ring); }
+details.tbl { margin-top: 6px; font-size: 13px; }
+details.tbl summary { color: var(--ink-2); cursor: pointer; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; font-size: 13px; }
+table.text th[scope="row"] { color: var(--ink); font-size: 14px; }
+table.text td { min-width: 9em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cm { width: auto; min-width: 240px; }
+.cm td.num { min-width: 64px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 24px; }
+.callout { border-left: 3px solid var(--series-1); padding: 4px 0 4px 14px; margin: 14px 0; }
+ul.findings { padding-left: 20px; }
+ul.findings li { margin: 6px 0; }
+pre { background: var(--plane); border: 1px solid var(--ring); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+#tip {
+  position: fixed; z-index: 10; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--ring); border-radius: 8px; padding: 6px 10px; font-size: 13px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12); display: flex; flex-direction: column; max-width: 280px;
+}
+#tip[hidden] { display: none; }
+#tip strong { font-size: 15px; }
+#tip span { color: var(--ink-2); }
+footer { font-size: 13px; color: var(--ink-2); }
+footer li { margin: 4px 0; }
+a { color: var(--series-1); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 8px; z-index: 20; background: var(--surface); padding: 6px 10px; border-radius: 6px; }
+@media (max-width: 520px) {
+  h1 { font-size: 25px; }
+  .lede { font-size: 17px; }
+  section { padding: 18px 14px; }
+}
+@media print {
+  nav.toc, details.tbl { display: none; }
+  section { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#summary">Skip to content</a>
+<nav class="toc" aria-label="Sections">
+  <ul>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#record">Published record</a></li>
+    <li><a href="#screening">Screening test</a></li>
+    <li><a href="#model">Model run</a></li>
+    <li><a href="#pilots">Syria and oPt</a></li>
+    <li><a href="#alternatives">Alternatives</a></li>
+    <li><a href="#criteria">Criteria</a></li>
+    <li><a href="#reproduce">Files and code</a></li>
+    <li><a href="toolkit.html"><strong>Pilot OCHA toolkit →</strong></a></li>
+  </ul>
+</nav>
+<main>
+
+<header>
+  <p class="kicker">Policy analysis · Ukraine 2022, with Syria and the occupied Palestinian territory 2023</p>
+  <h1>Attacks on health care: complete and current data for OCHA</h1>
+  <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · Audience: {{audience}} · Page built {{built_on}} from <a href="{{repo_url}}">the project repository</a></p>
+</header>
+
+<section id="summary">
+  <p class="kicker">Summary</p>
+  <p class="lede"><strong>Policy question.</strong> {{question}}</p>
+  <p>The coded record of attacks on health care that OCHA publishes on the Humanitarian Data Exchange (HDX) is compiled by analysts at Insecurity Insight for the Safeguarding Health in Conflict Coalition (SHCC). This page looks at how complete and current that record was for Ukraine in 2022, and at what OCHA's own information service, ReliefWeb, carried at the same time.</p>
+  <div class="tiles">
+    <div class="tile"><div class="tile-label">SHCC incidents in Ukraine, 2022: first release and now</div><div class="tile-value">{{rel_first}} → {{rel_cur}}</div><div class="tile-sub">Feb 2023 to Nov 2026, up {{rel_growth}}</div></div>
+    <div class="tile"><div class="tile-label">Of the 2022 incidents, entered after the year ended</div><div class="tile-value">{{entered_after_pct}}</div><div class="tile-sub">median {{lag_2022}} days from incident to entry</div></div>
+    <div class="tile"><div class="tile-label">WHO-verified attacks quoted on ReliefWeb by {{who_dec_date}}</div><div class="tile-value">{{who_dec}}</div><div class="tile-sub">a WHO total is quoted in {{who_n}} reports</div></div>
+    <div class="tile"><div class="tile-label">Attacks a model found in {{m_reports}} ReliefWeb reports from 2022</div><div class="tile-value">{{m_events}}</div><div class="tile-sub">{{m_matched}} match an SHCC incident: {{m_shcc_cov}} of SHCC's record</div></div>
+  </div>
+  <p class="callout">This page covers the Ukraine pilot in full, and the Syria and occupied Palestinian territory results in brief (<a href="#pilots">below</a>). The <a href="toolkit.html"><strong>Pilot OCHA toolkit</strong></a> shows the incident cards for both model pilots, compares how the model and SHCC code each detail, and sets out what an incident card holds, which reports can go into it, and how the cards can inform protection and access decisions.</p>
+</section>
+
+<section id="problem">
+  <p class="kicker">Problem</p>
+  <h2>The record arrives late and incomplete</h2>
+  {{problem_html}}
+  {{why_html}}
+</section>
+
+<section id="data">
+  <p class="kicker">Data</p>
+  <h2>Sources</h2>
+  <div class="scroll"><table class="text">
+    <thead><tr><th>Source</th><th>What it holds</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="https://reliefweb.int">ReliefWeb</a> (OCHA)</th><td>Text of situation reports, press releases, analyses and statements from UN agencies, NGOs, governments and the media. Not coded.</td><td>The reports a model would read; the totals they quoted at the time</td></tr>
+      <tr><th scope="row"><a href="https://data.humdata.org/dataset/ukraine-data-on-attacks-on-aid-operations-education-health-and-protection">SHCC / Insecurity Insight, Ukraine</a> (HDX, CC BY-SA)</th><td>One row per incident, coded by analysts, with the date it happened and the date it was entered. The current file and four earlier releases covering 2022.</td><td>The coded record: what it holds, and when</td></tr>
+      <tr><th scope="row"><a href="https://extranet.who.int/ssa/">WHO Surveillance System for Attacks on Health Care</a></th><td>Attacks verified by WHO</td><td>Running totals, as quoted in ReliefWeb reports</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The README also names the Aid Worker Security Database as a cross-check for health workers; it is not used yet.</p>
+
+  <h3>ReliefWeb: {{rw_total}} reports on Ukraine since 2022</h3>
+  <p>Reports whose primary country is Ukraine, by the report's own date, downloaded through the ReliefWeb API on {{counted_on}}. The pilot uses the {{rw_2022}} reports from 2022, of which {{cand_2022}} are in English, have at least 50 words of page text and mention health care. Reports are posted quickly: half of the 2022 reports appeared on ReliefWeb within {{post_lag_median}} days of their own date, and {{post_lag_1day}} within a day.</p>
+  <figure>
+    <figcaption><strong>Reports per year</strong> · 2026 to {{counted_on}}</figcaption>
+    <div class="chart" id="c-rw-years" data-label="ReliefWeb reports on Ukraine per year, 2022 to 2026"></div>
+  </figure>
+  <div class="two">
+    <figure>
+      <figcaption><strong>2022 reports by type</strong> · largest: {{rw_top_format}}, {{rw_top_format_n}}</figcaption>
+      <div class="chart" id="c-rw-formats" data-label="ReliefWeb 2022 reports by type"></div>
+    </figure>
+    <figure>
+      <figcaption><strong>2022 reports by month</strong> · peak in {{rw_peak_month}}, {{rw_peak_month_n}} reports</figcaption>
+      <div class="chart" id="c-rw-months" data-label="ReliefWeb 2022 reports by month"></div>
+    </figure>
+  </div>
+  <p class="src">Data: {{src_rw}}</p>
+  <p class="note">The text is what the ReliefWeb page shows. For many situation reports this is a summary, and the full report is an attached PDF. Report text belongs to its sources and is not published here.</p>
+
+  <h3>SHCC: {{shcc_n}} incidents in Ukraine</h3>
+  <p>Insecurity Insight's Ukraine attacks on health care file, covering {{shcc_min}} to {{shcc_max}}, as updated on HDX on {{shcc_posted}} and downloaded {{shcc_retrieved}}. {{shcc_2022}} incidents are dated 2022.</p>
+  <figure>
+    <figcaption><strong>Incidents per year</strong> · {{shcc_2022_2026}} since 2022</figcaption>
+    <div class="chart" id="c-shcc-years" data-label="SHCC incidents in Ukraine per year"></div>
+  </figure>
+  <div class="two">
+    <figure>
+      <figcaption><strong>2022 incidents by month</strong> · peak in {{shcc_peak_month}}, {{shcc_peak_month_n}}</figcaption>
+      <div class="chart" id="c-shcc-months" data-label="SHCC incidents in Ukraine by month, 2022"></div>
+    </figure>
+    <figure>
+      <figcaption><strong>Median days from incident to entry</strong>, by year of incident</figcaption>
+      <div class="chart" id="c-shcc-lag" data-label="Median days from incident to entry in the SHCC record"></div>
+    </figure>
+  </div>
+  <p class="src">Data: {{src_shcc}} · {{src_site}}</p>
+
+  <h3>Where the 2022 attacks were recorded</h3>
+  <p>In 2022 the record holds {{facility_2022}} incidents in which a health facility was damaged or destroyed, {{children_2022}} attacks on children's hospitals, {{transport_2022}} attacks on ambulances or emergency medical services, and {{hw_2022}} health workers killed or injured.</p>
+  <div class="layers" id="map-layers" role="group" aria-label="Map layer"></div>
+  <div class="map" id="c-map"></div>
+  <div class="scale" id="map-scale"></div>
+  <p class="note" id="map-note"></p>
+  <div id="map-table"></div>
+  <p class="note">The public file gives the oblast, not coordinates. {{no_oblast_n}} of the {{shcc_2022}} incidents in 2022 ({{no_oblast_pct}}) give no oblast and are not on the map. Incidents recorded by Kyiv city district are shown in Kyiv city; SHCC records Crimea and Sevastopol together as the Crimean Peninsula. Colour classes are quintiles of each layer's non-zero values. Boundaries are for display only.</p>
+  <p class="src">Data: {{src_shcc}} · {{src_map}}</p>
+</section>
+
+<section id="record">
+  <p class="kicker">Results</p>
+  <h2>The published record of 2022 kept changing for years</h2>
+  <p>Insecurity Insight has published its Ukraine data on HDX several times. The first release, for the report <em>Destruction and Devastation</em> with Physicians for Human Rights and other partners, held {{rel_first}} incidents from 24 February to 31 December 2022. The SHCC data of May 2023 held {{rel_may23}}, the release of May 2025 {{rel_may25}}, the release of May 2026 {{rel_may26}}, and the current file holds {{rel_cur}}.</p>
+  <figure>
+    <figcaption><strong>Incidents dated 2022, by release</strong> · the bar is the release; the darker part is the incidents still in the current file under the same ID</figcaption>
+    <div class="legend"><span style="--sw: var(--series-1)">Still in the current file</span><span style="--sw: var(--bar-muted)">No longer in it under that ID</span></div>
+    <div class="chart" id="c-releases" data-label="SHCC incidents in Ukraine dated 2022, in each release on HDX"></div>
+  </figure>
+  <p class="src">Data: {{src_versions}}</p>
+  <p>Of the {{rel_cur}} incidents now recorded, {{first_in_first}} ({{first_in_first_pct}}) were in the first release and {{first_in_may25}} first appeared in May 2025. A user of the May 2023 release had {{rel_may23_still}} of them ({{rel_may23_share}}). {{rel_first_gone}} incidents of the first release are no longer in the file under the same SiND Event ID; they may have been merged, re-coded or removed.</p>
+  <figure>
+    <figcaption><strong>Incidents dated 2022 in the current file, by the release they first appear in</strong></figcaption>
+    <div class="chart" id="c-first" data-label="Current 2022 incidents by first release"></div>
+  </figure>
+  <p class="src">Data: {{src_first}}</p>
+
+  <h3>What was known, and when</h3>
+  <p>By the date each incident was entered, {{entered_2022}} of the {{rel_cur}} incidents ({{entered_2022_pct}}) were in Insecurity Insight's database by 31 December 2022, {{entered_may23}} ({{entered_may23_pct}}) by the end of May 2023 and {{entered_2023}} ({{entered_2023_pct}}) by the end of 2023. Meanwhile, ReliefWeb reports quoted running totals: by {{who_dec_date}} they cited {{who_dec}} attacks on health care verified by WHO.</p>
+  <figure>
+    <figcaption><strong>Attacks on health care in Ukraine since 24 February 2022, as recorded by each date</strong> · weekly, to 28 February 2023</figcaption>
+    <div class="legend">
+      <span class="dash" style="--sw: var(--bar-muted)">SHCC incidents up to that date, as recorded now</span>
+      <span style="--sw: var(--series-1)">SHCC incidents entered by that date</span>
+      <span style="--sw: var(--series-2)">Highest WHO total quoted on ReliefWeb so far</span>
+    </div>
+    <div class="chart" id="c-known" data-label="SHCC incidents recorded now, SHCC incidents entered by each date, and WHO totals quoted in ReliefWeb reports, February 2022 to February 2023"></div>
+    <div id="who-table"></div>
+  </figure>
+  <p class="src">Data: {{src_known}}</p>
+  <ul class="findings note">
+    <li>The two systems count differently. WHO verifies attacks; SHCC records incidents, counting an unspecified number of facilities or workers as one. The WHO line shows what was public at each date, not the same incidents.</li>
+    <li>The blue line counts incidents in the current file, by "Date Event Entered". The first release also held {{rel_first_gone}} incidents that are no longer in the file under the same ID, so its point sits above the line. No incident of the first release that is still in the file has an entry date after that release.</li>
+    <li>Entries cluster in a few months ({{entry_months}}), so part of the delay may be back-filling rather than coding time. Insecurity Insight also ran a public map during 2022, which this page does not measure.</li>
+    <li>The WHO totals were found with a fixed text pattern ("<em>N</em> attacks on health care") in the page text of English ReliefWeb reports dated 24 February 2022 to 28 February 2023; {{who_n}} reports quote one. Reports that give totals in other words, or only in attached PDFs, are missed. Some reports repeat an older total, so the line shows the highest total quoted so far.</li>
+  </ul>
+  <div class="callout">
+    <p><strong>Limits.</strong> {{not_yet}}</p>
+  </div>
+</section>
+
+<section id="screening">
+  <p class="kicker">Screening test</p>
+  <h2>20 reports coded by hand and by a language model</h2>
+  <p><strong>Question coded.</strong> Does the report describe at least one specific attack on health care? (yes / no). The codebook combines the SHCC <em>Attacks Data Codebook</em> (2019) definitions and event criteria with eight rules for coding whole reports. Rule B2: a "yes" needs an identifiable event (a place, a date, or a particular facility, worker or vehicle); a total alone is "no".</p>
+  <figure>
+    <figcaption><strong>From the 2022 reports to the sample</strong> · 10 drawn at random from each of two groups in the pool ({{pool_near}} with a health term near a harm word, {{pool_only}} without)</figcaption>
+    <div class="chart" id="c-funnel" data-label="From the 2022 reports to the 20-report sample"></div>
+  </figure>
+  <p class="src">Data: {{src_funnel}}</p>
+  <p class="note">The pool for the hand-coding test also left out reports of more than 3,000 words, so it holds {{pool_n}} of the {{cand_2022}} English 2022 reports that mention health care.</p>
+  <p>The 20 reports were coded by hand first ({{hand_yes}} yes, {{hand_no}} no) and committed before any model output existed. The model, <code>claude-opus-5-5</code> through the Anthropic API, then coded the same text with the same codebook, zero-shot. A keyword rule (a health term in the same sentence as a harm word) gives a simple dictionary comparison.</p>
+  <figure>
+    <figcaption><strong>Agreement with the hand codes</strong> · always answering "no" scores {{baseline}} accuracy</figcaption>
+    <div class="legend"><span style="--sw: var(--series-1)">Language model</span><span style="--sw: var(--series-2)">Keyword rule</span></div>
+    <div class="chart" id="c-metrics" data-label="Accuracy, precision, recall and F1 for the model and the keyword rule"></div>
+  </figure>
+  <p class="src">Data: {{src_hand}}</p>
+  <div class="two">
+    <div class="scroll"><table class="cm">
+      <caption class="note" style="text-align:left">Language model</caption>
+      <thead><tr><th></th><th class="num">Model yes</th><th class="num">Model no</th></tr></thead>
+      <tbody><tr><th>Hand yes</th><td class="num">{{tp}}</td><td class="num">{{fn}}</td></tr>
+      <tr><th>Hand no</th><td class="num">{{fp}}</td><td class="num">{{tn}}</td></tr></tbody>
+    </table></div>
+    <div class="scroll"><table class="cm">
+      <caption class="note" style="text-align:left">Keyword rule</caption>
+      <thead><tr><th></th><th class="num">Rule yes</th><th class="num">Rule no</th></tr></thead>
+      <tbody><tr><th>Hand yes</th><td class="num">{{kw_tp}}</td><td class="num">{{kw_fn}}</td></tr>
+      <tr><th>Hand no</th><td class="num">{{kw_fp}}</td><td class="num">{{kw_tn}}</td></tr></tbody>
+    </table></div>
+  </div>
+  <p class="src">Data: {{src_codes}}</p>
+  <h3>Where the model and the hand codes disagree</h3>
+  <p>{{n_dis}} reports, {{n_dis_hand_yes}} of them coded yes by hand and no by the model. In {{n_dis_b2}} the model's reason cites rule B2: the report refers to attacks on health care in general or as a total, with no single event.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Source</th><th>Report</th><th>Hand</th><th>Model</th></tr></thead>
+    <tbody>
+{{dis_rows}}
+    </tbody>
+  </table></div>
+  <p class="note">The sample over-represents reports with a health term near a harm word, so the figures describe these 20 reports, not the pool. With {{hand_yes}} "yes" codes, one report moves precision or recall by 0.25. The model run cost {{run_cost}}, about {{per_1000}} per 1,000 reports of this length.</p>
+</section>
+
+<section id="model">
+  <p class="kicker">Results: model run</p>
+  <h2>What a model found in {{m_reports}} ReliefWeb reports, against the SHCC record</h2>
+  <p>The same model (<code>{{m_model}}</code>) read all {{m_reports}} English 2022 reports on Ukraine with at least 50 words that mention health care, on {{m_run_date}}, through the Anthropic Message Batches API. In one call per report it applied the screening codebook ({{f_codebook}}, unchanged since the hand-coding test) and the extraction codebook ({{f_extract}}, version 2, the same for every country): is a specific attack described, and if so, for each incident the date, area, place, what was hit, who was harmed, the weapon, who carried it out, what the report says about intent and the effect on care, plus any totals the report quotes. The run cost {{m_cost}}. The detail of each attack, compared field by field with SHCC's coding, is on the <a href="toolkit.html">toolkit page</a>.</p>
+  <div class="tiles">
+    <div class="tile"><div class="tile-label">Reports coded yes (a specific attack)</div><div class="tile-value">{{m_yes}}</div><div class="tile-sub">of {{m_coded}} coded ({{m_yes_pct}})</div></div>
+    <div class="tile"><div class="tile-label">Attacks found, after removing repeats</div><div class="tile-value">{{m_events}}</div><div class="tile-sub">dated to the day, 24 Feb to 31 Dec 2022, with an oblast</div></div>
+    <div class="tile"><div class="tile-label">Matched to an SHCC incident (same oblast, ±{{m_window}} day)</div><div class="tile-value">{{m_match_pct}}</div><div class="tile-sub">{{m_chance_pct}} expected by chance alone</div></div>
+    <div class="tile"><div class="tile-label">Days from attack to first ReliefWeb report</div><div class="tile-value">{{m_days_report}}</div><div class="tile-sub">median; attack to SHCC entry: {{m_shcc_lag}} days</div></div>
+  </div>
+  <figure>
+    <figcaption><strong>From the reports to the attacks found</strong></figcaption>
+    <div class="chart" id="c-m-funnel" data-label="From the 2022 ReliefWeb reports to the attacks the model found"></div>
+  </figure>
+  <p class="src">Data: {{src_m_funnel}}</p>
+  <p>The same attack is reported many times: the maternity hospital in Mariupol on 9 March 2022 alone appears in {{m_mariupol_reports}} reports. Incidents with the same date, oblast and settlement are counted once, or as many times as the one report that lists most of them describes separate attacks.</p>
+
+  <h3>By month, next to the SHCC record</h3>
+  <figure>
+    <figcaption><strong>Attacks found by the model and SHCC incidents, by month of attack, 2022</strong> · February from the 24th</figcaption>
+    <div class="legend"><span style="--sw: var(--series-1)">Attacks found by the model in ReliefWeb</span><span style="--sw: var(--series-2)">SHCC incidents (current file, with or without an oblast)</span></div>
+    <div class="chart" id="c-m-months" data-label="Attacks found by the model and SHCC incidents by month, 2022"></div>
+  </figure>
+  <p class="src">Data: {{src_m_months}}</p>
+
+  <h3>How many are in the SHCC record?</h3>
+  <p>The public SHCC file gives the date and oblast of each incident, but not the town (coordinates are withheld) or a description. So an attack found by the model can only be paired with an SHCC incident in the same oblast within a few days. In busy oblasts an SHCC incident falls near almost any date, so some pairs are chance. To measure that, the matching is repeated with every attack moved 7, 14, 21 and 28 days earlier and later: the share matched then is what chance alone gives.</p>
+  <figure>
+    <figcaption><strong>Share of the attacks found that match an SHCC incident</strong>, by how many days apart the dates may be · same oblast; each SHCC incident used once</figcaption>
+    <div class="legend"><span style="--sw: var(--series-1)">Actual dates</span><span style="--sw: var(--series-2)">Dates moved by 1 to 4 weeks (chance)</span></div>
+    <div class="chart" id="c-m-chance" data-label="Share of attacks matched to SHCC, actual dates and moved dates"></div>
+  </figure>
+  <div class="scroll"><table>
+    <thead><tr><th>Dates within</th><th class="num">Attacks matched</th><th class="num">Share</th><th class="num">By chance</th><th class="num">SHCC 2022 incidents matched</th><th class="num">Share of the {{m_shcc_known}} with an oblast</th><th class="num">By chance</th></tr></thead>
+    <tbody>
+{{m_match_rows}}
+    </tbody>
+  </table></div>
+  <p class="src">Data: {{src_m_match}}</p>
+  <p>At ±{{m_window}} day, {{m_matched}} of the {{m_events}} attacks ({{m_match_pct}}) match an SHCC incident in the same oblast, against {{m_chance_pct}} by chance; on the same day, {{m_same_day_pct}} against {{m_same_day_chance}}. So most of the attacks the model found are in the SHCC record, and the matches are not chance. Together they cover {{m_shcc_cov}} of the {{m_shcc_known}} SHCC incidents of 2022 that give an oblast.</p>
+  <p>Part of the match is circular. Insecurity Insight posts its own updates on ReliefWeb, and {{m_ii_only}} of the attacks reached ReliefWeb only through them ({{m_ii_matched}} matched). Of the {{m_other_n}} attacks also reported by other organisations, {{m_other_matched}} ({{m_other_pct}}) match, against {{m_other_chance}} by chance.</p>
+  <p>Of the attacks left, {{m_repeat}} are probably the same attack as a matched one in the same town, dated a day apart; {{m_possible}} fall within a day of an SHCC incident that gives no oblast; and {{m_notfound_text}}. These are the cases to check by hand: either SHCC does not hold them, or the model or the report is wrong.</p>
+  <div id="m-oblast"></div>
+
+  <h3>Timeliness</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Interval</th><th class="num">Number</th><th class="num">Median days</th><th class="num">Middle half</th></tr></thead>
+    <tbody>
+{{m_time_rows}}
+    </tbody>
+  </table></div>
+  <p class="src">Data: {{src_m_time}}</p>
+  <p>{{m_within7}} of the attacks the model found were in a ReliefWeb report within a week of happening (median {{m_days_report}} days); across SHCC's 2022 record, the median from attack to entry is {{m_shcc_lag}} days, and for the matched attacks {{m_matched_entry}} days. For the matched attacks, SHCC entered the incident a median of {{m_report_to_entry}} days after the first ReliefWeb report, and it was first published on HDX a median of {{m_report_to_pub}} days after it. Some matches are chance, so the figures for matched attacks are approximate.</p>
+
+  <h3>The attacks found, one by one</h3>
+  <p>Each row is one attack the model found, with a link to the first ReliefWeb report of it and, if matched, the SHCC incident's SiND Event ID. The buttons filter by match status.</p>
+  <div id="m-events"></div>
+  <p class="src">Data: {{src_m_events}}</p>
+
+  <h3>Checks</h3>
+  <ul class="findings">
+    <li><strong>The 20 hand-coded reports.</strong> {{m_hand_text}}</li>
+    <li><strong>WHO totals.</strong> {{m_tot_text}}</li>
+  </ul>
+  <p class="src">Data: {{src_m_checks}}</p>
+  <ul class="findings note">
+    <li>The model's codes are checked against people on 20 reports coded by hand, and its attacks against SHCC's analysts' coding of the same incidents.</li>
+    <li>ReliefWeb is one of many sources Insecurity Insight uses (media, social media, partners), so SHCC incidents with no match are expected. The figures measure what ReliefWeb and a model add, not the completeness of SHCC.</li>
+    <li>The model saw only the text of the ReliefWeb page. Attacks described only in attached PDFs are missed.</li>
+    <li>Kyiv city and Kyiv Oblast are one area for matching, because SHCC records most attacks in the city under Kyiv Oblast.</li>
+  </ul>
+</section>
+
+<section id="pilots">
+  <p class="kicker">Results: Syria and the occupied Palestinian territory</p>
+  <h2>The same checks in two more places, 2023</h2>
+  <p>The release history of the SHCC record was compiled the same way for Syria and the occupied Palestinian territory (oPt) in 2023, and the same codebooks and model were run on the 2023 ReliefWeb reports on Syria.</p>
+  <h3>The published record in three places</h3>
+  {{pilots_table}}
+  <p class="src">Data: {{src_pilots}}</p>
+  <h3>What the model found in Syria</h3>
+  <p>{{syr_text}}</p>
+  <p class="src">Data: {{src_syr}}</p>
+  <p>The incident cards for Ukraine and Syria, the detail-by-detail comparison with SHCC's coding and the record of each force are on the <a href="toolkit.html"><strong>Pilot OCHA toolkit</strong></a> page.</p>
+</section>
+
+<section id="alternatives">
+  <p class="kicker">Alternatives</p>
+  <h2>What OCHA could do</h2>
+  <p>Each alternative is an action OCHA could take. Alternative A is the baseline against which the others are compared.</p>
+  {{alternatives_table}}
+</section>
+
+<section id="criteria">
+  <p class="kicker">Criteria</p>
+  <h2>How the alternatives are judged</h2>
+  {{criteria_table}}
+</section>
+
+<section id="reproduce">
+  <p class="kicker">Files and code</p>
+  <h2>Rebuild this page</h2>
+  <p>Everything on this page is computed in R from files in the <a href="{{repo_url}}">repository</a> and public downloads, with no API keys. The README lists what each script needs.</p>
+  <pre><code>{{install_code}}</code></pre>
+  <pre><code>{{run_code}}</code></pre>
+  <p>Page: {{src_site}} fills {{src_template}}; the text of the question, problem, alternatives and criteria comes from {{src_readme}}.</p>
+  <div class="scroll"><table class="text">
+    <thead><tr><th>Results file</th><th>What it holds</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">{{f_versions}}</th><td>One row per SHCC release: incidents dated 2022, and how many are still in the current file</td></tr>
+      <tr><th scope="row">{{f_first}}</th><td>Current 2022 incidents by the release they first appear in</td></tr>
+      <tr><th scope="row">{{f_timing}}</th><td>Share of the current 2022 record entered by each date</td></tr>
+      <tr><th scope="row">{{f_quoted}}</th><td>Totals quoted in ReliefWeb reports, with report ids and links (no text)</td></tr>
+      <tr><th scope="row">{{f_reports}}</th><td>All 11,062 ReliefWeb reports on Ukraine, 2022 to 2026: ids, dates, sources, titles, links and flags (no text)</td></tr>
+      <tr><th scope="row">{{f_codebook}}</th><td>Screening codebook (stage 2)</td></tr>
+      <tr><th scope="row">{{f_extract}}</th><td>Extraction codebook (stage 3)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>
+  <p><strong>Sources</strong></p>
+  <ul>
+    <li>ReliefWeb (OCHA), API version 2, reports with primary country Ukraine; downloaded {{counted_on}}.</li>
+    <li>Insecurity Insight, "2016-2026 UKR Attacks on Health Care Incident Data", Humanitarian Data Exchange, CC BY-SA; updated {{shcc_posted}}, downloaded {{shcc_retrieved}}. Earlier releases from the same HDX page and the SHCC dataset page: <em>Destruction and Devastation</em> incident data (v. 21 February 2023), 2022 SHCC Health Care Ukraine data (v. May 2023), 2022 SHCC incident data (v. May 2023), 2022–2024 and 2022–2025 UKR SHCC Health Care Data (v. May 2025, v. May 2026).</li>
+    <li>Safeguarding Health in Conflict Coalition and Insecurity Insight, <a href="https://www.insecurityinsight.org/wp-content/uploads/2019/05/2018-SHCC-Attacks-Data-Codebook-v-May-2019.pdf"><em>Attacks Data Codebook</em></a>, version May 2019.</li>
+    <li>Oblast boundaries: geoBoundaries (gbOpen, UKR ADM1, simplified), from © OpenStreetMap contributors, Open Database License 1.0; downloaded {{boundaries_retrieved}}.</li>
+  </ul>
+  <p>Website: <a href="{{site_url}}">{{site_url}}</a> · Repository: <a href="{{repo_url}}">{{repo_url}}</a></p>
+</footer>
+
+</main>
+<div id="tip" role="status" hidden></div>
+<script id="chart-data" type="application/json">{{chart_json}}</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById("chart-data").textContent);
+  const NS = "http://www.w3.org/2000/svg";
+  const int = (v) => Math.round(v).toLocaleString("en-US");
+  const dec = (v) => v.toFixed(2);
+  const compact = (v) => v >= 1000 ? (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + "K" : String(Math.round(v * 100) / 100);
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = (s) => new Date(s + "T00:00:00Z");
+  const fmtDay = (s) => { const d = day(s); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, attrs, s) { const t = el("text", attrs, parent); t.textContent = s; return t; }
+
+  function niceTicks(max, n) {
+    if (max <= 0) return { top: 1, ticks: [0, 1] };
+    const raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+    const top = Math.ceil(max / step) * step, ticks = [];
+    for (let t = 0; t <= top + step / 1e6; t += step) ticks.push(t);
+    return { top, ticks };
+  }
+  // Column with a 4px rounded top, square at the baseline
+  function colPath(x, y, w, h) {
+    const r = Math.min(4, h, w / 2), y0 = y + h;
+    return `M${x},${y0}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y0}Z`;
+  }
+  // Bar with a 4px rounded end, square at the baseline
+  function barPath(x, y, w, h) {
+    const r = Math.min(4, w, h / 2);
+    return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+  }
+  function markGroup(svg, value, label, cls, focusable) {
+    const g = el("g", { class: cls || "mark" }, svg);
+    if (focusable !== false) g.setAttribute("tabindex", "0");
+    g.dataset.v = value; g.dataset.l = label;
+    g.setAttribute("aria-label", label + ": " + value);
+    return g;
+  }
+
+  function addTable(host, rows, cols) {
+    const d = document.createElement("details"); d.className = "tbl";
+    const s = document.createElement("summary"); s.textContent = "Show as table"; d.appendChild(s);
+    const wrap = document.createElement("div"); wrap.className = "scroll";
+    const t = document.createElement("table"), head = t.createTHead().insertRow(), body = t.createTBody();
+    cols.forEach((c) => { const th = document.createElement("th"); th.textContent = c.name; if (c.num) th.className = "num"; head.appendChild(th); });
+    rows.forEach((r) => {
+      const tr = body.insertRow();
+      cols.forEach((c) => {
+        const td = tr.insertCell();
+        if (c.link) { const a = document.createElement("a"); a.href = c.link(r); a.textContent = c.get(r); td.appendChild(a); }
+        else td.textContent = c.get(r);
+        if (c.num) td.className = "num";
+      });
+    });
+    wrap.appendChild(t); d.appendChild(wrap); host.appendChild(d);
+  }
+
+  function columnChart(id, rows, fmt, labelAll) {
+    const host = document.getElementById(id); host.replaceChildren();
+    const W = Math.max(200, host.clientWidth), H = 210, m = { t: 22, r: 4, b: 26, l: 40 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const max = Math.max(...rows.map((r) => r.value)), { top, ticks } = niceTicks(max, 4);
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": host.dataset.label }, host);
+    ticks.forEach((t) => {
+      const y = m.t + ph - (t / top) * ph;
+      el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, class: t === 0 ? "axis" : "grid" }, svg);
+      txt(svg, { x: m.l - 6, y: y + 4, class: "tick", "text-anchor": "end" }, compact(t));
+    });
+    const band = pw / rows.length, bw = Math.min(24, band * 0.62), every = band < 30 ? 2 : 1;
+    const maxI = rows.findIndex((r) => r.value === max);
+    rows.forEach((r, i) => {
+      const cx = m.l + band * i + band / 2, h = (r.value / top) * ph, y = m.t + ph - h;
+      const g = markGroup(svg, fmt(r.value), r.label);
+      el("rect", { x: m.l + band * i, y: m.t, width: band, height: ph, class: "hit" }, g);
+      if (h > 0) el("path", { d: colPath(cx - bw / 2, y, bw, h), class: "bar" }, g);
+      if (labelAll || i === maxI) txt(g, { x: cx, y: y - 6, class: "val", "text-anchor": "middle" }, fmt(r.value));
+      if (i % every === 0 || i === rows.length - 1) txt(svg, { x: cx, y: H - 8, class: "tick", "text-anchor": "middle" }, r.label);
+    });
+    addTable(host, rows, [{ name: "", get: (r) => r.label }, { name: "Value", num: true, get: (r) => fmt(r.value) }]);
+  }
+
+  // Columns split into a darker part (still in the current file) and a lighter rest
+  function releaseChart(id, rows) {
+    const host = document.getElementById(id); host.replaceChildren();
+    const W = Math.max(200, host.clientWidth), H = 230, m = { t: 22, r: 4, b: 26, l: 40 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const max = Math.max(...rows.map((r) => r.value)), { top, ticks } = niceTicks(max, 4);
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": host.dataset.label }, host);
+    ticks.forEach((t) => {
+      const y = m.t + ph - (t / top) * ph;
+      el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, class: t === 0 ? "axis" : "grid" }, svg);
+      txt(svg, { x: m.l - 6, y: y + 4, class: "tick", "text-anchor": "end" }, compact(t));
+    });
+    const band = pw / rows.length, bw = Math.min(56, band * 0.6);
+    rows.forEach((r, i) => {
+      const cx = m.l + band * i + band / 2, h = (r.value / top) * ph, y = m.t + ph - h, hs = (r.still / top) * ph;
+      const g = markGroup(svg, `${int(r.value)} incidents; ${int(r.still)} still in the current file`, `${r.label} (${r.version})`);
+      el("rect", { x: m.l + band * i, y: m.t, width: band, height: ph, class: "hit" }, g);
+      el("path", { d: colPath(cx - bw / 2, y, bw, h), class: "bar muted" }, g);
+      el("rect", { x: cx - bw / 2, y: m.t + ph - hs, width: bw, height: hs, class: "bar" }, g);
+      txt(g, { x: cx, y: y - 6, class: "val", "text-anchor": "middle" }, int(r.value));
+      txt(svg, { x: cx, y: H - 8, class: "tick", "text-anchor": "middle" }, band < 76 ? r.label.replace(" 20", " \u2019") : r.label);
+    });
+    addTable(host, rows, [{ name: "Release", get: (r) => `${r.label} (${r.version})` },
+      { name: "Incidents dated 2022", num: true, get: (r) => int(r.value) },
+      { name: "Still in the current file", num: true, get: (r) => int(r.still) }]);
+  }
+
+  // Horizontal bars; one or two series. On narrow screens the label sits above the bar.
+  function barChart(id, rows, series, fmt, fixedMax) {
+    const host = document.getElementById(id); host.replaceChildren();
+    const W = Math.max(200, host.clientWidth), narrow = W < 460;
+    const bh = series.length > 1 ? 11 : 14, gap = 2, groupH = series.length * bh + (series.length - 1) * gap;
+    const labelW = narrow ? 0 : Math.min(220, W * 0.4), valueW = 54, rowH = groupH + (narrow ? 30 : 16);
+    const x0 = labelW, pw = W - labelW - valueW, H = rows.length * rowH;
+    const max = fixedMax || Math.max(...rows.flatMap((r) => series.map((s) => r[s.key])));
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": host.dataset.label }, host);
+    el("line", { x1: x0, x2: x0, y1: 0, y2: H, class: "axis" }, svg);
+    rows.forEach((r, i) => {
+      const top = i * rowH + (narrow ? 20 : 8);
+      if (narrow) txt(svg, { x: x0 + 2, y: top - 6, class: "cat" }, r.label);
+      else txt(svg, { x: labelW - 10, y: top + groupH / 2 + 4, class: "cat", "text-anchor": "end" }, r.label);
+      series.forEach((s, j) => {
+        const v = r[s.key], w = (v / max) * pw, y = top + j * (bh + gap);
+        const g = markGroup(svg, fmt(v), series.length > 1 ? `${r.label}, ${s.name}` : r.label);
+        el("rect", { x: x0, y: y - 3, width: pw + valueW, height: bh + 6, class: "hit" }, g);
+        if (w > 0) el("path", { d: barPath(x0, y, w, bh), class: "bar " + (s.cls || "") }, g);
+        txt(g, { x: x0 + w + 6, y: y + bh / 2 + 4, class: "val" }, fmt(v));
+      });
+    });
+    const cols = [{ name: "", get: (r) => r.label }].concat(series.map((s) => ({ name: s.name, num: true, get: (r) => fmt(r[s.key]) })));
+    addTable(host, rows, cols);
+  }
+
+  // What was known when: SHCC recorded now, SHCC entered by each date, highest WHO total quoted
+  function knownChart(id) {
+    const host = document.getElementById(id); host.replaceChildren();
+    const rows = D.known, pts = D.who_points, rel = D.release_point;
+    const W = Math.max(260, host.clientWidth), narrow = W < 520;
+    const H = narrow ? 260 : 300, m = { t: 16, r: narrow ? 10 : 132, b: 28, l: 44 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const t0 = day(rows[0].day).getTime(), t1 = day("2023-03-01").getTime();
+    const X = (s) => m.l + ((day(s).getTime() - t0) / (t1 - t0)) * pw;
+    const max = Math.max(...rows.map((r) => Math.max(r.occurred, r.entered, r.who_max || 0)), rel.value);
+    const { top, ticks } = niceTicks(max, 4), Y = (v) => m.t + ph - (v / top) * ph;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": host.dataset.label }, host);
+    ticks.forEach((t) => {
+      el("line", { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), class: t === 0 ? "axis" : "grid" }, svg);
+      txt(svg, { x: m.l - 6, y: Y(t) + 4, class: "tick", "text-anchor": "end" }, compact(t));
+    });
+    ["2022-03-01", "2022-05-01", "2022-07-01", "2022-09-01", "2022-11-01", "2023-01-01", "2023-03-01"].forEach((s) => {
+      const d = day(s), lab = MON[d.getUTCMonth()] + (d.getUTCMonth() === 0 || s === "2022-03-01" ? " " + d.getUTCFullYear() : "");
+      txt(svg, { x: X(s), y: H - 8, class: "tick", "text-anchor": "middle" }, lab);
+    });
+    const path = (key, step) => {
+      let d = "", prev = null;
+      rows.forEach((r) => {
+        const v = r[key];
+        if (v === null || v === undefined) { prev = null; return; }
+        const x = X(r.day), y = Y(v);
+        if (prev === null) d += `M${x},${y}`;
+        else d += step ? `H${x}V${y}` : `L${x},${y}`;
+        prev = v;
+      });
+      return d;
+    };
+    el("path", { d: path("occurred", false), class: "line muted" }, svg);
+    el("path", { d: path("entered", false), class: "line" }, svg);
+    el("path", { d: path("who_max", true), class: "line s2" }, svg);
+    pts.forEach((p) => el("circle", { cx: X(p.day), cy: Y(p.value), r: 2.6, class: "dot" }, svg));
+    // First public release, 21 Feb 2023
+    const rx = X(rel.day), ry = Y(rel.value);
+    el("circle", { cx: rx, cy: ry, r: 4.5, class: "dot ink" }, svg);
+    // Label in the open space above the WHO line, with a leader down to the point
+    el("line", { x1: rx, x2: rx, y1: ry - 6, y2: ry - 36, class: "axis" }, svg);
+    txt(svg, { x: rx - 4, y: ry - 41, class: "val", "text-anchor": "end" }, `First release, 21 Feb 2023: ${int(rel.value)}`);
+    // End labels, or nothing on narrow screens (the legend names the lines)
+    if (!narrow) {
+      const last = rows[rows.length - 1], ends = [
+        { v: last.occurred, s: "Recorded now", c: "var(--ink-2)" },
+        { v: last.entered, s: "Entered by then", c: "var(--series-1)" },
+        { v: last.who_max, s: "WHO, quoted", c: "var(--series-2)" }];
+      ends.sort((a, b) => b.v - a.v);
+      let yPrev = -Infinity;
+      ends.forEach((e) => {
+        let y = Math.max(Y(e.v) + 4, yPrev + 15); yPrev = y;
+        const t = txt(svg, { x: m.l + pw + 8, y, class: "end" }, `${int(e.v)} ${e.s}`); t.style.fill = e.c;
+      });
+    }
+    // Hover bands, one per week (the table below gives the same values)
+    rows.forEach((r, i) => {
+      const x = X(r.day), xn = i < rows.length - 1 ? X(rows[i + 1].day) : x + 4, xp = i > 0 ? X(rows[i - 1].day) : x;
+      const g = markGroup(svg, `${int(r.occurred)} recorded now · ${int(r.entered)} entered by then` +
+        (r.who_max ? ` · WHO ${int(r.who_max)}` : ""), fmtDay(r.day), "mark band", false);
+      el("rect", { x: (xp + x) / 2, y: m.t, width: Math.max(1, (xn - xp) / 2), height: ph, class: "hit" }, g);
+    });
+    addTable(host, rows, [{ name: "Week of", get: (r) => fmtDay(r.day) },
+      { name: "SHCC, recorded now", num: true, get: (r) => int(r.occurred) },
+      { name: "SHCC, entered by then", num: true, get: (r) => int(r.entered) },
+      { name: "WHO, highest quoted", num: true, get: (r) => r.who_max ? int(r.who_max) : "" }]);
+  }
+
+  function whoTable() {
+    const host = document.getElementById("who-table"); host.replaceChildren();
+    addTable(host, D.who_points, [{ name: "Report date", get: (r) => fmtDay(r.day) },
+      { name: "Source", get: (r) => r.source },
+      { name: "WHO total quoted", num: true, get: (r) => int(r.value) },
+      { name: "Report", get: () => "ReliefWeb", link: (r) => r.url }]);
+    host.querySelector("summary").textContent = `Show the ${D.who_points.length} reports quoting a WHO total`;
+  }
+
+  // ---- Map: SHCC 2022 incidents by oblast, one layer at a time ----
+  const M = D.map, units = {};
+  M.units.forEach((u) => { units[u.unit] = u; });
+  let layer = M.layers[0];
+
+  function classOf(v, bins) {
+    if (!(v > 0)) return 0;
+    let c = 0;
+    bins.forEach((b, i) => { if (v >= b) c = i + 1; });
+    return c;
+  }
+  function binLabels(L) {
+    const max = Math.max(...M.units.map((u) => u[L.key]));
+    return L.bins.map((b, i) => {
+      const hi = i < L.bins.length - 1 ? L.bins[i + 1] - 1 : max;
+      return hi > b ? `${int(b)}–${int(hi)}` : int(b);
+    });
+  }
+  function drawMap() {
+    const host = document.getElementById("c-map"); host.replaceChildren();
+    const svg = el("svg", { viewBox: `0 0 ${M.width} ${M.height}`, role: "img",
+      "aria-label": "Map of Ukraine by oblast: SHCC attacks on health care in 2022" }, host);
+    M.features.forEach((f) => {
+      const u = units[f.unit];
+      const g = markGroup(svg, "", u ? u.name : f.unit, "region");
+      g.dataset.unit = f.unit;
+      el("path", { d: f.d, class: "oblast" }, g);
+    });
+    colourMap();
+  }
+  function colourMap() {
+    document.querySelectorAll("#c-map .region").forEach((g) => {
+      const u = units[g.dataset.unit], v = u ? u[layer.key] : 0;
+      g.querySelector("path").style.fill = `var(--seq-${classOf(v, layer.bins)})`;
+      g.dataset.v = `${int(v)} ${v === 1 && layer.unit === "incidents" ? "incident" : v === 1 ? "health worker" : layer.unit}`;
+      g.setAttribute("aria-label", `${g.dataset.l}: ${g.dataset.v}`);
+    });
+    const scale = document.getElementById("map-scale"); scale.replaceChildren();
+    const none = document.createElement("span"); none.style.setProperty("--sw", "var(--seq-0)"); none.textContent = "None"; scale.appendChild(none);
+    binLabels(layer).forEach((lab, i) => {
+      const s = document.createElement("span"); s.style.setProperty("--sw", `var(--seq-${i + 1})`); s.textContent = lab; scale.appendChild(s);
+    });
+    document.getElementById("map-note").textContent =
+      `${layer.label}, 2022: ${int(layer.mapped)} ${layer.unit} on the map; ${int(layer.no_oblast)} more with no oblast given.`;
+  }
+  function drawLayerButtons() {
+    const box = document.getElementById("map-layers");
+    M.layers.forEach((L) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = L.label;
+      b.setAttribute("aria-pressed", String(L.key === layer.key));
+      b.addEventListener("click", () => {
+        layer = L;
+        box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        colourMap();
+      });
+      box.appendChild(b);
+    });
+  }
+  function drawMapTable() {
+    const host = document.getElementById("map-table");
+    const cols = [{ name: "Oblast", get: (u) => u.name }].concat(
+      M.layers.map((L) => ({ name: L.label, num: true, get: (u) => int(u[L.key]) })));
+    const extra = [{ name: "No oblast given" }];
+    M.layers.forEach((L) => { extra[0][L.key] = L.no_oblast; });
+    addTable(host, M.units.concat(extra), cols);
+  }
+
+  // ---- Model run: attacks found, by oblast and one by one ----
+  const pct = (v) => Math.round(v * 100) + "%";
+  const STATUS = [
+    { key: "", label: "All" },
+    { key: "not found in SHCC", label: "Not found in SHCC" },
+    { key: "possibly in SHCC (no oblast)", label: "Possibly in SHCC (no oblast)" },
+    { key: "likely repeat of a matched attack", label: "Likely repeat" },
+    { key: "matched", label: "Matched" }];
+
+  function oblastTable() {
+    const host = document.getElementById("m-oblast"); host.replaceChildren();
+    addTable(host, D.m_oblast, [{ name: "Oblast", get: (r) => r.area },
+      { name: "Attacks found", num: true, get: (r) => int(r.events) },
+      { name: "Matched", num: true, get: (r) => int(r.matched) },
+      { name: "Share matched", num: true, get: (r) => r.events > 0 ? pct(r.share_matched) : "" },
+      { name: "By chance", num: true, get: (r) => r.events > 0 ? pct(r.chance_share) : "" },
+      { name: "Not found in SHCC", num: true, get: (r) => int(r.not_found) },
+      { name: "SHCC 2022 incidents", num: true, get: (r) => int(r.shcc_2022) }]);
+    host.querySelector("summary").textContent = "Show by oblast";
+  }
+
+  function eventsExplorer() {
+    const host = document.getElementById("m-events"); host.replaceChildren();
+    const E = D.m_events;
+    let status = STATUS[0].key, area = "";
+    const bar = document.createElement("div"); bar.className = "filters";
+    const group = document.createElement("div"); group.className = "layers";
+    group.setAttribute("role", "group"); group.setAttribute("aria-label", "Show attacks by SHCC status");
+    STATUS.forEach((s) => {
+      const n = E.filter((e) => !s.key || e.status === s.key).length;
+      const b = document.createElement("button"); b.type = "button"; b.textContent = `${s.label} (${int(n)})`;
+      b.setAttribute("aria-pressed", String(s.key === status));
+      b.addEventListener("click", () => {
+        status = s.key;
+        group.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        draw();
+      });
+      group.appendChild(b);
+    });
+    const sel = document.createElement("select"); sel.setAttribute("aria-label", "Oblast");
+    const areas = [...new Set(E.map((e) => e.area))].sort();
+    [["", "All oblasts"]].concat(areas.map((a) => [a, a])).forEach(([v, l]) => {
+      const o = document.createElement("option"); o.value = v; o.textContent = l; sel.appendChild(o);
+    });
+    sel.addEventListener("change", () => { area = sel.value; draw(); });
+    bar.append(group, sel);
+    const count = document.createElement("p"); count.className = "note"; count.setAttribute("aria-live", "polite");
+    const wrap = document.createElement("div"); wrap.className = "events-wrap scroll";
+    const t = document.createElement("table"), head = t.createTHead().insertRow(), body = t.createTBody();
+    [["Date", 0], ["Oblast", 0], ["Place", 0], ["What happened (model's summary)", 0], ["Reports", 1], ["First report", 0], ["SHCC", 0]]
+      .forEach(([n, num]) => { const th = document.createElement("th"); th.textContent = n; if (num) th.className = "num"; head.appendChild(th); });
+    wrap.appendChild(t);
+    host.append(bar, count, wrap);
+    function draw() {
+      const rows = E.filter((e) => (!status || e.status === status) && (!area || e.area === area));
+      body.replaceChildren();
+      rows.forEach((e) => {
+        const tr = body.insertRow();
+        tr.insertCell().textContent = fmtDay(e.date);
+        tr.insertCell().textContent = e.area;
+        tr.insertCell().textContent = [e.settlement, e.facility].filter(Boolean).join(" · ");
+        tr.insertCell().textContent = e.summary || "";
+        const n = tr.insertCell(); n.textContent = int(e.n_reports); n.className = "num";
+        const f = tr.insertCell(), a = document.createElement("a");
+        a.href = e.url; a.textContent = `${fmtDay(e.first_report)}, ${e.source}`; f.appendChild(a);
+        const s = tr.insertCell(); s.className = "status";
+        s.textContent = e.status === "matched" ? `Matched (SiND ${e.sind_id})` : e.status === "possibly in SHCC (no oblast)" ? "Possibly (no oblast)" :
+          e.status === "likely repeat of a matched attack" ? "Likely repeat" : "Not found";
+      });
+      count.textContent = `${int(rows.length)} ${rows.length === 1 ? "attack" : "attacks"} shown.`;
+    }
+    draw();
+  }
+
+  const one = [{ key: "value", name: "Value" }];
+  function render() {
+    columnChart("c-rw-years", D.rw_years, int, true);
+    barChart("c-rw-formats", D.rw_formats, one, int);
+    columnChart("c-rw-months", D.rw_months, int, false);
+    columnChart("c-shcc-years", D.shcc_years, int, false);
+    columnChart("c-shcc-lag", D.shcc_lag, int, true);
+    columnChart("c-shcc-months", D.shcc_months, int, false);
+    releaseChart("c-releases", D.releases);
+    barChart("c-first", D.first_release, one, int);
+    knownChart("c-known");
+    barChart("c-funnel", D.funnel, one, int);
+    barChart("c-metrics", D.metrics, [
+      { key: "model", name: "Language model" },
+      { key: "keyword", name: "Keyword rule", cls: "s2" }
+    ], dec, 1);
+    barChart("c-m-funnel", D.m_funnel, one, int);
+    barChart("c-m-months", D.m_months, [
+      { key: "model", name: "Attacks found by the model" },
+      { key: "shcc", name: "SHCC incidents", cls: "s2" }
+    ], int);
+    barChart("c-m-chance", D.m_chance, [
+      { key: "observed", name: "Actual dates" },
+      { key: "chance", name: "Moved dates (chance)", cls: "s2" }
+    ], pct, 1);
+  }
+
+  // One tooltip: value first, label second
+  const tip = document.getElementById("tip");
+  function show(g, x, y) {
+    const v = document.createElement("strong"), l = document.createElement("span");
+    v.textContent = g.dataset.v; l.textContent = g.dataset.l;
+    tip.replaceChildren(v, l); tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = Math.min(window.innerWidth - tw - 8, Math.max(8, x - tw / 2)) + "px";
+    tip.style.top = Math.max(8, y - th - 12) + "px";
+  }
+  const hoverable = (t) => t.closest && t.closest(".mark, .region");
+  document.addEventListener("pointermove", (e) => {
+    const g = hoverable(e.target);
+    if (g) show(g, e.clientX, e.clientY); else tip.hidden = true;
+  });
+  document.addEventListener("focusin", (e) => {
+    const g = hoverable(e.target);
+    if (g) { const b = g.getBoundingClientRect(); show(g, b.left + b.width / 2, b.top); }
+  });
+  document.addEventListener("focusout", () => { tip.hidden = true; });
+  window.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+  let t, lastW = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === lastW) return;   // ignore mobile address-bar resizes
+    lastW = window.innerWidth;
+    clearTimeout(t); t = setTimeout(render, 150);
+  });
+  render();
+  whoTable();
+  oblastTable();
+  eventsExplorer();
+  drawLayerButtons();
+  drawMap();
+  drawMapTable();
+})();
+</script>
+</body>
+</html>

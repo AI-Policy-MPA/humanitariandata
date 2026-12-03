@@ -1,0 +1,50 @@
+# Instructions for a coding agent in this repository
+
+Read `README.md` first: it states the policy question, audience, data, alternatives, criteria, results, and how to reproduce them. This file adds the decisions needed to work here without guessing.
+
+## The project
+
+- Policy analysis for MPA 2479, Applied AI for Public Policy (Brown, fall 2026). Owner: Shwetha Mangalesh.
+- Audience: UN OCHA, in particular its Centre for Humanitarian Data, which runs the Humanitarian Data Exchange (HDX). WHO SSA and SHCC are data sources, not the audience.
+- The problem is that attacks on health care are recorded late and incompletely. A language model is one alternative being tested (Alternative E), never the problem itself.
+- Pilots, set up in `project/R/countries.R`: Ukraine 2022 and Syria 2023 (model run and match with SHCC), and the occupied Palestinian territory 2023 (release history of the SHCC record only).
+
+## Data and definitions
+
+| Item | Decision |
+|---|---|
+| Period | ReliefWeb reports dated 1 Jan 2022 to the download date: 28 Oct 2026 for Ukraine, 2 Dec 2026 for Syria. Pilot years: 24 Feb to 31 Dec 2022 for Ukraine, 2023 for Syria and oPt |
+| Text source | ReliefWeb reports whose primary country is the pilot country, by the report's own date (`date_original`), through ReliefWeb API v2. Ukraine: 11,062 reports; Syria: 6,919 |
+| Reports coded | `year` is the pilot year and `english`, `words_50` and `health_mention` are all TRUE in `project/data/processed/reliefweb_<iso3>_2022_2026_reports.csv`: 1,583 for Ukraine 2022, 663 for Syria 2023 |
+| Coded record | Insecurity Insight's SHCC data for each country on HDX (CC BY-SA). The current files are updated in place; the results use the versions updated on 23 Nov 2026 (Ukraine, Syria) and 30 Nov 2026 (oPt). The earlier releases compared are listed in `countries.R` |
+| Unit, stage 2 | One report. `attack_hc`: does the report describe at least one specific attack on health care? `yes` / `no` (`project/docs/codebook_screen_v1.md`) |
+| Unit, stage 3 | One incident: one attack at one place on one date (`project/docs/codebook_extract_v2.md`, one codebook for every country) |
+| Attack (event) | Model incidents with the same date, area and settlement are one attack. Its details combine its reports: yes if any report says yes, the most common category, numbers killed and injured as a range across reports |
+| Matching to SHCC | `project/R/11_match_shcc.R`. Same first-level area (SHCC gives no place below it) and date within ±1 day (0, 3 and 7 days as checks); attacks dated only to the month are matched by month. Each SHCC incident is used once, closest dates first. Area spellings are made uniform by the `admin1` function of each country in `countries.R`; in Ukraine, Kyiv city and Kyiv Oblast are one area. Chance: the same matching with the dates moved 7, 14, 21 and 28 days either way |
+| Model runs | `project/data/processed/llm_runs/extract_ukr_2022_20261202_222807_*` and `extract_syr_2023_20261202_222853_*` (`claude-opus-5-5`, effort medium, Batch API). `11` reads the latest run for the pilot |
+| SHCC incident identity | `SiND Event ID`. IDs change between releases for some incidents |
+
+## How to run
+
+- R only (version 4.3 or later), tidyverse style, with comments.
+- Run every script from the `project/` folder: `cd project`, then `Rscript R/<script>.R`. Scripts are numbered in run order (there is no `01` or `04`). `03`, `07`, `08` and `11` take the pilot as an argument (`ukr`, `syr`, `pse`; `11` only `ukr` and `syr`).
+- To reproduce the website and tables, run the commands in the README section "Reproducing the results". They need internet access and no keys. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop; run them again later. Do not work around the challenge.
+- `countries.R` and `hdx_helpers.R` are sourced by other scripts; they are not steps of their own.
+- `docs/index.html` and `docs/toolkit.html` are written by `project/R/12_build_site.R` and `13_build_toolkit.R` from `project/R/templates/`. Edit the templates or scripts and rebuild; do not edit the pages by hand.
+- The website reads the policy question, problem statement, alternatives, criteria and the "Limits" paragraph from `README.md`. Change them there, then rebuild.
+
+## Do not change
+
+- The Problem Statement, Why UN OCHA and Use of AI sections of `README.md`: they are in the owner's own words.
+- The codebooks in `project/docs/`: they are sent verbatim to the model and their checksums are recorded in each run's `_batch.json`. Propose a new version in a new file instead.
+- `hand-coding/data/processed/hand_codes_20.xlsx` and any file in an `llm_runs/` folder: these are recorded results.
+- Do not run `02_reliefweb_pull.R`, `09_code_reports_llm.R` or `hand-coding/R/03_code_llm.R` unless the owner asks: they need the owner's keys, and `09` costs money.
+
+## What stays out of the repository
+
+- ReliefWeb report text, which belongs to its sources: store report ids, links and codes only.
+- The SHCC files, downloaded into `project/data/raw/` (not pushed).
+- Anything in an `output/local/` folder: working sheets that hold report text or SHCC event descriptions.
+- API keys (`RELIEFWEB_APPNAME`, `ANTHROPIC_API_KEY`, kept in `~/.Renviron`).
+
+Never invent data, figures or citations; say when something cannot be verified.

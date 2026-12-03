@@ -1,0 +1,24 @@
+field,value,label,model_events,model_share,shcc_incidents,shcc_share
+perp,state,"Who did it (state, non-state, multiple): state",59,0.6440677966101694,981,0.7859327217125383
+perp,non_state,"Who did it (state, non-state, multiple): non_state",59,0,981,0.0050968399592252805
+perp,multiple,"Who did it (state, non-state, multiple): multiple",59,0,981,0.0010193679918450561
+perp,unknown,"Who did it (state, non-state, multiple): unknown",59,0.3559322033898305,981,0.1906218144750255
+weapon,explosive,"Weapon (explosive, firearms, other or none): explosive",59,0.7627118644067796,981,0.6890927624872579
+weapon,firearms,"Weapon (explosive, firearms, other or none): firearms",59,0.03389830508474576,981,0.25382262996941896
+weapon,other_or_none,"Weapon (explosive, firearms, other or none): other_or_none",59,0.05084745762711865,981,0.0326197757390418
+weapon,unknown,"Weapon (explosive, firearms, other or none): unknown",59,0.15254237288135594,981,0.024464831804281346
+in_facility,yes,Attack at a health facility,59,0.6949152542372882,981,0.8154943934760448
+near,yes,Facility hit by an attack nearby,59,0.06779661016949153,981,0.04485219164118247
+damaged,yes,Facility damaged or destroyed,59,0.576271186440678,981,0.5942915392456677
+destroyed,yes,Facility destroyed,59,0.05084745762711865,981,0.06829765545361875
+entry,yes,Armed entry into a facility,59,0.01694915254237288,981,0.08868501529051988
+occupation,yes,Facility occupied,59,0.03389830508474576,981,0.06218144750254842
+transport,yes,Ambulance or health transport hit or taken,59,0.05084745762711865,981,0.0856269113149847
+supplies,yes,Supplies looted (model); access to medicines affected (SHCC),59,0.01694915254237288,981,0.09276248725790011
+hw_killed,yes,Health workers killed,59,0.13559322033898305,981,0.07849133537206932
+hw_injured,yes,Health workers injured,59,0.15254237288135594,981,0.046890927624872576
+hw_kidnapped,yes,Health workers kidnapped,59,0,981,0
+hw_arrested,yes,Health workers arrested,59,0,981,0.0417940876656473
+ems,yes,Emergency medical services attacked,59,0.0847457627118644,981,0.10601427115188583
+children,yes,Children's or women's health services hit,59,0.3050847457627119,981,0.0998980632008155
+utilities,yes,"Hospital power, water or heating hit",59,0,981,0.06116207951070336
