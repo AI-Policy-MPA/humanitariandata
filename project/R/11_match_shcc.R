@@ -77,9 +77,11 @@
 #   output/local/match_check_<iso3>_<year>.csv
 #
 # Run from the project/ folder, after R/08 and R/09 --collect:
-#   Rscript R/11_match_shcc.R ukr
-#   Rscript R/11_match_shcc.R syr
-# An earlier run can be named with run=<path without _incidents.csv>.
+#   Rscript R/11_match_shcc.R ukr run=20261202_222807
+#   Rscript R/11_match_shcc.R syr run=20261202_222853
+# run= names the model run of R/09 by its ID (or by its path without
+# _incidents.csv); these two are the runs the results use. Without run=, the
+# latest run for the pilot in data/processed/llm_runs/ is used.
 
 suppressPackageStartupMessages(library(dplyr))
 library(readr)
@@ -104,7 +106,13 @@ area_word <- str_to_sentence(cty$admin1_term)
 # ---- Inputs -------------------------------------------------------------------
 
 run_arg <- sub("^run=", "", grep("^run=", args, value = TRUE))
-if (length(run_arg) == 1) {
+if (length(run_arg) == 1 && str_detect(run_arg, "^\\d{8}_\\d{6}$")) {
+  # A run ID alone, e.g. run=20261202_222807: the run of R/09 for this pilot
+  stem <- sprintf("data/processed/llm_runs/extract_%s_%d_%s", cty$iso3, year, run_arg)
+  if (!file.exists(paste0(stem, "_incidents.csv"))) {
+    stop("No model run ", run_arg, " for ", cty$name, " ", year, " in data/processed/llm_runs/.")
+  }
+} else if (length(run_arg) == 1) {
   stem <- run_arg
 } else {
   inc_files <- list.files("data/processed/llm_runs",

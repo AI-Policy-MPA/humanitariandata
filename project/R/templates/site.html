@@ -206,7 +206,7 @@ a { color: var(--series-1); }
   <p class="lede"><strong>Policy question.</strong> {{question}}</p>
   <p>The coded record of attacks on health care that OCHA publishes on the Humanitarian Data Exchange (HDX) is compiled by analysts at Insecurity Insight for the Safeguarding Health in Conflict Coalition (SHCC). This page looks at how complete and current that record was for Ukraine in 2022, and at what OCHA's own information service, ReliefWeb, carried at the same time.</p>
   <div class="tiles">
-    <div class="tile"><div class="tile-label">SHCC incidents in Ukraine, 2022: first release and now</div><div class="tile-value">{{rel_first}} → {{rel_cur}}</div><div class="tile-sub">Feb 2023 to Nov 2026, up {{rel_growth}}</div></div>
+    <div class="tile"><div class="tile-label">SHCC incidents in Ukraine, 2022: first release and now</div><div class="tile-value">{{rel_first}} → {{rel_cur}}</div><div class="tile-sub">Feb 2023 to {{shcc_posted_month}}, up {{rel_growth}}</div></div>
     <div class="tile"><div class="tile-label">Of the 2022 incidents, entered after the year ended</div><div class="tile-value">{{entered_after_pct}}</div><div class="tile-sub">median {{lag_2022}} days from incident to entry</div></div>
     <div class="tile"><div class="tile-label">WHO-verified attacks quoted on ReliefWeb by {{who_dec_date}}</div><div class="tile-value">{{who_dec}}</div><div class="tile-sub">a WHO total is quoted in {{who_n}} reports</div></div>
     <div class="tile"><div class="tile-label">Attacks a model found in {{m_reports}} ReliefWeb reports from 2022</div><div class="tile-value">{{m_events}}</div><div class="tile-sub">{{m_matched}} match an SHCC incident: {{m_shcc_cov}} of SHCC's record</div></div>

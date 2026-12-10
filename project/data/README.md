@@ -15,7 +15,7 @@ Every report on [ReliefWeb](https://reliefweb.int) whose primary country is Ukra
 | 2026 (to 28 Oct) | 1,019 | 940 | 718 | 300 | 104 |
 | **Total** | **11,062** | **10,628** | **9,150** | **3,761** | **1,442** |
 
-Source: `../output/reliefweb_ukr_2022_2026_summary.csv`. A report can describe an attack on health care only if it mentions health care, so the 1,583 reports of 2022 in the fifth column are the ones the model read (README, result 5).
+Source: `../output/reliefweb_ukr_2022_2026_summary.csv`. A report can describe an attack on health care only if it mentions health care, so the 1,583 reports of 2022 in the fifth column are the ones the model read (README, result 4).
 
 | File | What it is |
 |---|---|
@@ -34,7 +34,7 @@ The same download for Syria (`R/02_reliefweb_pull.R`, `R/05_reliefweb_combine.R 
 | 2026 (to 2 Dec) | 803 | 781 | 583 | 187 | 37 |
 | **Total** | **6,919** | **6,668** | **5,476** | **2,103** | **587** |
 
-Source: `../output/reliefweb_syr_2022_2026_summary.csv`. The 663 reports of 2023 that mention health care are the ones the model read for the Syria pilot (README, result 8). File: `reliefweb_syr_2022_2026_reports.csv` (all 6,919 reports).
+Source: `../output/reliefweb_syr_2022_2026_summary.csv`. The 663 reports of 2023 that mention health care are the ones the model read for the Syria pilot (README, result 6). File: `reliefweb_syr_2022_2026_reports.csv` (all 6,919 reports).
 
 Columns of `reliefweb_ukr_2022_2026_reports.csv`:
 
@@ -96,7 +96,7 @@ Each run has these files:
 
 ## Attacks found by the model and their SHCC match
 
-`llm_events_ukr_2022.csv` and `llm_events_syr_2023.csv` (`R/11_match_shcc.R ukr`, `syr`): the attacks the model's incidents describe with a first-level area and a date in the pilot year, after the same attack in several reports is counted once. Ukraine: 59 attacks between 24 February and 31 December 2022, all dated to the day (README, result 5). Syria: 12 attacks in 2023, 7 dated to the day and 5 to the month only (result 8). An attack's details combine its reports: a yes/no detail is yes if any report says so, a category is the value most reports give, and the numbers killed and injured are shown as the range across reports.
+`llm_events_ukr_2022.csv` and `llm_events_syr_2023.csv` (`R/11_match_shcc.R ukr`, `syr`): the attacks the model's incidents describe with a first-level area and a date in the pilot year, after the same attack in several reports is counted once. Ukraine: 59 attacks between 24 February and 31 December 2022, all dated to the day (README, result 4). Syria: 12 attacks in 2023, 7 dated to the day and 5 to the month only (result 6). An attack's details combine its reports: a yes/no detail is yes if any report says so, a category is the value most reports give, and the numbers killed and injured are shown as the range across reports.
 
 | Column | Meaning |
 |---|---|

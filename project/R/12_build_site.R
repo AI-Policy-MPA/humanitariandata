@@ -52,7 +52,7 @@ needed <- c(shcc_file, boundaries_file, file.path(pilot, "shcc_versions.csv"),
 missing <- needed[!file.exists(needed)]
 if (length(missing) > 0) {
   stop("Missing: ", paste(missing, collapse = ", "),
-       ". Run R/03, R/06, R/07, R/08 and R/11 first (README, Reproducing the results).")
+       ". Run R/03, R/06, R/07, R/08 and R/11 first (README, Quick start).")
 }
 
 # Prices per million tokens, as in ../hand-coding/R/03_code_llm.R
@@ -139,11 +139,11 @@ why_html <- paste0("<p><strong>Why OCHA.</strong> ", md_inline(paste(why[nzchar(
 # The install and run commands, exactly as in the README
 code_block <- function(lines, lang) {
   start <- which(lines == paste0("```", lang))[1]
-  if (is.na(start)) stop("README 'Reproducing the results' has no ```", lang, " block.")
+  if (is.na(start)) stop("README 'Quick start' has no ```", lang, " block.")
   end <- start + which(lines[(start + 1):length(lines)] == "```")[1]
   paste(esc(lines[(start + 1):(end - 1)]), collapse = "\n")
 }
-repro <- section_lines("## Reproducing the results")
+repro <- section_lines("## Quick start")   # the install and run commands
 install_code <- code_block(repro, "r")
 run_code <- code_block(repro, "bash")
 
@@ -198,7 +198,8 @@ inc22 <- read_csv("data/processed/shcc_ukr_2022_incidents.csv", show_col_types =
 
 v <- function(k, col) versions[[col]][versions$key == k]
 rel_label <- c(dd_2023 = "Feb 2023", ukr_2022 = "May 2023", ukr_2022_2024 = "May 2025",
-               ukr_2022_2025 = "May 2026", current = "Nov 2026")
+               ukr_2022_2025 = "May 2026",
+               current = format(as.Date(shcc_posted), "%b %Y"))   # month the current file was updated
 # The May 2023 Ukraine file and the May 2023 global file hold the same incidents; one is shown
 releases <- versions |>
   filter(key %in% names(rel_label)) |>
@@ -535,6 +536,7 @@ values <- list(
   shcc_n = fmt_n(nrow(shcc)),
   shcc_min = fmt_date(min(shcc$d)), shcc_max = fmt_date(max(shcc$d)),
   shcc_retrieved = fmt_date(shcc_retrieved), shcc_posted = fmt_date(shcc_posted),
+  shcc_posted_month = format(as.Date(shcc_posted), "%b %Y"),   # month the current file was updated on HDX
   shcc_2022 = fmt_n(nrow(y22)),
   shcc_2022_2026 = fmt_n(sum(shcc$year >= 2022)),
   lag_2022 = fmt_n(shcc_lag$median_lag[shcc_lag$year == 2022]),
@@ -581,7 +583,9 @@ values <- list(
   run_cost = sprintf("$%.2f", run_cost), per_1000 = sprintf("$%.2f", per_1000),
   dis_rows = dis_rows,
   m_model = run_meta$model,
-  m_run_date = fmt_date(substr(run_meta$created_at, 1, 10)),
+  # created_at is in UTC; the date is given in New York time, as on the toolkit page
+  m_run_date = fmt_date(as.Date(as.POSIXct(substr(run_meta$created_at, 1, 19), format = "%Y-%m-%dT%H:%M:%S", tz = "UTC"),
+                                tz = "America/New_York")),
   m_cost = sprintf("$%.2f", m_cost),
   m_reports = fmt_n(fn("Reports sent to the model")),
   m_coded = fmt_n(fn("Reports coded (a valid answer)")),

@@ -16,7 +16,7 @@ Read `README.md` first: it states the policy question, audience, data, alternati
 | Period | ReliefWeb reports dated 1 Jan 2022 to the download date: 28 Oct 2026 for Ukraine, 2 Dec 2026 for Syria. Pilot years: 24 Feb to 31 Dec 2022 for Ukraine, 2023 for Syria and oPt |
 | Text source | ReliefWeb reports whose primary country is the pilot country, by the report's own date (`date_original`), through ReliefWeb API v2. Ukraine: 11,062 reports; Syria: 6,919 |
 | Reports coded | `year` is the pilot year and `english`, `words_50` and `health_mention` are all TRUE in `project/data/processed/reliefweb_<iso3>_2022_2026_reports.csv`: 1,583 for Ukraine 2022, 663 for Syria 2023 |
-| Coded record | Insecurity Insight's SHCC data for each country on HDX (CC BY-SA). The current files are updated in place; the results use the versions updated on 23 Nov 2026 (Ukraine, Syria) and 30 Nov 2026 (oPt). The earlier releases compared are listed in `countries.R` |
+| Coded record | Insecurity Insight's SHCC data for each country on HDX (CC BY-SA). The current files are updated in place; the results use the versions updated on 7 Dec 2026 (Ukraine), 23 Nov 2026 (Syria) and 30 Nov 2026 (oPt). The earlier releases compared are listed in `countries.R` |
 | Unit, stage 2 | One report. `attack_hc`: does the report describe at least one specific attack on health care? `yes` / `no` (`project/docs/codebook_screen_v1.md`) |
 | Unit, stage 3 | One incident: one attack at one place on one date (`project/docs/codebook_extract_v2.md`, one codebook for every country) |
 | Attack (event) | Model incidents with the same date, area and settlement are one attack. Its details combine its reports: yes if any report says yes, the most common category, numbers killed and injured as a range across reports |
@@ -28,7 +28,7 @@ Read `README.md` first: it states the policy question, audience, data, alternati
 
 - R only (version 4.3 or later), tidyverse style, with comments.
 - Run every script from the `project/` folder: `cd project`, then `Rscript R/<script>.R`. Scripts are numbered in run order (there is no `01` or `04`). `03`, `07`, `08` and `11` take the pilot as an argument (`ukr`, `syr`, `pse`; `11` only `ukr` and `syr`).
-- To reproduce the website and tables, run the commands in the README section "Reproducing the results". They need internet access and no keys. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop; run them again later. Do not work around the challenge.
+- To reproduce the website and tables, run the commands in the README section "Quick start" (details under "Reproducing the results"). They need internet access and no keys. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop; run them again later. Do not work around the challenge.
 - `countries.R` and `hdx_helpers.R` are sourced by other scripts; they are not steps of their own.
 - `docs/index.html` and `docs/toolkit.html` are written by `project/R/12_build_site.R` and `13_build_toolkit.R` from `project/R/templates/`. Edit the templates or scripts and rebuild; do not edit the pages by hand.
 - The website reads the policy question, problem statement, alternatives, criteria, projected outcomes and the "Limits" paragraph from `README.md`. Change them there, then rebuild.

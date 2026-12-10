@@ -15,6 +15,28 @@ Shwetha Mangalesh
 | **Pilot** | Ukraine, 2022; extended to Syria, 2023, and, for the release history of the SHCC record only, the occupied Palestinian territory (oPt), 2023 |
 | **End Goal** | A web page for OCHA, and this repository with open-source code, and data where licenses allow, to re-run the analysis and simulations |
 
+## Quick start
+
+The website and every table in `project/output/` rebuild from this repository and public downloads, with no API keys. With R 4.3 or later, install the packages:
+
+```r
+install.packages(c("dplyr", "readr", "readxl", "stringr", "tidyr", "purrr", "httr2", "jsonlite"))
+```
+
+Then, from the top folder of the repository:
+
+```bash
+cd project
+for c in ukr syr pse; do Rscript R/03_download_shcc.R $c; Rscript R/07_download_shcc_versions.R $c; Rscript R/08_shcc_versions.R $c; done
+Rscript R/06_download_ukraine_boundaries.R
+Rscript R/11_match_shcc.R ukr run=20261202_222807
+Rscript R/11_match_shcc.R syr run=20261202_222853
+Rscript R/12_build_site.R
+Rscript R/13_build_toolkit.R
+```
+
+This downloads the SHCC files from HDX and the oblast outlines, matches the model's saved answers to the SHCC record, and writes both pages to `docs/`. What each script does, which SHCC files the results use, and the steps that need keys or the report text are under [Reproducing the results](#reproducing-the-results).
+
 ## Problem Statement
 
 Attacks on health care are increasing faster than the surveillance systems can record them. Across 36 countries affected by conflict, the Safeguarding Health in Conflict Coalition recorded 3,623 incidents of violence against or obstruction of health care in 2024, an average of nearly ten per day and a 62% increase since 2022. More than 900 health workers were killed. Each incident report is still read and coded manually by analysts at a small number of surveillance organizations, and the volume of reports now exceeds their capacity to process them. As a result, incidents enter the record with delay or not at all, and the data used to direct the humanitarian medical response and to support accountability are incomplete and out of date at the point of use.
@@ -39,7 +61,7 @@ ACLED is not used. Its licence (section 7.1) bars using ACLED content to test AI
 
 **Why original reports.** In an earlier test I had a model code the perpetrator of 48 incidents in the SHCC Colombia file for 2022 to 2024, using the "Event Description" field. The model matched the analysts in 38 of 48 incidents. But those descriptions are the analysts' own short summaries, with details removed before publication, and in two incidents the analysts coded an armed actor where the summary names none. Coding the summaries shows whether a model can copy the analysts. It does not test the step that limits capacity, which is reading the reports themselves. This project therefore codes the reports.
 
-**The sources record different attacks.** Parada and colleagues compared WHO's records of attacks on health care in 2017 with Insecurity Insight's Security in Numbers Database. Of 254 unique events, only 33 appeared in both datasets (12.9%), and 22 of 31 countries had no overlap at all. The authors conclude that the minimal overlap suggests significant under-reporting of attacks on health care. 
+**The sources record different attacks.** Parada and colleagues compared WHO's records of attacks on health care in 2017 with Insecurity Insight's Security in Numbers Database. Of 254 unique events, only 33 appeared in both datasets (the authors report 12.9%; 33 of 254 is 13.0%), and 22 of 31 countries had no overlap at all. The authors conclude that the minimal overlap suggests significant under-reporting of attacks on health care. 
 
 > Parada, V., Fast, L., Briody, C., Wille, C., & Coninx, R. (2023). Underestimating attacks: Comparing two sources of publicly-available data about attacks on health care in 2017. *Conflict and Health, 17*, Article 3. https://doi.org/10.1186/s13031-023-00498-w
 
@@ -97,7 +119,7 @@ Figures and tables are on the website; each result names the file it comes from,
 
 **1. The published record arrives late and keeps changing.** Incidents of the pilot year in the first HDX release and now, and how many were entered by the end of that year:
 
-| Pilot | First release | Incidents then | Incidents now (Nov 2026) | Entered by 31 Dec of the year | Median days, attack to entry |
+| Pilot | First release | Incidents then | Incidents in the current file | Entered by 31 Dec of the year | Median days, attack to entry |
 |---|---|---|---|---|---|
 | Ukraine 2022 | v. 21 Feb 2023 | 707 | 981 | 59% | 189 |
 | Syria 2023 | v. May 2024 | 41 | 48 | 79% | 22.5 |
@@ -160,27 +182,11 @@ Each alternative is projected on each criterion from the results above. Cells ma
 
 ## Reproducing the results
 
-The website and the tables in `project/output/` can be rebuilt from this repository and public downloads, with no API keys. The scripts are in R (version 4.3 or later) and use these packages:
+The commands are in the [Quick start](#quick-start). The versions of R and of each package that produced the results are in `project/output/session_info.txt`, written by `R/14_session_info.R`.
 
-```r
-install.packages(c("dplyr", "readr", "readxl", "stringr", "tidyr", "purrr", "httr2", "jsonlite"))
-```
+`03`, `06` and `07` download the SHCC files from HDX and the oblast outlines from geoBoundaries (OpenStreetMap, Open Database License 1.0) into `project/data/raw/`, which is not in the repository. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop with a message; run them again later. `11` matches the saved model answers in `project/data/processed/llm_runs/` to the SHCC files; `run=` names the model run the results use (without it, `11` takes the latest run for the pilot). `12` and `13` write the two pages in `docs/`. HDX updates the current SHCC files in place, so a later download can change the newest counts, entry dates and matches; the results use the files updated on HDX on 7 Dec 2026 (Ukraine), 23 Nov 2026 (Syria) and 30 Nov 2026 (oPt). The size and MD5 checksum of each file used are in the `current` row of `project/output/<pilot>/shcc_versions.csv`, so a new download can be checked against them.
 
-From the top folder of the repository, in this order:
-
-```bash
-cd project
-for c in ukr syr pse; do Rscript R/03_download_shcc.R $c; Rscript R/07_download_shcc_versions.R $c; Rscript R/08_shcc_versions.R $c; done
-Rscript R/06_download_ukraine_boundaries.R
-Rscript R/11_match_shcc.R ukr
-Rscript R/11_match_shcc.R syr
-Rscript R/12_build_site.R
-Rscript R/13_build_toolkit.R
-```
-
-`03`, `06` and `07` download the SHCC files from HDX and the oblast outlines from geoBoundaries (OpenStreetMap, Open Database License 1.0) into `project/data/raw/`, which is not in the repository. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop with a message; run them again later. `11` matches the saved model answers in `project/data/processed/llm_runs/` to the SHCC files. `12` and `13` write the two pages in `docs/`. HDX updates the current SHCC files in place, so a later download can change the newest counts, entry dates and matches; the results use the files updated on HDX on 23 Nov 2026 (Ukraine, Syria) and 30 Nov 2026 (oPt).
-
-These steps need keys or the report text, which is not in the repository. Their outputs are saved, so they are not needed to rebuild the website:
+These steps need keys or the report text, which is not in the repository. Their outputs are saved, so they are not needed to rebuild the website. A new run of `09` sends the same prompt and settings, but the temperature cannot be set on this API version, so the model's codes can differ from run to run; the results use the saved runs.
 
 | Script | Needs | Output in the repository |
 |---|---|---|
@@ -194,17 +200,20 @@ These steps need keys or the report text, which is not in the repository. Their 
 
 | Path | What it is |
 |---|---|
+| [`LICENSE`](LICENSE) | MIT License for the code; the data keep the terms of their sources (below) |
 | [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md) | Instructions for a coding agent working in this repository (`CLAUDE.md` imports `AGENTS.md`) |
 | [`TASK.md`](TASK.md) | A task for a collaborator: checking a sample of the totals found in ReliefWeb reports |
 | [`docs/`](docs/) | The website (GitHub Pages): `index.html` (Ukraine pilot) and `toolkit.html` (Pilot OCHA toolkit) |
 | [`project/R/`](project/R/) | Scripts, numbered in run order; `countries.R` holds the settings of each pilot (HDX files, releases, area names), `hdx_helpers.R` the HDX download functions, `templates/` the two web pages before they are filled in |
 | [`project/data/README.md`](project/data/README.md) | What each data file holds, with its columns and counts |
 | [`project/data/processed/`](project/data/processed/) | ReliefWeb report lists for Ukraine and Syria (no text), quoted totals, the model's answers (`llm_runs/`), and the attacks the model found with their SHCC match |
-| [`project/output/`](project/output/) | Tables from the scripts, one folder per pilot, used by the website |
+| [`project/output/`](project/output/) | Tables from the scripts, one folder per pilot, used by the website; `session_info.txt` lists the R and package versions |
 | [`project/docs/`](project/docs/) | Codebooks: screening (`codebook_screen_v1.md`), extraction (`codebook_extract_v2.md`; `codebook_extract_v1.md` is the earlier Ukraine-only version), and the crosswalk to SHCC and WHO SSA (`codebook_crosswalk_v0.md`) |
 | [`hand-coding/`](hand-coding/) | 20 reports coded by hand and by the model, and a topic model of the 2022 reports ([`hand-coding/README.md`](hand-coding/README.md)) |
 
 Not in the repository: the report text (it belongs to its sources); working sheets that contain report text or SHCC event descriptions (`project/output/local/`); and the SHCC files and the incident rows taken from them (`project/data/processed/shcc_*_incidents.csv`), which are public on HDX under CC BY-SA and downloaded or rebuilt by the scripts, because Insecurity Insight's terms for academic use are not yet confirmed. The SHCC *Attacks Data Codebook* (May 2019) is on [Insecurity Insight's site](https://www.insecurityinsight.org/wp-content/uploads/2019/05/2018-SHCC-Attacks-Data-Codebook-v-May-2019.pdf).
+
+Licences: the code is under the MIT License ([`LICENSE`](LICENSE)). The data keep the terms of their sources: tables derived from the SHCC files are shared under CC BY-SA, as the files are on HDX; the ReliefWeb report lists hold titles, links and dates under ReliefWeb's terms; and the oblast outlines on the website are from geoBoundaries (© OpenStreetMap contributors, Open Database License 1.0).
 
 ## Use of AI
 
