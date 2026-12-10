@@ -7,7 +7,7 @@ Shwetha Mangalesh
 
 ## Guide
 
-| Looking for | Where |
+| Steps | Source |
 |---|---|
 | The analysis for OCHA | [The analysis page](https://ai-policy-mpa.github.io/humanitariandata/) |
 | What the AI pilot gives OCHA: incident cards, costs, how to rerun it | [The Pilot OCHA toolkit](https://ai-policy-mpa.github.io/humanitariandata/toolkit.html) |
@@ -39,7 +39,7 @@ The analysis follows the eight steps of Bardach and Patashnik, in the same order
 | **Pilot** | Ukraine, 2022; extended to Syria, 2023, and, for the release history of the SHCC record only, the occupied Palestinian territory (oPt), 2023 |
 | **End Goal** | A web page for OCHA, and this repository with open-source code, and data where licenses allow, to re-run the analysis and simulations |
 
-## Run it yourself
+## Reproducibility
 
 The website and every table in `project/output/` rebuild from this repository and public downloads, with no API keys. With R 4.3 or later, install the packages:
 
@@ -273,6 +273,6 @@ Licences: the code is under the MIT License ([`LICENSE`](LICENSE)). The data kee
 
 ## Use of AI
 
-**Week 3, problem definition.** AI did not help me define the problem; however, it did help me rethink and refine the phrasing once I had it defined. Even that took multiple attempts and prompts. My first prompt returned with a response completely redefining my problem statement. Later drafts then reframed the problem as the untested accuracy of language models. Each response I noticed, embedded the solution, which is exactly what the eight-fold path asks that you not do. I rejected all of them and had to state the problem in my own words before Claude produced revisions that were usable. That took well over 6 prompts, and Claude kept drifting back towards including its own answer. Where it helped was the reframing. It helped me break up long sentences, replaced some casual phrasing, and also verified the 2024 figures against the published reports the links to which I had shared with it. I think AI for this has helped as an editing tool rather than with thinking process.
+I’ve learnt how to use AI in multiple ways, and I think it can be a great assistant and help with multiple steps of policy analysis.  Its value differs across the 8-fold path, and certain steps still required human judgement and thought.
 
-**Week 4, data sources & defining alternatives.** AI was really helpful this time to review additional data sources that I had not identified previously. I did review them to inclusion and credibility. With respect to defining alternatives, AI was not particularly helpful. I did run an experimental setup this time with subagents running in parallel to see what I could gain from splitting my task. 
+When I defined the problem, Claude kept recasting it as the accuracy of language models, which is its own solution. I wrote the problem myself and used AI only to edit the wording and check the figures. I did not use AI to construct the alternatives and define the criteria, since I felt this required a bit of a deep dive and using my own judgement. I think AI was most useful in research. In my particular project, it found data sources I had missed, which I checked for credibility; a model read 2,246 ReliefWeb reports for $15.43; and AI built the website and the toolkit page.  It was also helpful in building my slides from my results. AI produces the analysis in a relatively short time, but you still need a human to verify the analysis and results. In my project, the model was usually right when it flagged an attack, but it missed many. 86% of the attacks it found were already in the SHCC record (against 43% by chance), yet on 20 reports I had coded myself, it caught only 1 of the 4 attacks.
