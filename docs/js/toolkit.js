@@ -1,11 +1,11 @@
 // toolkit.js
 //
 // The dashboard on toolkit.html: switching views, the card maker (live with the
-// visitor's own key, or a replay of a saved pilot answer), the annotated card, the
+// visitor's own key or through the project's relay, or a replay of a saved pilot answer), the annotated card, the
 // codebook explorer and the cost calculator. The model call itself is in
 // cardmaker.js; the Anthropic SDK is loaded only when a live run starts.
 
-import { codeReport, CardStream, cardHTML, totalHTML, costOf, fmtDate } from "./cardmaker.js";
+import { codeReport, CardStream, cardHTML, totalHTML, costOf, fmtDate, unreadableLink } from "./cardmaker.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -101,6 +101,8 @@ function readSource() {
   if (mode === "url") {
     const url = $("f-url").value.trim();
     if (!/^https?:\/\/\S+\.\S+/.test(url)) throw new Error("Enter the full address of the page, starting with https://");
+    const site = unreadableLink(url);
+    if (site) throw new Error(`Posts and videos on ${site} cannot be read from a link: the site needs a login and blocks automated reading, and the model does not watch videos. Copy the text of the post into Paste text instead.`);
     return { kind: "url", url, date };
   }
   const text = $("f-text").value.trim();
@@ -163,7 +165,7 @@ function onEvent(e) {
     $("totals-list").insertAdjacentHTML("beforeend", totalHTML(e.data));
   } else if (e.type === "fetch_error") {
     const why = FETCH_ERRORS[e.data] || String(e.data).replace(/_/g, " ");
-    showError(`The page could not be fetched: ${why}. Download it as a PDF or paste its text instead.`);
+    showError(`The page could not be read: ${why}. Download it as a PDF or paste its text instead.`);
   }
 }
 // The web fetch tool's error codes, in plain words
@@ -176,6 +178,7 @@ const FETCH_ERRORS = {
   url_too_long: "the address is too long",
   invalid_tool_input: "the address is not valid",
   no_fetch: "the model did not fetch it",
+  little_text: "the page has almost no text until its scripts run, as with a map, dashboard or app",
   unavailable: "the fetch service had an error",
 };
 function finish(result, usage, costText) {
@@ -224,6 +227,14 @@ $("dl-csv").addEventListener("click", async () => {
 
 // ---- Live run -----------------------------------------------------------------------------
 let controller = null;
+// The project's relay (relay/worker.js), used when the key box is left empty. Set on the
+// form as data-relay; when it is empty, a key of the visitor's own is needed.
+const RELAY = ($("maker-form").dataset.relay || "").replace(/\/+$/, "");
+if (RELAY) {
+  $("key-opt").hidden = false;
+  $("key-hint-own").hidden = true;
+  $("key-hint-relay").hidden = false;
+}
 function busy(on) {
   $("run").disabled = on;
   $("stop").hidden = !on;
@@ -236,7 +247,7 @@ $("maker-form").addEventListener("submit", async (e) => {
   let source;
   try { source = readSource(); } catch (err) { return showError(err.message); }
   const key = $("f-key").value.trim();
-  if (!key) return showError("Enter your Anthropic API key, or replay a pilot report below.");
+  if (!key && !RELAY) return showError("Enter your Anthropic API key, or replay a pilot report below.");
   resetOut("", source.kind === "url");
   stage("send");
   busy(true);
@@ -244,31 +255,44 @@ $("maker-form").addEventListener("submit", async (e) => {
   let Anthropic;
   try {
     ({ Anthropic } = await import("./vendor/anthropic-sdk-1.19.0.min.js"));
-    const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 1 });
+    // With no key, the request goes to the relay, which adds the project's key; the SDK
+    // still needs a value here, and the relay ignores it.
+    const client = key
+      ? new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 1 })
+      : new Anthropic({ apiKey: "relay", baseURL: RELAY, dangerouslyAllowBrowser: true, maxRetries: 1 });
     const out = await codeReport({ client, system: await prompt(), schema: await schema(), source, onEvent, signal: controller.signal });
     lastMeta = { input: source.kind === "pdf" ? { kind: "pdf", file: source.name } : source.kind === "url" ? { kind: "url", url: source.url } : { kind: "text", title: source.title, source: source.source },
-                 report_date: source.date || null, model: out.model, read_at: new Date().toISOString(), usage: out.usage, cost_usd: Number(out.cost.toFixed(4)) };
-    finish(out.result, out.usage, `$${out.cost.toFixed(3)} at standard prices`);
+                 report_date: source.date || null, key: key ? "visitor's own" : "project's, through the relay", model: out.model, read_at: new Date().toISOString(), usage: out.usage, cost_usd: Number(out.cost.toFixed(4)) };
+    lastMeta.schema_enforced = out.schema_enforced !== false;
+    finish(out.result, out.usage, `$${out.cost.toFixed(3)} at standard prices` +
+      (out.schema_enforced === false ? " · the API would not compile the output schema, so it was written into the request instead" : ""));
     if (out.fetch_error) { /* the reason is already shown */ }
     else if (out.stop_reason === "refusal") showError("The model declined to read this report, so there are no cards.");
     else if (out.stop_reason === "max_tokens") showError("The answer ran past the length limit and was cut off; the cards shown are the ones completed. Try a shorter report.");
     else if (!out.result) showError("The answer could not be read as cards.");
   } catch (err) {
     cancelAnimationFrame(clockRaf);
-    showError(explain(err, Anthropic));
+    showError(explain(err, Anthropic, !key));
   } finally {
     busy(false);
     controller = null;
   }
 });
-function explain(err, A) {
+function explain(err, A, viaRelay) {
   const apiMsg = err && err.error && err.error.error && err.error.error.message;
+  if (viaRelay && A && err instanceof A.APIError && !(err instanceof A.APIUserAbortError) && !(err instanceof A.APIConnectionError)) {
+    if (err instanceof A.AuthenticationError) return "The project's key was not accepted. Enter a key of your own to read the report.";
+    if (err instanceof A.RateLimitError) return "The project's key is at its rate limit. Wait a minute and try again, or enter a key of your own.";
+    return `The request was refused: ${apiMsg || err.message}. The project's key may have reached its monthly limit; with a key of your own the card maker still works.`;
+  }
   if (err && (err.name === "AbortError" || (A && err instanceof A.APIUserAbortError))) return "Stopped.";
   if (A && err instanceof A.AuthenticationError) return "The API key was not accepted. Check it in the Anthropic Console.";
   if (A && err instanceof A.PermissionDeniedError) return `The key does not have access to this: ${apiMsg || err.message}`;
   if (A && err instanceof A.RateLimitError) return "The key's rate limit was reached. Wait a minute and try again.";
   if (A && err instanceof A.BadRequestError) return `The request was refused: ${apiMsg || err.message}`;
-  if (A && err instanceof A.APIConnectionError) return "Could not reach the Anthropic API from this browser. Check the connection, or an extension that blocks requests.";
+  if (A && err instanceof A.APIConnectionError) return viaRelay
+    ? "Could not reach the project's relay from this browser. Check the connection, or enter a key of your own."
+    : "Could not reach the Anthropic API from this browser. Check the connection, or an extension that blocks requests.";
   if (A && err instanceof A.APIError) return `The API returned an error${err.status ? ` (${err.status})` : ""}: ${apiMsg || err.message}`;
   return `Something went wrong: ${err && err.message ? err.message : err}`;
 }

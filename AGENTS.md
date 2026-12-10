@@ -33,6 +33,7 @@ Read `README.md` first: it states the policy question, audience, data, alternati
 - `countries.R` and `hdx_helpers.R` are sourced by other scripts; they are not steps of their own.
 - `docs/index.html` and `docs/toolkit.html` are written by `project/R/12_build_site.R` and `13_build_toolkit.R` from `project/R/templates/`. Edit the templates or scripts and rebuild; do not edit the pages by hand.
 - The website reads the policy question, problem statement, alternatives, criteria, projected outcomes and the "Limits" paragraph from `README.md`. Change them there, then rebuild.
+- `relay/worker.js` passes on only requests that carry the published prompt and output schema, checked by their SHA-256 hashes (`PROMPT_SHA256`, `SCHEMA_SHA256`). If `docs/data/prompt.txt` or `docs/data/schema.json` change, update the hashes, or the relay refuses every reading call. The page uses the relay only when the `data-relay` address on the card maker's form in `project/R/templates/toolkit.html` is set. Never put an API key in the relay's files or the page.
 
 ## Do not change
 

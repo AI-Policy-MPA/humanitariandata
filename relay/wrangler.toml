@@ -1,0 +1,5 @@
+# Cloudflare settings for the card maker's relay (worker.js).
+# The API key is not here: it is the secret ANTHROPIC_API_KEY, set in Cloudflare.
+name = "ocha-card-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"

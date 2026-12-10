@@ -124,9 +124,39 @@ export async function fetchPage({ client, url, date, signal }) {
     return { source: { kind: "pdf", name: doc.title || file, data: src.data, date }, usage };
   }
   if (src.type === "text" && src.data) {
+    // A map, dashboard or app built by scripts comes back as little more than its title
+    if (src.data.split(/\s+/).filter(Boolean).length < 40) return { error: "little_text", usage };
     return { source: { kind: "text", title: doc.title || "", type: "web page", source: r.url || url, text: src.data, date }, usage };
   }
   return { error: "unsupported_content_type", usage };
+}
+
+// Links the web fetch tool cannot read: social media sites need a login and block
+// automated reading, and the model does not watch videos. Checked before any call.
+const NO_FETCH_HOSTS = /(^|\.)(facebook\.com|fb\.com|fb\.watch|instagram\.com|tiktok\.com|x\.com|twitter\.com|youtube\.com|youtu\.be|linkedin\.com|threads\.net)$/i;
+export function unreadableLink(url) {
+  let host;
+  try { host = new URL(url).hostname; } catch (e) { return null; }
+  return NO_FETCH_HOSTS.test(host) ? host.replace(/^www\./, "") : null;
+}
+
+// The API can refuse to compile a large output schema. The same request is then sent
+// with the schema written out after the report instead of enforced, and the JSON is
+// read from the answer.
+function grammarRefused(err) {
+  const msg = `${(err && err.message) || ""} ${JSON.stringify((err && err.error) || {})}`;
+  return Boolean(err && err.status === 400 && /grammar is too large|too complex for compilation|schema is too complex/i.test(msg));
+}
+function parseAnswer(text) {
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try {
+    const r = JSON.parse(text.slice(a, b + 1));
+    if (!r || typeof r !== "object") return null;
+    r.incidents = Array.isArray(r.incidents) ? r.incidents : [];
+    r.totals = Array.isArray(r.totals) ? r.totals : [];
+    return r;
+  } catch (e) { return null; }
 }
 
 // Codes one report. `client` is an Anthropic client; `onEvent` receives
@@ -144,30 +174,43 @@ export async function codeReport({ client, system, schema, source, onEvent, sign
     onEvent({ type: "stage", data: "fetched" });
     source = f.source;
   }
-  const stream_ = new CardStream(onEvent);
-  const stream = client.messages.stream({
-    model: MODEL,
-    max_tokens: MAX_TOKENS,
-    system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-    output_config: { effort: EFFORT, format: { type: "json_schema", schema } },
-    messages: [{ role: "user", content: userContent(source) }],
-  }, { signal });
-  for await (const ev of stream) {
-    if (ev.type === "content_block_start") {
-      const b = ev.content_block;
-      if (b.type === "thinking") onEvent({ type: "stage", data: "thinking" });
-      else if (b.type === "text") { stream_.reset(); onEvent({ type: "stage", data: "writing" }); }
-    } else if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
-      stream_.push(ev.delta.text);
+  const read = async (enforce) => {
+    const stream_ = new CardStream(onEvent);
+    const content = userContent(source);
+    if (!enforce) {
+      content.push({ type: "text", text: "Answer with one JSON object and nothing else. It must follow this JSON schema exactly:\n" + JSON.stringify(schema) });
     }
+    const stream = client.messages.stream({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+      output_config: enforce ? { effort: EFFORT, format: { type: "json_schema", schema } } : { effort: EFFORT },
+      messages: [{ role: "user", content }],
+    }, { signal });
+    for await (const ev of stream) {
+      if (ev.type === "content_block_start") {
+        const b = ev.content_block;
+        if (b.type === "thinking") onEvent({ type: "stage", data: "thinking" });
+        else if (b.type === "text") { stream_.reset(); onEvent({ type: "stage", data: "writing" }); }
+      } else if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
+        stream_.push(ev.delta.text);
+      }
+    }
+    return stream.finalMessage();
+  };
+  let last, enforced = true;
+  try {
+    last = await read(true);
+  } catch (err) {
+    if (!grammarRefused(err)) throw err;
+    enforced = false;
+    last = await read(false);
   }
-  const last = await stream.finalMessage();
   usage = addUsage(usage, last.usage);
   const texts = last.content.filter((b) => b.type === "text").map((b) => b.text);
   const text = texts.length ? texts[texts.length - 1] : "";
-  let result = null;
-  try { result = JSON.parse(text); } catch (e) { result = null; }
-  return { result, text, stop_reason: last.stop_reason, model: last.model, usage, cost: costOf(usage) };
+  const result = parseAnswer(text);
+  return { result, text, schema_enforced: enforced, stop_reason: last.stop_reason, model: last.model, usage, cost: costOf(usage) };
 }
 
 // ---- Cards -------------------------------------------------------------------------

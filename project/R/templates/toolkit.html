@@ -303,7 +303,7 @@ th .note { font-weight: 400; font-size: 12px; text-transform: none; letter-spaci
     <p class="lede">Upload a PDF, give a link or paste the text of a report on an attack on health care. The model reads it with the pilot's two frozen codebooks and writes one incident card for each attack the report describes. Each card appears as soon as it is written.</p>
   </header>
   <div class="maker">
-    <form class="panel src" id="maker-form" autocomplete="off" novalidate>
+    <form class="panel src" id="maker-form" data-relay="https://ocha-card-relay.shwetha-mangalesh.workers.dev" autocomplete="off" novalidate>
       <p class="plabel">Input</p>
       <div class="seg" role="tablist" aria-label="Kind of report">
         <button type="button" role="tab" id="t-pdf" aria-controls="in-pdf" aria-selected="true">PDF file</button>
@@ -316,7 +316,7 @@ th .note { font-weight: 400; font-size: 12px; text-transform: none; letter-spaci
       <div id="in-url" role="tabpanel" aria-labelledby="t-url" hidden>
         <label for="f-url">Address of the report</label>
         <input id="f-url" type="url" inputmode="url" placeholder="https://reliefweb.int/report/…">
-        <p class="hint">The page is fetched first, in a call of its own, and then read like pasted text. Only this page is read, not the pages it links to, and the page is paid for twice, so a link costs a little more than pasting the same text.</p>
+        <p class="hint">The page is fetched first, in a call of its own, and then read like pasted text. Only this page is read, not the pages it links to, and the page is paid for twice, so a link costs a little more than pasting the same text. Social media posts and videos (Facebook, X, TikTok, YouTube) cannot be read from a link: paste their text instead.</p>
       </div>
       <div id="in-text" role="tabpanel" aria-labelledby="t-text" hidden>
         <label for="f-title">Title <span class="opt">optional</span></label>
@@ -330,9 +330,10 @@ th .note { font-weight: 400; font-size: 12px; text-transform: none; letter-spaci
       <input id="f-date" type="date">
       <p class="hint">Used to work out dates such as "yesterday". If left empty, the model uses the date printed in the report.</p>
       <div class="keybox">
-        <label for="f-key">Your Anthropic API key</label>
+        <label for="f-key">Your Anthropic API key <span class="opt" id="key-opt" hidden>optional</span></label>
         <input id="f-key" type="password" spellcheck="false" autocomplete="off" autocapitalize="off">
-        <p class="hint">Sent from this tab straight to Anthropic with the report, and nowhere else. It is not saved and is gone when the tab closes. The call is billed to the key: at these prices, reading one of the pilot reports would have cost about {{live_p50}}, and no more than {{live_p90}} for nine reports in ten; PDFs cost more, since each page is also read as an image. <a href="https://console.anthropic.com/settings/keys">Get a key</a></p>
+        <p class="hint" id="key-hint-own">Sent from this tab straight to Anthropic with the report, and nowhere else. It is not saved and is gone when the tab closes. The call is billed to the key: at these prices, reading one of the pilot reports would have cost about {{live_p50}}, and no more than {{live_p90}} for nine reports in ten; PDFs cost more, since each page is also read as an image. <a href="https://console.anthropic.com/settings/keys">Get a key</a></p>
+        <p class="hint" id="key-hint-relay" hidden>Leave this empty to read the report on the project's key. The report then goes to a relay, a small Cloudflare Worker whose code is in the repository (<code>relay/worker.js</code>): it passes on only the card maker's own requests, adds the key and sends them to Anthropic, and keeps no copy of the report or the answer. The project's key has a monthly spending limit; once that is used up, the card maker needs a key of your own. A key entered here is sent from this tab straight to Anthropic, and nowhere else; it is not saved and is gone when the tab closes. At these prices, reading one of the pilot reports costs about {{live_p50}}, and no more than {{live_p90}} for nine reports in ten; PDFs cost more, since each page is also read as an image. <a href="https://console.anthropic.com/settings/keys">Get a key</a></p>
       </div>
       <div class="go">
         <button type="submit" class="btn" id="run">Read the report</button>
