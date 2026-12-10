@@ -1,11 +1,13 @@
 # 12_build_site.R
 #
-# Builds the project website (GitHub Pages) at ../docs/index.html: the policy
-# problem and audience, the data sources with figures, the preliminary results
-# for Ukraine in 2022, the alternatives and the criteria.
+# Builds the project website (GitHub Pages) at ../docs/index.html, in the
+# eight steps of Bardach and Patashnik: the problem and its audience, the
+# evidence for Ukraine in 2022 (with Syria and the occupied Palestinian
+# territory in brief), the alternatives, criteria and projected outcomes, the
+# trade-offs, the recommendation, the story, and the use of AI.
 #
-# The policy question, problem statement, alternatives, criteria and the
-# "Not yet shown" paragraph are read from ../README.md, so the website and the
+# The policy question, problem statement, Why UN OCHA, alternatives, criteria,
+# projected outcomes, limits and Use of AI are read from ../README.md, so the website and the
 # README always say the same thing. Every number on the page is computed here
 # from the files below; each figure caption links to its data file and script.
 #
@@ -129,12 +131,30 @@ criteria <- md_table(section_lines("## Criteria"))
 outcomes_lines <- section_lines("## Projected Outcomes")
 outcomes <- md_table(outcomes_lines)
 outcomes_intro <- str_trim(outcomes_lines[nzchar(str_trim(outcomes_lines)) & !str_detect(outcomes_lines, "^\\|")])
+# Alternatives as cards: letter, name, action and what it addresses. C and E are
+# the alternatives the page recommends (primary and supplemental).
+rec_label <- c(C = "Primary", E = "Supplemental")
+alt_cards <- paste0('<ol class="altcards">\n', paste0(vapply(seq_len(nrow(alternatives)), function(i) {
+  key <- alternatives[[1]][i]
+  rec <- key %in% names(rec_label)
+  tags <- str_trim(str_split(alternatives$Addresses[i], ",")[[1]])
+  sprintf('<li class="altcard%s"><span class="altkey">%s</span><div><h3>%s%s</h3><p>%s</p><p class="tags">%s</p></div></li>',
+          if (rec) " rec" else "", key, md_inline(alternatives$Alternative[i]),
+          if (rec) paste0(' <em>', rec_label[[key]], '</em>') else "",
+          md_inline(alternatives$`Action Item`[i]), paste0("<span>", tags, "</span>", collapse = ""))
+}, ""), collapse = "\n"), "\n</ol>")
+# Criteria as cards: the criterion and the question it asks
+crit_cards <- paste0('<div class="critcards">\n', paste0(sprintf(
+  '<div><h3>%s</h3><p>%s</p></div>', md_inline(criteria$Criterion), md_inline(criteria$Question)),
+  collapse = "\n"), "\n</div>")
 # The README numbers its results; the page does not, so drop "(results 4 and 6)" and the like
 drop_result_refs <- function(df) mutate(df, across(everything(), \(x) str_remove_all(x, " \\(results? [0-9]+( and [0-9]+)?\\)")))
 not_yet <- grep("^\\*\\*Limits\\.\\*\\*", readme, value = TRUE)
 if (length(not_yet) != 1) stop("README has no single 'Limits' paragraph.")
 why <- section_lines("## Why UN OCHA")
 why_html <- paste0("<p><strong>Why OCHA.</strong> ", md_inline(paste(why[nzchar(str_trim(why))], collapse = " ")), "</p>")
+ai <- section_lines("## Use of AI")   # shown as written in the README
+ai_html <- paste0("<p>", md_inline(ai[nzchar(str_trim(ai))]), "</p>", collapse = "\n")
 
 # The install and run commands, exactly as in the README
 code_block <- function(lines, lang) {
@@ -508,7 +528,7 @@ values <- list(
   site_url = site_url, repo_url = repo_url,
   built_on = fmt_date(Sys.Date()),
   question = md_inline(question), audience = md_inline(audience),
-  problem_html = problem_html, why_html = why_html,
+  problem_html = problem_html, why_html = why_html, ai_html = ai_html,
   install_code = install_code, run_code = run_code,
   f_versions = gh("project/output/ukr_2022/shcc_versions.csv"),
   f_first = gh("project/output/ukr_2022/shcc_first_release.csv"),
@@ -518,6 +538,7 @@ values <- list(
   f_codebook = gh("project/docs/codebook_screen_v1.md"),
   f_extract = gh("project/docs/codebook_extract_v2.md"),
   alternatives_table = html_table(alternatives),
+  alt_cards = alt_cards, crit_cards = crit_cards,
   criteria_table = html_table(drop_result_refs(criteria)),
   outcomes_intro = md_inline(paste(outcomes_intro, collapse = " ")),
   outcomes_table = html_table(drop_result_refs(outcomes)),

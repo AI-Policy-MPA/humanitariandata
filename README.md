@@ -3,7 +3,31 @@
 Applied AI for Public Policy, Fall 2026 (Prof. Han Zhang).
 Shwetha Mangalesh
 
-**Website:** <https://ai-policy-mpa.github.io/humanitariandata/> (Ukraine pilot) and <https://ai-policy-mpa.github.io/humanitariandata/toolkit.html> (Pilot OCHA toolkit), built from this repository by `project/R/12_build_site.R` and `project/R/13_build_toolkit.R`
+**Website:** <https://ai-policy-mpa.github.io/humanitariandata/> (policy page) and <https://ai-policy-mpa.github.io/humanitariandata/toolkit.html> (Pilot OCHA toolkit), built from this repository by `project/R/12_build_site.R` and `project/R/13_build_toolkit.R`
+
+## Start here
+
+| You want to… | Go to |
+|---|---|
+| Read the policy analysis for OCHA | [The policy page](https://ai-policy-mpa.github.io/humanitariandata/) |
+| See what the AI pilot gives OCHA: incident cards, costs, how to rerun it | [The Pilot OCHA toolkit](https://ai-policy-mpa.github.io/humanitariandata/toolkit.html) |
+| Rebuild the pages and every table yourself | [Quick start](#quick-start) |
+| Check where a number comes from | [Results](#results), then [Reproducing the results](#reproducing-the-results) |
+| Find a script or a data file | [Repository map](#repository-map) |
+| Read the codebooks the model used | [`project/docs/`](project/docs/) |
+
+The analysis follows the eight steps of Bardach and Patashnik, in the same order here and on the policy page:
+
+| Step | In this README | On the policy page |
+|---|---|---|
+| 1. Define the problem | [Problem Statement](#problem-statement), [Why UN OCHA](#why-un-ocha) | [1. Problem](https://ai-policy-mpa.github.io/humanitariandata/#problem) |
+| 2. Assemble some evidence | [Data Sources and Evidence](#data-sources-and-evidence), [Analysis Plan](#analysis-plan), [Results](#results) | [2. Evidence](https://ai-policy-mpa.github.io/humanitariandata/#data) |
+| 3. Construct the alternatives | [Alternatives](#alternatives) | [3. Alternatives](https://ai-policy-mpa.github.io/humanitariandata/#alternatives) |
+| 4. Select the criteria | [Criteria](#criteria) | [4. Criteria](https://ai-policy-mpa.github.io/humanitariandata/#criteria) |
+| 5. Project the outcomes | [Projected Outcomes](#projected-outcomes) | [5. Outcomes](https://ai-policy-mpa.github.io/humanitariandata/#outcomes) |
+| 6. Confront the trade-offs | [Trade-offs](#trade-offs) | [6. Trade-offs](https://ai-policy-mpa.github.io/humanitariandata/#tradeoffs) |
+| 7. Decide | [Recommendation](#recommendation) | [7. Recommendation](https://ai-policy-mpa.github.io/humanitariandata/#recommendation) |
+| 8. Tell your story | [The story for OCHA](#the-story-for-ocha) | [8. Story](https://ai-policy-mpa.github.io/humanitariandata/#story) |
 
 ## Summary
 
@@ -180,6 +204,38 @@ Each alternative is projected on each criterion from the results above. Cells ma
 | **D. Pool the sources** | Likely the largest gain: WHO's and Insecurity Insight's records shared 33 of 254 events in 2017 (Parada et al., 2023) (*projection*) | Slower at first, while a shared codebook and de-duplication are agreed (*projection*) | Depends on the shared codebook (not measured) | High: coordination across four organizations (not estimated) | Not measured |
 | **E. AI-assisted coding to support analysts** | An early signal rather than more coverage: the attacks found in ReliefWeb cover 7% of SHCC's Ukraine 2022 incidents with an oblast and 20% of Syria's 2023 incidents with a governorate (results 4 and 6) | The first ReliefWeb report came a median of 7 days after the attack, and each pilot year was coded in one batch run (result 5) | Screening: precision 1.00, recall 0.25 on 20 hand-coded reports. Details: who was harmed well above chance; damage no better than chance (results 3 and 7) | About $7 per 1,000 reports with the Batch API; analyst review time not measured | Not measured |
 
+## Trade-offs
+
+No alternative wins on every criterion. Three trade-offs decide the choice.
+
+- **The delay is in publishing.** Insecurity Insight entered the matched Ukraine attacks a median of 27 days after the first ReliefWeb report, but the first public release that held them came a median of 345 days after it. That favours a faster release (C) over more analysts (B).
+- **Speed against accuracy.** The model is fast and cheap, but it found only 1 of the 4 reports coded by hand as describing an attack, and on damage it agrees with SHCC's coding no more often than chance. Analysts still have to review what it drafts (E).
+- **Coverage against effort.** The attacks found in ReliefWeb reports cover 7% of SHCC's Ukraine 2022 incidents that give an oblast, and 21 of the 59 reached ReliefWeb only through Insecurity Insight's own updates. Pooling the sources (D) would close more of the gap, but asks the most of partners.
+
+Which weighs more depends on the use: an operational alert needs speed; an annual advocacy report needs completeness. This analysis gives timeliness the most weight, because the delay sits in publication, which OCHA can change. Equity matters too, but it was not measured for any alternative.
+
+## Recommendation
+
+Publish a fast core record of each attack, and let a model help analysts read the reports.
+
+| | Alternative | What it means |
+|---|---|---|
+| **Primary** | C. Two-speed release | Agree with Insecurity Insight to publish a core record on HDX (date, area and type of attack) soon after each incident is entered, and keep the full coding for the regular release. It uses fields analysts already code, so the cost is low. |
+| **Supplemental** | E. AI to assist analysts | Screen new ReliefWeb reports with a model and draft incident cards, including response details the public file does not hold. Analysts verify every card; damage and perpetrator are never coded without review. About $7 per 1,000 reports read in the two pilots. |
+| **Not now** | B. More analysts; D. Pool the sources | Entry is not the main delay (B). Pooling gives the largest gain at the highest cost; revisit once a shared core record exists (D). |
+
+What this analysis cannot answer: whether some places are missed more than others (equity); how the method does in other years, other languages and attached PDFs; and whether SHCC's current file on HDX, now updated in place, has already shortened the year-long wait. If it has, part of C is already in place and the case shifts toward E.
+
+## The story for OCHA
+
+The record of attacks on health care is mostly complete, but about a year late. OCHA can publish it faster, and a model can help analysts read OCHA's own reports.
+
+Attacks on health care are rising faster than analysts can code the reports. OCHA publishes the record that Insecurity Insight compiles for SHCC on HDX, and that record is meant to guide the medical response, support accountability and inform protection and access decisions.
+
+For Ukraine in 2022, the record was mostly complete: 86% of the attacks a model found in OCHA's own ReliefWeb reports match an SHCC incident, against 43% by chance. But it was late. Reports appeared a median of 7 days after an attack, and Insecurity Insight entered the attacks a median of 27 days after the first report, yet the first public release that held them came a median of 345 days after it.
+
+So the fastest fix is in publishing, not coding: a short core record on HDX soon after entry. A model can add an early signal and details the public file leaves out, such as whether anyone was killed, at about $7 per 1,000 reports, as long as analysts check its work. It misses attacks described only in general terms, and it does not replace the record.
+
 ## Reproducing the results
 
 The commands are in the [Quick start](#quick-start). The versions of R and of each package that produced the results are in `project/output/session_info.txt`, written by `R/14_session_info.R`.
@@ -203,7 +259,7 @@ These steps need keys or the report text, which is not in the repository. Their 
 | [`LICENSE`](LICENSE) | MIT License for the code; the data keep the terms of their sources (below) |
 | [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md) | Instructions for a coding agent working in this repository (`CLAUDE.md` imports `AGENTS.md`) |
 | [`TASK.md`](TASK.md) | A task for a collaborator: checking a sample of the totals found in ReliefWeb reports |
-| [`docs/`](docs/) | The website (GitHub Pages): `index.html` (Ukraine pilot) and `toolkit.html` (Pilot OCHA toolkit) |
+| [`docs/`](docs/) | The website (GitHub Pages): `index.html` (policy page), `toolkit.html` (Pilot OCHA toolkit) and `img/` (photos, with credits on each page) |
 | [`project/R/`](project/R/) | Scripts, numbered in run order; `countries.R` holds the settings of each pilot (HDX files, releases, area names), `hdx_helpers.R` the HDX download functions, `templates/` the two web pages before they are filled in |
 | [`project/data/README.md`](project/data/README.md) | What each data file holds, with its columns and counts |
 | [`project/data/processed/`](project/data/processed/) | ReliefWeb report lists for Ukraine and Syria (no text), quoted totals, the model's answers (`llm_runs/`), and the attacks the model found with their SHCC match |

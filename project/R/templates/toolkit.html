@@ -24,10 +24,17 @@ th .note { font-weight: 400; font-size: 12px; }
 </head>
 <body>
 <a class="skip" href="#summary">Skip to content</a>
+<header class="hero" style="--hero: url('img/huliaipole-ward-2023.jpg')">
+  <p class="kicker">Pilot OCHA toolkit · Alternative E · Ukraine 2022 and Syria 2023</p>
+  <h1>Reading incident reports on attacks on health care</h1>
+  <p class="q">A pilot toolkit for OCHA's Centre for Humanitarian Data: a model reads incident reports and drafts one incident card per attack, for analysts to check.</p>
+  <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · Page built {{built_on}} from <a href="{{repo_url}}">the project repository</a></p>
+  <p class="credit">Photo: hospital in Huliaipole, Zaporizhzhia region, after bombing, 9 June 2023 · State Emergency Service of Ukraine, <a href="https://commons.wikimedia.org/wiki/File:Hospital_in_Huliaipole_after_Russian_bombing,_2023-06-09_(03).webp">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</header>
 <nav class="toc" aria-label="Sections">
   <ul>
-    <li><a href="index.html">← Ukraine pilot</a></li>
-    <li><a href="#summary">Toolkit</a></li>
+    <li class="cta"><a href="index.html">← Policy page</a></li>
+    <li><a href="#summary">How it works</a></li>
     <li><a href="#card">Incident card</a></li>
     <li><a href="#record">The record</a></li>
     <li><a href="#reading">Reading</a></li>
@@ -40,14 +47,16 @@ th .note { font-weight: 400; font-size: 12px; }
 </nav>
 <main>
 
-<header>
-  <p class="kicker">Pilot OCHA toolkit · Ukraine 2022 and Syria 2023</p>
-  <h1>Reading incident reports on attacks on health care: a pilot toolkit for OCHA</h1>
-  <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · For UN OCHA and its Centre for Humanitarian Data · Page built {{built_on}} from <a href="{{repo_url}}">the project repository</a></p>
-</header>
 
 <section id="summary">
-  <p class="kicker">What the toolkit does</p>
+  <p class="kicker">How it works</p>
+  <p class="takeaway">The policy page makes the case. This page is the working tool: what alternative E would give OCHA's data team, and how to run it for any country.</p>
+  <div class="trio">
+    <div><p class="n">1 · Read</p><h3>A model reads each report</h3><p>New ReliefWeb reports, or any incident report as text with a date and a country, are read with one frozen codebook.</p></div>
+    <div><p class="n">2 · Draft</p><h3>One incident card per attack</h3><p>When, where, what was hit, who was harmed, who carried it out, signs of intent and the effect on care, matched against the SHCC record.</p></div>
+    <div><p class="n">3 · Check</p><h3>Analysts review the cards</h3><p>Analysts verify each card against the reports it links to; the checked core record can then go on HDX soon after the attack.</p></div>
+  </div>
+  <h3>What the toolkit does</h3>
   <p class="lede">The toolkit takes the text of an incident report and returns, for each attack on health care it describes, an <strong>incident card</strong>: was health care attacked, was anyone killed, who was harmed, were ambulances hit, who carried it out, what the report says about intent, and what happened to care. One codebook is used for every country. Each card is checked against the coded record that OCHA publishes on HDX, compiled by Insecurity Insight for the Safeguarding Health in Conflict Coalition (SHCC).</p>
   <div class="tiles">
     <div class="tile"><div class="tile-label">ReliefWeb reports read in two pilots</div><div class="tile-value">{{reports_total}}</div><div class="tile-sub">Ukraine {{ukr_reports}} (2022), Syria {{syr_reports}} (2023)</div></div>
@@ -68,7 +77,7 @@ th .note { font-weight: 400; font-size: 12px; }
   </table></div>
 </section>
 
-<section id="card">
+<section id="card" class="band">
   <p class="kicker">The incident card</p>
   <h2>One codebook for every country</h2>
   <p>The model applies two codebooks to each report in one call. The screening codebook ({{f_screen}}, unchanged since the hand-coding test) asks whether the report describes at least one specific attack on health care. The extraction codebook ({{f_codebook}}) then lists each attack. Its fields follow the columns of the published SHCC data and the SHCC <em>Attacks Data Codebook</em> (2019), so each card can be compared with SHCC's coding; the fields that SHCC does not publish record what responders need to know. The model records only what the report says and never judges intent itself.</p>
@@ -117,7 +126,7 @@ th .note { font-weight: 400; font-size: 12px; }
   <p class="note">"Entered" is SHCC's own date of entry in the current file. Release dates are the dates HDX first published each file. A file named "2023–2025" for Syria holds only 2025 incidents and is left out; the oPt "2023–2025" file holds only part of 2023 and is labelled so in the data.</p>
 </section>
 
-<section id="reading">
+<section id="reading" class="band">
   <p class="kicker">Part 2 · Read the reports</p>
   <h2>What the model found in the ReliefWeb reports</h2>
   <p>The model ({{model}}, through the Anthropic Message Batches API, {{run_date}}) read every English ReliefWeb report on the pilot country and year with at least 50 words of page text that mentions health care.</p>
@@ -170,7 +179,7 @@ th .note { font-weight: 400; font-size: 12px; }
   </ul>
 </section>
 
-<section id="response">
+<section id="response" class="band">
   <p class="kicker">Part 5 · Inform response</p>
   <h2>From cards to protection and access decisions</h2>
   <p>The public SHCC file says what happened, where and when, and who did it. It does not publish whether patients or bystanders were killed, what the reports say about intent, or whether the facility kept working. The cards record these whenever a report states them.</p>
@@ -228,7 +237,7 @@ th .note { font-weight: 400; font-size: 12px; }
   <p class="src">Data: {{src_runs}}</p>
 </section>
 
-<section id="rerun">
+<section id="rerun" class="band">
   <p class="kicker">Rerun</p>
   <h2>Run it for another country</h2>
   <ol class="steps">
@@ -271,6 +280,8 @@ th .note { font-weight: 400; font-size: 12px; }
     <li>Carolyn Briody et al., "Review of Attacks on Health Care Facilities in Six Conflicts of the Past Three Decades," <em>Conflict and Health</em> 12 (2018), <a href="https://doi.org/10.1186/s13031-018-0152-2">doi:10.1186/s13031-018-0152-2</a>.</li>
     <li>S. Mangalesh, <em>Healthcare Under Fire: Protecting Health Facilities from Intentional and Unintentional Strikes in Armed Conflict</em>, policy brief, MPA 2723, Brown University, 2026 (Table 1).</li>
   </ul>
+  <p><strong>Photo</strong>: hospital in Huliaipole, Zaporizhzhia region, 9 June 2023. State Emergency Service of Ukraine, Wikimedia Commons, CC BY 4.0 (resized and cropped).</p>
+  <p class="disclaimer">Independent student analysis for MPA 2479 at Brown University. Not affiliated with or endorsed by OCHA, WHO, SHCC or Insecurity Insight.</p>
 </footer>
 
 </main>

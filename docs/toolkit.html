@@ -8,6 +8,12 @@
 <style>
 :root {
   color-scheme: light;
+  --navy: #0e2f5a;
+  --band: #f1f4f9;
+  --accent: #d95926;
+  --accent-ink: #b5461b;
+  --head: #0e2f5a;
+  --font-head: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
   --plane: #f9f9f7;
   --surface: #fcfcfb;
   --ink: #0b0b0b;
@@ -29,6 +35,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
+    --band: #151618;
+    --accent-ink: #f08a5d;
+    --head: #dbe6f5;
     --plane: #0d0d0d;
     --surface: #1a1a19;
     --ink: #f0efec;
@@ -54,10 +63,9 @@ body {
   margin: 0; background: var(--plane); color: var(--ink);
   font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
-header { margin: 8px 0 22px; }
-h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
-h2 { font-size: 21px; line-height: 1.3; margin: 0 0 6px; }
+main { padding: 0; }
+h1 { font-family: var(--font-head); font-size: 42px; line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.01em; }
+h2 { font-family: var(--font-head); font-size: 27px; line-height: 1.25; margin: 0 0 6px; color: var(--head); display: flex; align-items: center; gap: 12px; }
 h3 { font-size: 16px; margin: 22px 0 4px; }
 p { margin: 8px 0; }
 .byline, .note, figcaption { color: var(--ink-2); }
@@ -65,28 +73,34 @@ p { margin: 8px 0; }
 .note { font-size: 14px; }
 .lede { font-size: 18px; line-height: 1.5; }
 nav.toc {
-  position: sticky; top: 0; z-index: 5; background: var(--plane);
-  border-bottom: 1px solid var(--ring);
+  position: sticky; top: 0; z-index: 5; background: var(--surface);
+  border-top: 3px solid var(--accent); border-bottom: 1px solid var(--ring); box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 nav.toc ul {
-  max-width: 900px; margin: 0 auto; padding: 10px 16px; list-style: none;
-  display: flex; gap: 6px 18px; overflow-x: auto; white-space: nowrap; font-size: 14px;
+  max-width: 1240px; margin: 0 auto; padding: 11px 20px; list-style: none; align-items: center;
+  display: flex; gap: 6px 18px; overflow-x: auto; white-space: nowrap; font-size: 14px; font-weight: 600;
 }
+nav.toc li.cta a { color: var(--series-1); border: 1px solid var(--series-1); border-radius: 999px; padding: 4px 12px; }
 nav.toc a { color: var(--ink-2); text-decoration: none; }
 nav.toc a:hover, nav.toc a:focus-visible { color: var(--ink); text-decoration: underline; }
-section {
-  background: var(--surface); border: 1px solid var(--ring); border-radius: 12px;
-  padding: 22px 20px; margin: 0 0 18px;
-}
-.kicker { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 4px; }
+section { --bg: var(--surface); background: var(--bg); padding: 56px max(20px, calc((100% - 900px) / 2)); margin: 0; }
+section.band { --bg: var(--band); }
+section.sub { padding-top: 0; }
+section.sub > .kicker:first-child { border-top: 1px solid var(--grid); padding-top: 44px; }
+.kicker { font-size: 13px; font-weight: 700; color: var(--accent-ink); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 4px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 16px 0 4px; }
-.tile { border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
-.tile-label { font-size: 13px; color: var(--ink-2); }
-.tile-value { font-size: 28px; font-weight: 650; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.tile-sub { font-size: 13px; color: var(--muted); }
+.tile { display: flex; flex-direction: column; border: 1px solid var(--ring); border-radius: 12px; padding: 14px 16px 12px; background: var(--surface); }
+.tile.key { border-top-color: var(--accent); }
+.tile-label { font-size: 14px; color: var(--ink); line-height: 1.35; }
+.tile-value { order: -1; font-family: var(--font-head); font-size: 32px; font-weight: 800; line-height: 1.15; margin: 0 0 8px; color: var(--head); font-variant-numeric: tabular-nums; }
+.tile-value::after { content: ""; display: block; width: 30px; height: 3px; border-radius: 2px; background: var(--series-1); margin-top: 8px; }
+.tile.key .tile-value::after { background: var(--accent); }
+.tile.key .tile-value { color: var(--accent-ink); }
+.tile-sub { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
 figure { margin: 18px 0 6px; }
 figcaption { font-size: 14px; margin-bottom: 6px; }
-figcaption strong { color: var(--ink); font-weight: 600; }
+figcaption strong { color: var(--head); font-weight: 700; font-family: var(--font-head); font-size: 16px; }
+section figure { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px 12px; margin: 20px 0 8px; }
 .src { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
 .src code { font-size: 12px; }
 .chart { width: 100%; }
@@ -125,7 +139,7 @@ figcaption strong { color: var(--ink); font-weight: 600; }
 .filters select { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 8px; }
 .filters select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 .events-wrap { max-height: 560px; overflow: auto; border-top: 1px solid var(--grid); }
-.events-wrap th { position: sticky; top: 0; background: var(--surface); }
+.events-wrap th { position: sticky; top: 0; background: var(--bg); }
 .status { white-space: nowrap; font-size: 13px; }
 .events-wrap td:first-child { white-space: nowrap; }
 .map svg { display: block; width: 100%; height: auto; }
@@ -159,18 +173,122 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 #tip[hidden] { display: none; }
 #tip strong { font-size: 15px; }
 #tip span { color: var(--ink-2); }
-footer { font-size: 13px; color: var(--ink-2); }
+footer { font-size: 13px; color: var(--ink-2); padding: 40px max(20px, calc((100% - 900px) / 2)) 56px; border-top: 1px solid var(--ring); background: var(--plane); }
 footer li { margin: 4px 0; }
 a { color: var(--series-1); }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 16px; top: 8px; z-index: 20; background: var(--surface); padding: 6px 10px; border-radius: 6px; }
+
+/* Hero, step headings and bands */
+header.hero {
+  position: relative; color: #fff;
+  background: linear-gradient(90deg, rgba(14,47,90,0.94) 0%, rgba(14,47,90,0.84) 55%, rgba(14,47,90,0.58) 100%), var(--hero) center / cover no-repeat, var(--navy);
+  padding: 72px max(20px, calc((100% - 900px) / 2)) 64px;
+}
+.hero .kicker { color: #f6b48a; }
+.hero h1 { color: #fff; max-width: 760px; }
+.hero .q { font-size: 19px; line-height: 1.5; color: rgba(255,255,255,0.95); max-width: 720px; margin: 0 0 16px; }
+.hero .byline { color: rgba(255,255,255,0.8); max-width: 760px; }
+.hero a { color: #fff; }
+.hero .credit { position: absolute; right: 12px; bottom: 10px; margin: 0; font-size: 11px; color: rgba(255,255,255,0.88); background: rgba(0,0,0,0.45); padding: 3px 8px; border-radius: 4px; max-width: calc(100% - 24px); }
+.num { flex: none; font-size: 30px; font-weight: 800; color: var(--accent-ink); line-height: 1; padding-right: 14px; border-right: 2px solid var(--ring); font-variant-numeric: tabular-nums; }
+.takeaway { font-family: var(--font-head); font-size: 20px; font-weight: 600; line-height: 1.42; color: var(--head); background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 10px; padding: 14px 18px; margin: 16px 0 22px; }
+figure.photo { margin: 0; position: relative; }
+figure.photo img { display: block; width: 100%; height: clamp(220px, 34vw, 440px); object-fit: cover; }
+figure.photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 36px max(20px, calc((100% - 900px) / 2)) 12px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.75)); color: #fff; font-size: 13px; }
+figure.photo figcaption a { color: #fff; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 18px 0 8px; }
+.stat { border: 1px solid var(--ring); border-radius: 12px; padding: 14px 16px 12px; background: var(--surface); }
+.stat .v::after { content: ""; display: block; width: 30px; height: 3px; border-radius: 2px; background: var(--series-1); margin-top: 8px; }
+.stat.key .v::after { background: var(--accent); }
+.stat.key { border-top-color: var(--accent); }
+.stat .v { font-family: var(--font-head); font-size: 34px; font-weight: 800; line-height: 1.1; color: var(--head); }
+.stat.key .v { color: var(--accent-ink); }
+.stat .l { font-size: 14px; color: var(--ink); margin-top: 6px; }
+/* Delay graphic: bar length in proportion to days */
+.delay .drow { display: grid; grid-template-columns: minmax(150px, 34%) 1fr; gap: 6px 16px; align-items: center; margin: 12px 0; }
+.delay .dl { font-size: 14px; color: var(--ink); }
+.delay .dbar { display: flex; align-items: center; gap: 10px; }
+.delay .dbar i { flex: none; display: block; height: 28px; border-radius: 4px; background: var(--series-1); width: max(6px, calc((100% - 96px) * var(--d) / var(--max))); }
+.delay .drow.key .dbar i { background: var(--accent); }
+.delay .dbar b { font-family: var(--font-head); font-size: 20px; color: var(--head); white-space: nowrap; }
+.delay .drow.key .dbar b { color: var(--accent-ink); }
+@media (max-width: 520px) { .delay .drow { grid-template-columns: 1fr; gap: 2px; } }
+.audience { display: grid; grid-template-columns: 72px 1fr; gap: 18px; border: 1px solid var(--ring); border-left: 4px solid var(--navy); border-radius: 12px; padding: 20px 22px; margin: 24px 0 4px; background: var(--surface); }
+.audience .seal { width: 64px; height: 64px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; }
+.audience h3 { margin: 4px 0 8px; font-family: var(--font-head); font-size: 19px; }
+.audience dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 12px 0; font-size: 15px; }
+.audience dt { font-weight: 650; }
+.audience dd { margin: 0; }
+.disclaimer { font-size: 12px; color: var(--muted); }
+details.more { --bg: var(--surface); margin: 20px 0 4px; border: 1px solid var(--ring); border-radius: 10px; padding: 0 16px; background: var(--surface); }
+details.more > summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--series-1); }
+details.more[open] > summary { border-bottom: 1px solid var(--grid); margin-bottom: 8px; }
+details.more[open] { padding-bottom: 12px; }
+/* Alternatives (step 3) */
+.altcards { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10px; }
+.altcard { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 14px 18px; }
+.altcard.rec { border-color: var(--accent); }
+.altkey { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--band); font-family: var(--font-head); font-size: 22px; font-weight: 800; color: var(--head); }
+.altcard.rec .altkey { background: var(--accent); color: #fff; }
+.altcard h3 { margin: 0 0 4px; font-family: var(--font-head); font-size: 18px; }
+.altcard h3 em { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-ink); margin-left: 6px; }
+.altcard p { margin: 0; font-size: 15px; }
+.altcard .tags { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.tags span { font-size: 12px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--ring); border-radius: 999px; padding: 1px 10px; }
+/* Criteria (step 4) */
+.critcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 18px 0; }
+.critcards > div { border-radius: 12px; padding: 14px 16px; background: var(--band); }
+.critcards h3 { margin: 0 0 6px; font-family: var(--font-head); font-size: 17px; color: var(--head); }
+.critcards p { margin: 0; font-size: 14px; }
+/* Outcomes at a glance (step 5): dot ratings */
+table.glance { border-collapse: separate; border-spacing: 0 6px; font-size: 13.5px; min-width: 720px; margin: 0; }
+table.glance th, table.glance td { background: var(--band); padding: 10px 12px; vertical-align: top; border: 0; }
+table.glance thead th { background: none; font-size: 13px; color: var(--ink-2); padding: 0 12px; }
+table.glance th[scope="row"] { font-family: var(--font-head); font-size: 15px; color: var(--head); border-radius: 10px 0 0 10px; width: 17%; }
+table.glance td:last-child { border-radius: 0 10px 10px 0; }
+table.glance th[scope="row"] em { display: block; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-ink); margin-top: 2px; }
+table.glance tr.rec th[scope="row"] { box-shadow: inset 4px 0 0 var(--accent); }
+.rate { display: flex; gap: 4px; margin-bottom: 5px; }
+.rate i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ring); box-sizing: border-box; }
+.rate.r3 i, .rate.r2 i:nth-child(-n+2) { background: var(--series-1); border-color: var(--series-1); }
+.rate.r1 i:first-child { background: var(--accent); border-color: var(--accent); }
+.rate.na i { border-style: dashed; }
+.glance-key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 10px 0 0; }
+.glance-key span { display: inline-flex; align-items: center; gap: 6px; }
+.glance-key .rate { margin: 0; }
+.trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 18px 0; }
+.trio > div { border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px; background: var(--surface); }
+.trio .n { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-ink); }
+.trio h3 { margin: 4px 0 8px; font-family: var(--font-head); font-size: 18px; }
+.trio p, .trio ul { font-size: 15px; margin: 0; }
+.trio ul { padding-left: 18px; }
+.trio li { margin: 5px 0; }
+section.dark { --bg: var(--navy); background: var(--navy); color: #eef3f9; }
+section.dark h2, section.dark .takeaway { color: #fff; }
+section.dark .num { background: var(--accent); }
+section.dark .kicker, section.dark .trio .n { color: #f6b48a; }
+section.dark .trio > div { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.22); }
+section.dark a { color: #9ec5f4; }
+section.dark .note { color: rgba(255,255,255,0.78); }
+.lead-story { font-size: 19px; line-height: 1.55; }
+.next { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.btn { display: inline-block; background: var(--navy); color: #fff; text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: 8px; }
+.btn.ghost { background: transparent; color: var(--series-1); border: 1px solid var(--series-1); }
 @media (max-width: 520px) {
-  h1 { font-size: 25px; }
+  h1 { font-size: 29px; }
+  h2 { font-size: 22px; }
+  header.hero { padding: 48px 18px 64px; }
+  .audience { grid-template-columns: 1fr; }
+  .audience dl { grid-template-columns: 1fr; gap: 2px; }
+  .audience dd { margin-bottom: 8px; }
   .lede { font-size: 17px; }
-  section { padding: 18px 14px; }
+  section { padding: 40px 18px; }
 }
 @media print {
-  nav.toc, details.tbl { display: none; }
+  nav.toc, details.tbl, figure.photo { display: none; }
+  header.hero { background: none; color: #000; }
+  .hero h1, .hero .q, .hero .byline, .hero .kicker { color: #000; }
   section { break-inside: avoid; }
 }
 
@@ -192,10 +310,17 @@ th .note { font-weight: 400; font-size: 12px; }
 </head>
 <body>
 <a class="skip" href="#summary">Skip to content</a>
+<header class="hero" style="--hero: url('img/huliaipole-ward-2023.jpg')">
+  <p class="kicker">Pilot OCHA toolkit · Alternative E · Ukraine 2022 and Syria 2023</p>
+  <h1>Reading incident reports on attacks on health care</h1>
+  <p class="q">A pilot toolkit for OCHA's Centre for Humanitarian Data: a model reads incident reports and drafts one incident card per attack, for analysts to check.</p>
+  <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · Page built 10 Dec 2026 from <a href="https://github.com/AI-Policy-MPA/humanitariandata">the project repository</a></p>
+  <p class="credit">Photo: hospital in Huliaipole, Zaporizhzhia region, after bombing, 9 June 2023 · State Emergency Service of Ukraine, <a href="https://commons.wikimedia.org/wiki/File:Hospital_in_Huliaipole_after_Russian_bombing,_2023-06-09_(03).webp">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</header>
 <nav class="toc" aria-label="Sections">
   <ul>
-    <li><a href="index.html">← Ukraine pilot</a></li>
-    <li><a href="#summary">Toolkit</a></li>
+    <li class="cta"><a href="index.html">← Policy page</a></li>
+    <li><a href="#summary">How it works</a></li>
     <li><a href="#card">Incident card</a></li>
     <li><a href="#record">The record</a></li>
     <li><a href="#reading">Reading</a></li>
@@ -208,14 +333,16 @@ th .note { font-weight: 400; font-size: 12px; }
 </nav>
 <main>
 
-<header>
-  <p class="kicker">Pilot OCHA toolkit · Ukraine 2022 and Syria 2023</p>
-  <h1>Reading incident reports on attacks on health care: a pilot toolkit for OCHA</h1>
-  <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · For UN OCHA and its Centre for Humanitarian Data · Page built 10 Dec 2026 from <a href="https://github.com/AI-Policy-MPA/humanitariandata">the project repository</a></p>
-</header>
 
 <section id="summary">
-  <p class="kicker">What the toolkit does</p>
+  <p class="kicker">How it works</p>
+  <p class="takeaway">The policy page makes the case. This page is the working tool: what alternative E would give OCHA's data team, and how to run it for any country.</p>
+  <div class="trio">
+    <div><p class="n">1 · Read</p><h3>A model reads each report</h3><p>New ReliefWeb reports, or any incident report as text with a date and a country, are read with one frozen codebook.</p></div>
+    <div><p class="n">2 · Draft</p><h3>One incident card per attack</h3><p>When, where, what was hit, who was harmed, who carried it out, signs of intent and the effect on care, matched against the SHCC record.</p></div>
+    <div><p class="n">3 · Check</p><h3>Analysts review the cards</h3><p>Analysts verify each card against the reports it links to; the checked core record can then go on HDX soon after the attack.</p></div>
+  </div>
+  <h3>What the toolkit does</h3>
   <p class="lede">The toolkit takes the text of an incident report and returns, for each attack on health care it describes, an <strong>incident card</strong>: was health care attacked, was anyone killed, who was harmed, were ambulances hit, who carried it out, what the report says about intent, and what happened to care. One codebook is used for every country. Each card is checked against the coded record that OCHA publishes on HDX, compiled by Insecurity Insight for the Safeguarding Health in Conflict Coalition (SHCC).</p>
   <div class="tiles">
     <div class="tile"><div class="tile-label">ReliefWeb reports read in two pilots</div><div class="tile-value">2,246</div><div class="tile-sub">Ukraine 1,583 (2022), Syria 663 (2023)</div></div>
@@ -236,7 +363,7 @@ th .note { font-weight: 400; font-size: 12px; }
   </table></div>
 </section>
 
-<section id="card">
+<section id="card" class="band">
   <p class="kicker">The incident card</p>
   <h2>One codebook for every country</h2>
   <p>The model applies two codebooks to each report in one call. The screening codebook (<a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/docs/codebook_screen_v1.md"><code>codebook_screen_v1.md</code></a>, unchanged since the hand-coding test) asks whether the report describes at least one specific attack on health care. The extraction codebook (<a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/docs/codebook_extract_v2.md"><code>codebook_extract_v2.md</code></a>) then lists each attack. Its fields follow the columns of the published SHCC data and the SHCC <em>Attacks Data Codebook</em> (2019), so each card can be compared with SHCC's coding; the fields that SHCC does not publish record what responders need to know. The model records only what the report says and never judges intent itself.</p>
@@ -327,7 +454,7 @@ th .note { font-weight: 400; font-size: 12px; }
   <p class="note">"Entered" is SHCC's own date of entry in the current file. Release dates are the dates HDX first published each file. A file named "2023–2025" for Syria holds only 2025 incidents and is left out; the oPt "2023–2025" file holds only part of 2023 and is labelled so in the data.</p>
 </section>
 
-<section id="reading">
+<section id="reading" class="band">
   <p class="kicker">Part 2 · Read the reports</p>
   <h2>What the model found in the ReliefWeb reports</h2>
   <p>The model (claude-opus-5-5, through the Anthropic Message Batches API, 2 Dec 2026) read every English ReliefWeb report on the pilot country and year with at least 50 words of page text that mentions health care.</p>
@@ -398,7 +525,7 @@ th .note { font-weight: 400; font-size: 12px; }
   </ul>
 </section>
 
-<section id="response">
+<section id="response" class="band">
   <p class="kicker">Part 5 · Inform response</p>
   <h2>From cards to protection and access decisions</h2>
   <p>The public SHCC file says what happened, where and when, and who did it. It does not publish whether patients or bystanders were killed, what the reports say about intent, or whether the facility kept working. The cards record these whenever a report states them.</p>
@@ -485,7 +612,7 @@ th .note { font-weight: 400; font-size: 12px; }
   <p class="src">Data: <a href="https://github.com/AI-Policy-MPA/humanitariandata/tree/main/project/data/processed/llm_runs/"><code>llm_runs/</code></a> · <a href="https://github.com/AI-Policy-MPA/humanitariandata/blob/main/project/R/09_code_reports_llm.R"><code>09_code_reports_llm.R</code></a></p>
 </section>
 
-<section id="rerun">
+<section id="rerun" class="band">
   <p class="kicker">Rerun</p>
   <h2>Run it for another country</h2>
   <ol class="steps">
@@ -528,6 +655,8 @@ th .note { font-weight: 400; font-size: 12px; }
     <li>Carolyn Briody et al., "Review of Attacks on Health Care Facilities in Six Conflicts of the Past Three Decades," <em>Conflict and Health</em> 12 (2018), <a href="https://doi.org/10.1186/s13031-018-0152-2">doi:10.1186/s13031-018-0152-2</a>.</li>
     <li>S. Mangalesh, <em>Healthcare Under Fire: Protecting Health Facilities from Intentional and Unintentional Strikes in Armed Conflict</em>, policy brief, MPA 2723, Brown University, 2026 (Table 1).</li>
   </ul>
+  <p><strong>Photo</strong>: hospital in Huliaipole, Zaporizhzhia region, 9 June 2023. State Emergency Service of Ukraine, Wikimedia Commons, CC BY 4.0 (resized and cropped).</p>
+  <p class="disclaimer">Independent student analysis for MPA 2479 at Brown University. Not affiliated with or endorsed by OCHA, WHO, SHCC or Insecurity Insight.</p>
 </footer>
 
 </main>
