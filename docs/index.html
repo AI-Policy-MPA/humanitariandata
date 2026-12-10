@@ -191,7 +191,7 @@ header.hero {
 .hero .byline { color: rgba(255,255,255,0.8); max-width: 760px; }
 .hero a { color: #fff; }
 .hero .credit { position: absolute; right: 12px; bottom: 10px; margin: 0; font-size: 11px; color: rgba(255,255,255,0.88); background: rgba(0,0,0,0.45); padding: 3px 8px; border-radius: 4px; max-width: calc(100% - 24px); }
-.num { flex: none; font-size: 30px; font-weight: 800; color: var(--accent-ink); line-height: 1; padding-right: 14px; border-right: 2px solid var(--ring); font-variant-numeric: tabular-nums; }
+h2 > .num { flex: none; font-size: 30px; font-weight: 800; color: var(--accent-ink); line-height: 1; padding-right: 14px; border-right: 2px solid var(--ring); font-variant-numeric: tabular-nums; }
 .takeaway { font-family: var(--font-head); font-size: 20px; font-weight: 600; line-height: 1.42; color: var(--head); background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 10px; padding: 14px 18px; margin: 16px 0 22px; }
 figure.photo { margin: 0; position: relative; }
 figure.photo img { display: block; width: 100%; height: clamp(220px, 34vw, 440px); object-fit: cover; }
@@ -266,7 +266,7 @@ table.glance tr.rec th[scope="row"] { box-shadow: inset 4px 0 0 var(--accent); }
 .trio li { margin: 5px 0; }
 section.dark { --bg: var(--navy); background: var(--navy); color: #eef3f9; }
 section.dark h2, section.dark .takeaway { color: #fff; }
-section.dark .num { background: var(--accent); }
+section.dark h2 > .num { color: #fff; border-right-color: rgba(255,255,255,0.35); }
 section.dark .kicker, section.dark .trio .n { color: #f6b48a; }
 section.dark .trio > div { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.22); }
 section.dark a { color: #9ec5f4; }
