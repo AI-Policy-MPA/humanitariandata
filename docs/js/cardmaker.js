@@ -4,8 +4,8 @@
 // incident cards as the model writes them. Used by the live card maker on
 // toolkit.html, with the visitor's own Anthropic API key. Same model, effort, system prompt and output
 // schema as the pilot runs (project/R/09_code_reports_llm.R); the only differences
-// are that the request is streamed rather than batched, and that a web page is
-// fetched by the model's web fetch tool when the visitor gives a link.
+// are that the request is streamed rather than batched, and that a link is first
+// fetched in a call of its own with the web fetch tool, then read like pasted text.
 
 export const MODEL = "claude-opus-5-5";
 export const EFFORT = "medium";
@@ -36,13 +36,6 @@ export function userContent(src) {
       { type: "document", source: { type: "base64", media_type: "application/pdf", data: src.data }, title: src.name },
       { type: "text", text: `The report is the attached PDF file.\nTitle: ${src.name}\nType: PDF document\n${date}` },
     ];
-  }
-  if (src.kind === "url") {
-    return [{
-      type: "text",
-      text: `The report is the web page at this address: ${src.url}\nFetch it once with the web fetch tool and code ` +
-        `what the page itself says. Do not follow links inside it (rule B1).\nType: web page\n${date}`,
-    }];
   }
   return [{
     type: "text",
@@ -97,47 +90,79 @@ export class CardStream {
   }
 }
 
+// A link takes two calls. The first fetches the page with the web fetch tool and
+// asks for nothing else; the second reads the fetched page with the pilot's prompt
+// and schema and no tools, exactly as a pasted report. The API refuses the schema
+// and the web fetch tool in one request: the combined grammar is too large to compile.
+// The basic version of the tool is called directly, so the whole page comes back.
+export const FETCH_TOOL = { type: "web_fetch_20250910", name: "web_fetch", max_uses: 1, max_content_tokens: 60000 };
+
+// Returns {source, usage} with the page as a text or PDF source, or {error, usage}
+// with the tool's error code ("no_fetch" if the model did not call the tool).
+export async function fetchPage({ client, url, date, signal }) {
+  const messages = [{
+    role: "user",
+    content: `Fetch this web page once with the web fetch tool: ${url}\n` +
+      "Do not follow links from it. When it has been fetched, reply with the single word: done.",
+  }];
+  let usage = {};
+  let found = null;
+  for (let turn = 0; turn < 3 && !found; turn++) {
+    const msg = await client.messages.create(
+      { model: MODEL, max_tokens: 2000, output_config: { effort: "low" }, tools: [FETCH_TOOL], messages }, { signal });
+    usage = addUsage(usage, msg.usage);
+    found = msg.content.find((b) => b.type === "web_fetch_tool_result") || null;
+    if (found || msg.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: msg.content });
+  }
+  if (!found) return { error: "no_fetch", usage };
+  const r = found.content || {};
+  if (r.type === "web_fetch_tool_result_error") return { error: r.error_code || "unavailable", usage };
+  const doc = r.content || {}, src = doc.source || {};
+  if (src.type === "base64" && src.media_type === "application/pdf") {
+    const file = decodeURIComponent(new URL(url).pathname.split("/").pop() || "") || url;
+    return { source: { kind: "pdf", name: doc.title || file, data: src.data, date }, usage };
+  }
+  if (src.type === "text" && src.data) {
+    return { source: { kind: "text", title: doc.title || "", type: "web page", source: r.url || url, text: src.data, date }, usage };
+  }
+  return { error: "unsupported_content_type", usage };
+}
+
 // Codes one report. `client` is an Anthropic client; `onEvent` receives
 // {type: "stage" | "attack_hc" | "reason" | "incident" | "total" | "fetch_error", data}.
 export async function codeReport({ client, system, schema, source, onEvent, signal }) {
-  const tools = source.kind === "url"
-    ? [{ type: "web_fetch_20260318", name: "web_fetch", max_uses: 2, max_content_tokens: 60000 }]
-    : undefined;
-  const messages = [{ role: "user", content: userContent(source) }];
-  const stream_ = new CardStream(onEvent);
   let usage = {};
-  let last = null;
-  for (let turn = 0; turn < 4; turn++) {
-    const params = {
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-      output_config: { effort: EFFORT, format: { type: "json_schema", schema } },
-      messages,
-    };
-    if (tools) params.tools = tools;
-    const stream = client.messages.stream(params, { signal });
-    for await (const ev of stream) {
-      if (ev.type === "content_block_start") {
-        const b = ev.content_block;
-        if (b.type === "thinking") onEvent({ type: "stage", data: "thinking" });
-        else if (b.type === "server_tool_use") onEvent({ type: "stage", data: b.name === "web_fetch" ? "fetching" : "filtering" });
-        else if (b.type === "web_fetch_tool_result") {
-          stream_.reset();
-          if (b.content && b.content.type === "web_fetch_tool_result_error") onEvent({ type: "fetch_error", data: b.content.error_code });
-          else onEvent({ type: "stage", data: "fetched" });
-        } else if (b.type === "text") { stream_.reset(); onEvent({ type: "stage", data: "writing" }); }
-      } else if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
-        stream_.push(ev.delta.text);
-      }
+  if (source.kind === "url") {
+    onEvent({ type: "stage", data: "fetching" });
+    const f = await fetchPage({ client, url: source.url, date: source.date, signal });
+    usage = addUsage(usage, f.usage);
+    if (!f.source) {
+      onEvent({ type: "fetch_error", data: f.error });
+      return { result: null, text: "", fetch_error: f.error, stop_reason: null, model: MODEL, usage, cost: costOf(usage) };
     }
-    last = await stream.finalMessage();
-    usage = addUsage(usage, last.usage);
-    if (last.stop_reason !== "pause_turn") break;
-    messages.push({ role: "assistant", content: last.content });
+    onEvent({ type: "stage", data: "fetched" });
+    source = f.source;
   }
-  // The answer is the JSON in the last text block (any note written before a web fetch
-  // comes in an earlier block).
+  const stream_ = new CardStream(onEvent);
+  const stream = client.messages.stream({
+    model: MODEL,
+    max_tokens: MAX_TOKENS,
+    system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+    output_config: { effort: EFFORT, format: { type: "json_schema", schema } },
+    messages: [{ role: "user", content: userContent(source) }],
+  }, { signal });
+  for await (const ev of stream) {
+    if (ev.type === "content_block_start") {
+      const b = ev.content_block;
+      if (b.type === "thinking") onEvent({ type: "stage", data: "thinking" });
+      else if (b.type === "text") { stream_.reset(); onEvent({ type: "stage", data: "writing" }); }
+    } else if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
+      stream_.push(ev.delta.text);
+    }
+  }
+  const last = await stream.finalMessage();
+  usage = addUsage(usage, last.usage);
   const texts = last.content.filter((b) => b.type === "text").map((b) => b.text);
   const text = texts.length ? texts[texts.length - 1] : "";
   let result = null;

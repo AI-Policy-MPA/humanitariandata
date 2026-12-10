@@ -162,9 +162,22 @@ function onEvent(e) {
     $("live-totals").hidden = false;
     $("totals-list").insertAdjacentHTML("beforeend", totalHTML(e.data));
   } else if (e.type === "fetch_error") {
-    showError(`The page could not be fetched (${e.data.replace(/_/g, " ")}). Download it as a PDF or paste its text instead.`);
+    const why = FETCH_ERRORS[e.data] || String(e.data).replace(/_/g, " ");
+    showError(`The page could not be fetched: ${why}. Download it as a PDF or paste its text instead.`);
   }
 }
+// The web fetch tool's error codes, in plain words
+const FETCH_ERRORS = {
+  url_not_allowed: "the site does not allow automated fetching, or the address is blocked",
+  url_not_accessible: "the site returned an error",
+  unsupported_content_type: "it is not a web page or a PDF",
+  content_too_large: "the PDF is too large",
+  too_many_requests: "too many fetches at once; try again in a minute",
+  url_too_long: "the address is too long",
+  invalid_tool_input: "the address is not valid",
+  no_fetch: "the model did not fetch it",
+  unavailable: "the fetch service had an error",
+};
 function finish(result, usage, costText) {
   stage("done");
   lastResult = result;
@@ -236,7 +249,8 @@ $("maker-form").addEventListener("submit", async (e) => {
     lastMeta = { input: source.kind === "pdf" ? { kind: "pdf", file: source.name } : source.kind === "url" ? { kind: "url", url: source.url } : { kind: "text", title: source.title, source: source.source },
                  report_date: source.date || null, model: out.model, read_at: new Date().toISOString(), usage: out.usage, cost_usd: Number(out.cost.toFixed(4)) };
     finish(out.result, out.usage, `$${out.cost.toFixed(3)} at standard prices`);
-    if (out.stop_reason === "refusal") showError("The model declined to read this report, so there are no cards.");
+    if (out.fetch_error) { /* the reason is already shown */ }
+    else if (out.stop_reason === "refusal") showError("The model declined to read this report, so there are no cards.");
     else if (out.stop_reason === "max_tokens") showError("The answer ran past the length limit and was cut off; the cards shown are the ones completed. Try a shorter report.");
     else if (!out.result) showError("The answer could not be read as cards.");
   } catch (err) {

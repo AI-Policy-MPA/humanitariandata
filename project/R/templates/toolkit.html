@@ -316,7 +316,7 @@ th .note { font-weight: 400; font-size: 12px; text-transform: none; letter-spaci
       <div id="in-url" role="tabpanel" aria-labelledby="t-url" hidden>
         <label for="f-url">Address of the report</label>
         <input id="f-url" type="url" inputmode="url" placeholder="https://reliefweb.int/report/…">
-        <p class="hint">The model fetches this one page and does not follow links from it.</p>
+        <p class="hint">The page is fetched first, in a call of its own, and then read like pasted text. Only this page is read, not the pages it links to, and the page is paid for twice, so a link costs a little more than pasting the same text.</p>
       </div>
       <div id="in-text" role="tabpanel" aria-labelledby="t-text" hidden>
         <label for="f-title">Title <span class="opt">optional</span></label>
@@ -364,7 +364,7 @@ th .note { font-weight: 400; font-size: 12px; text-transform: none; letter-spaci
   <details class="more"><summary>What is sent, and how a live run differs from the pilot</summary>
     <ul class="findings">
       <li><strong>Same instructions.</strong> The system prompt and the output schema are the files the pilot runs sent, word for word: <a href="data/prompt.txt">prompt</a> (the two codebooks, about {{prompt_tokens}} tokens) and <a href="data/schema.json">schema</a>. Model {{model}}, effort medium, the model's own adaptive thinking, at most 16,000 output tokens, as in the pilot.</li>
-      <li><strong>Different input.</strong> The pilot read only the page text of English ReliefWeb reports (rule B1). Here the model can read a PDF, with its tables and images, or fetch a web page with Anthropic's web fetch tool. These inputs were not part of the checks against hand codes and the SHCC record, so check the cards against the report.</li>
+      <li><strong>Different input.</strong> The pilot read only the page text of English ReliefWeb reports (rule B1). Here the model can read a PDF, with its tables and images, or a web page, fetched first in a separate call with Anthropic's web fetch tool and then read like pasted text. These inputs were not part of the checks against hand codes and the SHCC record, so check the cards against the report.</li>
       <li><strong>One at a time.</strong> The pilot used the Message Batches API at half price; a live call is streamed at the standard price so the cards can appear as they are written. No fallback model is used, as in the pilot, so every card comes from the same model.</li>
       <li><strong>Your key, your data.</strong> The page has no server: the report and the key go from this browser to Anthropic's API only. Do not send confidential incident data without the owner's agreement.</li>
     </ul>
