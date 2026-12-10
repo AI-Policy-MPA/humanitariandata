@@ -5,16 +5,16 @@ Shwetha Mangalesh
 
 **Website:** <https://ai-policy-mpa.github.io/humanitariandata/> (policy page) and <https://ai-policy-mpa.github.io/humanitariandata/toolkit.html> (Pilot OCHA toolkit), built from this repository by `project/R/12_build_site.R` and `project/R/13_build_toolkit.R`
 
-## Start here
+## Guide
 
-| You want to… | Go to |
+| Looking for | Where |
 |---|---|
-| Read the policy analysis for OCHA | [The policy page](https://ai-policy-mpa.github.io/humanitariandata/) |
-| See what the AI pilot gives OCHA: incident cards, costs, how to rerun it | [The Pilot OCHA toolkit](https://ai-policy-mpa.github.io/humanitariandata/toolkit.html) |
-| Rebuild the pages and every table yourself | [Quick start](#quick-start) |
-| Check where a number comes from | [Results](#results), then [Reproducing the results](#reproducing-the-results) |
-| Find a script or a data file | [Repository map](#repository-map) |
-| Read the codebooks the model used | [`project/docs/`](project/docs/) |
+| The policy analysis for OCHA | [The policy page](https://ai-policy-mpa.github.io/humanitariandata/) |
+| What the AI pilot gives OCHA: incident cards, costs, how to rerun it | [The Pilot OCHA toolkit](https://ai-policy-mpa.github.io/humanitariandata/toolkit.html) |
+| How to rebuild the pages and every table | [Quick start](#quick-start) |
+| Where a number comes from | [Results](#results), then [Reproducing the results](#reproducing-the-results) |
+| A script or a data file | [Repository map](#repository-map) |
+| The codebooks the model used | [`project/docs/`](project/docs/) |
 
 The analysis follows the eight steps of Bardach and Patashnik, in the same order here and on the policy page:
 
