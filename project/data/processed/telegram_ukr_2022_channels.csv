@@ -1,0 +1,9 @@
+handle,url,organisation,kind,verified_by,read,approx_posts_2022,posts_2022,mention_health,in_sample
+mozofficial,https://t.me/mozofficial,Ministry of Health of Ukraine,national ministry,linked from moz.gov.ua; Telegram verified badge,TRUE,1193,566,319,4
+UkrainianRedCross,https://t.me/UkrainianRedCross,Ukrainian Red Cross Society,aid organisation,linked from redcross.org.ua; Telegram verified badge,TRUE,2972,1534,304,9
+pgo_gov_ua,https://t.me/pgo_gov_ua,Office of the Prosecutor General of Ukraine,national prosecutor,linked from gp.gov.ua; Telegram verified badge,TRUE,5692,3783,299,9
+synegubov,https://t.me/synegubov,Head of the Kharkiv Regional Military Administration,regional administration,linked from kharkivoda.gov.ua,TRUE,2993,1522,352,7
+kharkivoda,https://t.me/kharkivoda,Kharkiv Regional Military Administration,regional administration,linked from kharkivoda.gov.ua,TRUE,6532,3592,577,12
+khersonskaODA,https://t.me/khersonskaODA,Kherson Regional Military Administration,regional administration,linked from khoda.gov.ua,TRUE,2841,1754,264,9
+dsns_telegram,https://t.me/dsns_telegram,State Emergency Service of Ukraine,national emergency service,Telegram verified badge (dsns.gov.ua refused the request),FALSE,8900,,,0
+UA_National_Police,https://t.me/UA_National_Police,National Police of Ukraine,national police,linked from npu.gov.ua; Telegram verified badge,FALSE,7862,,,0

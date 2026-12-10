@@ -1,11 +1,16 @@
 # 13_build_toolkit.R
 #
-# Builds the Pilot OCHA toolkit page of the website at ../docs/toolkit.html: what
-# an incident card holds, the release history of the SHCC record for each pilot,
-# what the model found in the ReliefWeb reports and how it compares with SHCC's
-# coding of the same attacks, the details for response that SHCC does not
-# publish, which reports can go into the toolkit, and how to rerun it for another
+# Builds the Pilot OCHA toolkit page of the website at ../docs/toolkit.html, a
+# dashboard: the card maker (docs/js/cardmaker.js, docs/js/toolkit.js), what an
+# incident card holds, how the codebooks were made, the release history of the
+# SHCC record for each pilot, what the model found in the ReliefWeb reports and how
+# it compares with SHCC's coding of the same attacks, the details for response that
+# SHCC does not publish, the social media pilot, and how to rerun it for another
 # country. Every number on the page is computed here from the files below.
+#
+# Also writes, for the card maker:
+#   ../docs/data/prompt.txt, schema.json   the system prompt and output schema of the pilot runs, as sent
+#   ../docs/data/replays.json              six saved pilot answers, played back for visitors without a key
 #
 # Inputs
 #   R/countries.R                                     pilot settings
@@ -16,6 +21,9 @@
 #   output/<iso3>_<year>/llm_*.csv                    match, fields, response, forces (R/11)
 #   data/processed/llm_events_<iso3>_<year>.csv       one row per attack found (R/11)
 #   ../hand-coding/output/metrics_20.csv                  the check against hand codes
+#   data/raw/llm_batches/<batch id>_results.jsonl     raw pilot answers, for the replays (not pushed)
+#   docs/codebook_extract_v2.md                       the codebook's field tables
+#   output/social_ukr_2022/social_view.html           the social media pilot panel (R/17), if run
 #   R/templates/toolkit.html                          page template; its styles come from
 #                                                     R/templates/site.html
 #
@@ -353,6 +361,105 @@ syr_inc <- read_csv(max(list.files("data/processed/llm_runs", pattern = "^extrac
 hc <- read_csv("../hand-coding/output/metrics_20.csv", show_col_types = FALSE) |> filter(method == "model")
 hand <- read_csv("output/ukr_2022/llm_hand_code_check.csv", show_col_types = FALSE, col_types = cols(rw_id = "c"))
 
+# ---- 8. Files for the card maker on the page ---------------------------------------------
+# The card maker sends the system prompt and output schema of the pilot runs, word for
+# word, and replays saved pilot answers for visitors who have no API key.
+
+data_dir <- "../docs/data"
+dir.create(data_dir, showWarnings = FALSE)
+run_stem <- function(iso3, year) {
+  sub("_batch\\.json$", "", max(list.files("data/processed/llm_runs", full.names = TRUE,
+                                           pattern = sprintf("^extract_%s_%d_\\d{8}_\\d{6}_batch\\.json$", iso3, year))))
+}
+stems <- c(ukr = run_stem("ukr", 2022), syr = run_stem("syr", 2023))
+read_text <- function(f) paste(readLines(f, warn = FALSE), collapse = "\n")
+prompts <- vapply(stems, \(s) read_text(paste0(s, "_prompt.txt")), "")
+schemas <- vapply(stems, \(s) read_text(paste0(s, "_schema.json")), "")
+if (length(unique(prompts)) != 1 || length(unique(schemas)) != 1) stop("The pilot runs used different prompts or schemas.")
+writeLines(prompts[[1]], file.path(data_dir, "prompt.txt"))
+writeLines(schemas[[1]], file.path(data_dir, "schema.json"))
+prompt_tokens <- 9232   # cache_creation + cache_read tokens of every pilot request (the system prompt)
+
+# Reports to replay: chosen to show one card, several cards, totals, and a report with no attack
+replays <- tribble(
+  ~iso3, ~rw_id, ~shows,
+  "ukr", "3910053", "One attack, one card",
+  "ukr", "3876657", "A long report: seven attacks and two totals",
+  "ukr", "3825566", "A situation report that mentions one attack among much else",
+  "syr", "4082916", "A short flash update",
+  "syr", "4008459", "A human rights report on one strike",
+  "syr", "4023430", "No specific attack, but totals"
+)
+replay_json <- lapply(seq_len(nrow(replays)), function(i) {
+  x <- replays[i, ]
+  meta_run <- fromJSON(paste0(stems[[x$iso3]], "_batch.json"))
+  lines <- readLines(file.path("data/raw/llm_batches", paste0(meta_run$batch_id, "_results.jsonl")), warn = FALSE)
+  hit <- lines[str_detect(lines, fixed(paste0('"custom_id":"rw_', x$rw_id, '"')))]
+  if (length(hit) != 1) stop("Saved answer not found for ReliefWeb report ", x$rw_id)
+  m <- fromJSON(hit, simplifyVector = FALSE)$result$message
+  text <- Filter(\(b) b$type == "text", m$content)[[1]]$text
+  u <- m$usage
+  rep <- read_csv(sprintf("data/processed/reliefweb_%s_2022_2026_reports.csv", x$iso3), show_col_types = FALSE,
+                  col_types = cols(rw_id = "c")) |> filter(rw_id == x$rw_id)
+  list(id = x$rw_id, shows = x$shows, country = pilot_of(x$iso3)$name, title = rep$title, source = rep$source,
+       format = rep$format, date = format(as.Date(rep$date_original)), words = rep$n_words_body, url = rep$url,
+       run = meta_run$run_id, model = m$model, output = text,
+       usage = list(input_tokens = u$input_tokens, cache_creation_input_tokens = u$cache_creation_input_tokens,
+                    cache_read_input_tokens = u$cache_read_input_tokens, output_tokens = u$output_tokens))
+})
+write(toJSON(replay_json, auto_unbox = TRUE, null = "null"), file.path(data_dir, "replays.json"))
+
+# The codebook's fields, from the tables of Parts B and C of the extraction codebook
+md_inline <- function(x) {
+  esc(x) |> str_replace_all("`([^`]+)`", "<code>\\1</code>") |> str_replace_all("\\*([^*]+)\\*", "<em>\\1</em>")
+}
+cb_lines <- readLines("docs/codebook_extract_v2.md", warn = FALSE)
+part <- NA_character_; group <- NA_character_; cb_rows <- list()
+for (l in cb_lines) {
+  if (str_starts(l, "## Part B")) part <- "B"
+  if (str_starts(l, "## Part C")) { part <- "C"; group <- "Totals quoted in the report" }
+  if (str_starts(l, "## Version")) part <- NA_character_
+  if (str_starts(l, "### ")) group <- str_remove(l, "^### ")
+  if (!is.na(part) && str_detect(l, "^\\| `")) {
+    cells <- str_trim(str_split(str_remove_all(l, "^\\||\\|$"), "\\|")[[1]])
+    cb_rows[[length(cb_rows) + 1]] <- tibble(part = part, group = group, field = cells[1], values = cells[2],
+                                             rule = cells[3], shcc = if (length(cells) >= 4) cells[4] else NA_character_)
+  }
+}
+cb_fields <- bind_rows(cb_rows) |>
+  mutate(in_shcc = case_when(part == "C" ~ "totals", str_detect(shcc, "^none") ~ "no", TRUE ~ "yes"))
+n_fields <- sum(str_count(cb_fields$field[cb_fields$part == "B"], "`")) / 2
+codebook_rows <- paste0(
+  '<tr data-group="', esc(cb_fields$group), '" data-shcc="', cb_fields$in_shcc, '" data-text="',
+  esc(str_to_lower(paste(cb_fields$field, cb_fields$values, cb_fields$rule, coalesce(cb_fields$shcc, "")))), '">',
+  '<th scope="row">', md_inline(cb_fields$field), "</th>",
+  "<td>", md_inline(cb_fields$values), "</td>",
+  "<td>", md_inline(cb_fields$rule), "</td>",
+  "<td>", case_when(cb_fields$in_shcc == "no" ~ '<span class="pill no">Not in the public file</span>',
+                    cb_fields$in_shcc == "totals" ~ "–",
+                    TRUE ~ md_inline(cb_fields$shcc)), "</td></tr>",
+  collapse = "\n")
+group_chips <- paste0('<button type="button" aria-pressed="false" data-group="', esc(unique(cb_fields$group)), '">',
+                      esc(unique(cb_fields$group)), "</button>", collapse = "")
+
+# What one live call would cost: each pilot report read on its own at standard prices,
+# with the system prompt written to the cache on that call
+live <- bind_rows(lapply(stems, \(s) read_csv(paste0(s, "_reports.csv"), show_col_types = FALSE,
+                                               col_types = cols(rw_id = "c")))) |>
+  mutate(cost = (input_tokens * price_input + (cache_write_tokens + cache_read_tokens) * price_cache_write +
+                   output_tokens * price_output) / 1e6)
+live_q <- quantile(live$cost, c(0.5, 0.9), na.rm = TRUE)
+
+# ---- 9. The social media pilot (R/15 to R/17) ------------------------------------------------
+
+social_file <- "output/social_ukr_2022/social_view.html"
+social_view <- if (file.exists(social_file)) read_text(social_file) else paste0(
+  '<header class="vh"><p class="kicker">05 · Social media pilot</p>',
+  '<h2 id="social-h"><span class="v1">50 Telegram posts, Ukraine 2022</span>Not yet run</h2>',
+  '<p class="lede">Run <code>R/15_telegram_pull.R</code>, <code>R/16_code_posts_llm.R</code> and <code>R/17_social_pilot.R</code>, then rebuild this page.</p></header>')
+social_sources_file <- "output/social_ukr_2022/social_sources.html"
+social_sources <- if (file.exists(social_sources_file)) read_text(social_sources_file) else ""
+
 # ---- Fill the template -----------------------------------------------------------------
 
 style <- str_match(paste(readLines(style_file, warn = FALSE), collapse = "\n"), "(?s)<style>(.*?)</style>")[, 2]
@@ -434,7 +541,11 @@ values <- list(
                                                                     "ukr_2022/llm_hand_code_check.csv")),
   f_codebook = gh("project/docs/codebook_extract_v2.md"), f_screen = gh("project/docs/codebook_screen_v1.md"),
   f_countries = gh("project/R/countries.R"), src_page = gh("project/R/13_build_toolkit.R"),
-  src_template = gh("project/R/templates/toolkit.html")
+  src_template = gh("project/R/templates/toolkit.html"),
+  codebook_rows = codebook_rows, group_chips = group_chips, n_fields = n_fields,
+  prompt_tokens = fmt_n(prompt_tokens),
+  live_p50 = sprintf("$%.2f", live_q[[1]]), live_p90 = sprintf("$%.2f", live_q[[2]]),
+  social_view = social_view, social_sources = social_sources
 )
 calc <- list(
   per_report = sum(runs$cost) / sum(runs$reports),

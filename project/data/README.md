@@ -83,6 +83,7 @@ The exact word lists are in `R/05_reliefweb_combine.R`.
 |---|---|---|---|---|---|
 | `extract_ukr_2022_20261202_222807_*` (2 Dec 2026) | 1,583 English 2022 reports on Ukraine that mention health care | screen v1, extract v2 | 122 | 176 | 434 |
 | `extract_syr_2023_20261202_222853_*` (2 Dec 2026) | 663 English 2023 reports on Syria that mention health care | screen v1, extract v2 | 25 | 39 | 83 |
+| `posts_ukr_2022_20261210_124106_*` (10 Dec 2026) | 50 Ukrainian Telegram posts of 2022 that mention health care (`R/16_code_posts_llm.R`, below) | screen v1, extract v2 | 6 | 6 | 0 |
 
 Each run has these files:
 
@@ -93,6 +94,35 @@ Each run has these files:
 | `_totals.csv` | One row per running total the model found in a report: organisation, measure, count and period |
 | `_prompt.txt`, `_schema.json` | The exact instructions and output format sent with every report |
 | `_batch.json` | The batch settings: model, effort, API version, the codebooks used and their checksums; the cost follows from the tokens in `_reports.csv` |
+
+The Telegram run (`posts_ukr_2022_*`) used the prompt and output schema of the Ukraine run unchanged (named in its `_batch.json`), so it has no `_prompt.txt` or `_schema.json` of its own. It adds `_source.csv`, one row per post from a second, shorter request: the source the post names (`source_stated`, `source_kind`), where the events took place (`event_place`, `event_in_ukraine`) and the post's language. That request's instructions are in `_batch.json` (`source_prompt`) and its output format in `_source_schema.json`. The 100 requests cost $0.38.
+
+## Telegram posts, Ukraine 2022
+
+`telegram_ukr_2022_channels.csv` and `telegram_ukr_2022_sample.csv` (`R/15_telegram_pull.R`): the official Telegram channels of the social media pilot and the 50 posts drawn from them. Every 2022 post of six channels was read from Telegram's public web preview (`https://t.me/s/<channel>`) on 10 December 2026: 12,751 posts, of which 2,115 mention a hospital, a health facility, an ambulance or medics (the search terms are in `R/15_telegram_pull.R`). The 50 posts were drawn at random from these 2,115 (seed 20221231). The post text and photos are not included; each post's link opens it on Telegram.
+
+| Column (channels) | Meaning |
+|---|---|
+| `handle`, `url`, `organisation`, `kind` | The channel and the body that runs it |
+| `verified_by` | How the channel was confirmed as the body's own: linked from its website, Telegram's verified badge, or both |
+| `read` | Whether its posts were read; the State Emergency Service and the National Police were not |
+| `approx_posts_2022` | Posts in 2022, estimated from the first and last post numbers of the year |
+| `posts_2022`, `mention_health`, `in_sample` | Posts read, posts that mention health care, posts in the sample |
+
+| Column (sample) | Meaning |
+|---|---|
+| `post`, `url`, `handle`, `organisation`, `kind` | The post (`<channel>/<number>`), its link and its channel |
+| `date`, `datetime_kyiv` | When it was posted, in Kyiv time |
+| `n_words` | Words of post text |
+| `views` | Views shown on 10 December 2026, not at the time |
+| `edited`, `is_reply` | Marked as edited after posting; a reply to another post |
+| `forwarded_from`, `forwarded_link` | The channel or account it was forwarded from, if any |
+| `author_signature` | Author's name shown under the post (empty for all 50) |
+| `photos`, `videos`, `document`, `link_preview`, `media_not_shown` | Media attached, as the preview shows them |
+| `external_domains` | Websites linked in the post |
+| `hospital`, `facility`, `ambulance`, `medics` | Which group of health terms the post mentions |
+
+The tables in `../output/social_ukr_2022/` (`R/17_social_pilot.R`) join these to the model's answers and add the photo checks: whether each photo, as the preview serves it, carries camera (EXIF), editing (XMP, IPTC) or content-credential (C2PA) metadata.
 
 ## Attacks found by the model and their SHCC match
 

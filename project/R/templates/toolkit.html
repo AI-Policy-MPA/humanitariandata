@@ -3,72 +3,261 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pilot OCHA toolkit: reading incident reports on attacks on health care</title>
-<meta name="description" content="A pilot toolkit that reads incident reports on attacks on health care and returns an incident card, checked against the SHCC record for Ukraine (2022) and Syria (2023).">
+<title>Pilot OCHA toolkit: incident cards from reports on attacks on health care</title>
+<meta name="description" content="A pilot toolkit that reads an incident report on attacks on health care and returns one incident card per attack, with the codebook behind it and checks against the SHCC record for Ukraine (2022) and Syria (2023).">
+<script>if ("noModule" in HTMLScriptElement.prototype) document.documentElement.classList.add("js");</script>
+<link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>{{style}}
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin: 14px 0 20px; }
-/* Incident card: a dark header (when, where, what) over the answers */
-.card { border: 1px solid var(--rule); border-top: 4px solid var(--accent); background: var(--surface); overflow: hidden; padding-bottom: 12px; }
+/* ================= Dashboard ================= */
+body.dashpage { background: var(--plane); }
+.dashpage [hidden] { display: none !important; }
+.dash { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+/* Side rail: numbered rows, like a leaderboard */
+.side { position: sticky; top: var(--tb, 58px); height: calc(100vh - var(--tb, 58px)); overflow-y: auto; background: #0b0b0c; color: var(--ink); display: flex; flex-direction: column; padding: 26px 0 18px; }
+.side .t1 { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent-text); margin: 0 22px 8px; }
+.side .t2 { font-family: var(--font-display); font-size: 23px; text-wrap: pretty; font-weight: 700; text-transform: uppercase; line-height: 0.98; color: var(--ink); margin: 0 22px 24px; }
+.side .t2 em { display: block; font-style: normal; color: var(--ink); }
+.side ol { list-style: none; margin: 0; padding: 0; }
+.side a.vlink { display: flex; align-items: center; gap: 12px; padding: 8px 22px; color: #a9abb0; text-decoration: none; font-family: var(--font-display); font-size: 17px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1; transition: background 0.12s, color 0.12s; }
+.side a.vlink b { flex: none; display: inline-grid; place-items: center; width: 30px; height: 26px; background: #1f2023; font-size: 15px; font-weight: 700; color: var(--ink); }
+.side a.vlink:hover, .side a.vlink:focus-visible { color: var(--ink); background: #151618; outline: none; }
+.side a.vlink[aria-current="true"] { color: var(--ink); background: var(--surface); }
+.side a.vlink[aria-current="true"] b { background: var(--accent); color: var(--on-accent); }
+.side .meta { margin-top: auto; padding: 22px 22px 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.side .meta a { color: var(--ink-2); }
+/* Figures strip */
+.readout { display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; list-style: none; background: var(--chrome); border-top: 1px solid #222326; font-family: var(--font-display); font-size: 19px; font-weight: 700; line-height: 1.1; }
+.readout li { padding: 10px 15px 11px; border-right: 1px solid #222326; white-space: nowrap; color: var(--ink); }
+.readout li i { display: block; font-style: normal; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 13px; margin-bottom: 4px; }
+.readout li.hot { color: var(--accent-text); }
+.readout .dim { color: var(--ink-2); }
+/* Views */
+.views { min-width: 0; }
+.view { padding: 40px clamp(20px, 4vw, 48px) 64px; border-top: 0; max-width: 1240px; scroll-margin-top: 400px; } /* a link to a whole view opens at the top, with the figures strip in sight */
+.js .view:not(.on) { display: none; }
+.view .vh { max-width: 880px; margin-bottom: 26px; }
+.view .vh h2 { font-size: 52px; line-height: 0.96; margin: 4px 0 14px; }
+.view h3 { font-size: 25px; line-height: 1.05; margin: 40px 0 10px; }
+.view h3.sm { font-family: var(--font-sans); text-transform: none; font-size: 15px; font-weight: 700; margin: 24px 0 6px; color: var(--ink); }
+.plabel { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.panel { position: relative; background: var(--surface); border: 0; padding: 22px 22px; }
+.subnav { position: sticky; top: var(--tb, 58px); z-index: 3; display: flex; flex-wrap: wrap; gap: 2px; padding: 10px 0; margin: 0 0 8px; background: var(--plane); border-bottom: 1px solid var(--rule); }
+.subnav a { font-family: var(--font-display); font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-2); text-decoration: none; background: var(--surface-2); padding: 6px 12px 5px; }
+.subnav a:hover, .subnav a:focus-visible { background: #34363b; color: var(--ink); }
+.view section { padding: 0; margin: 0; border-top: 0; background: none; }
+.block { border-top: 1px solid var(--rule); padding-top: 26px; margin-top: 40px; scroll-margin-top: calc(var(--tb, 58px) + 60px); }
+.block > .kicker:first-child { margin-top: 0; }
+/* ---- Card maker ---- */
+.maker { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 2px; align-items: stretch; background: var(--chrome); border: 2px solid var(--chrome); }
+.src label { display: block; font-family: var(--font-display); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 16px 0 6px; }
+.src label .opt { font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; font-family: var(--font-sans); font-size: 12.5px; }
+.src input[type="url"], .src input[type="text"], .src input[type="date"], .src input[type="password"], .src textarea {
+  width: 100%; font: inherit; font-size: 14.5px; color: var(--ink); background: var(--plane); border: 1px solid #34363b; border-radius: 0; padding: 9px 10px; color-scheme: dark; }
+.src textarea { resize: vertical; min-height: 150px; font-size: 13.5px; line-height: 1.5; }
+.src input:focus-visible, .src textarea:focus-visible, .src button:focus-visible, .drop:focus-within { outline: 2px solid var(--ink); outline-offset: 1px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 0; background: none; }
+.seg button { font-family: var(--font-display); font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; padding: 9px 6px 8px; background: var(--surface-2); color: var(--ink-2); border: 0; border-radius: 0; cursor: pointer; }
+.seg button:hover { color: var(--ink); background: #34363b; }
+.seg button[aria-selected="true"] { background: var(--ink); color: var(--chrome); }
+.src label.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 130px; margin-top: 14px; padding: 18px; text-align: center; border: 1px dashed var(--axis); background: var(--plane); cursor: pointer; font-family: var(--font-sans); text-transform: none; letter-spacing: 0; color: var(--text); font-weight: 400 !important; }
+.drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--plane)); }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop .drop-t { font-size: 14.5px; }
+.drop .drop-n { font-size: 12px; color: var(--muted); }
+.hint { font-size: 12.5px; color: var(--ink-2); margin: 6px 0 0; line-height: 1.45; }
+.keybox { margin-top: 18px; padding-top: 2px; border-top: 1px solid var(--grid); }
+.go { display: flex; gap: 2px; margin-top: 18px; }
+.btn { font-family: var(--font-display); font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 11px 22px 10px; background: var(--accent); color: var(--on-accent); border: 0; border-radius: 0; cursor: pointer; }
+.btn:hover { background: var(--accent-2); }
+.btn:disabled { opacity: 0.55; cursor: progress; }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--bar-muted); }
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.small { font-size: 15px; padding: 6px 11px 5px; }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.out { min-height: 520px; display: flex; flex-direction: column; }
+.out-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin-bottom: 16px; }
+.out-head .plabel { margin: 0; }
+/* Stage stepper: one segment per stage, filled as the run reaches it */
+.stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.stages li { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding-top: 6px; border-top: 4px solid var(--surface-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stages li.done { border-top-color: var(--accent); color: var(--ink-2); }
+.stages li.now { border-top-color: var(--ink); color: var(--ink); }
+.stages li.skip { opacity: 0.35; }
+.clock { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.replay-tag { margin: 0 0 12px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); background: var(--plane); padding: 8px 12px; border-left: 3px solid var(--accent); }
+.verdict { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; align-items: baseline; padding: 10px 0 14px; margin-bottom: 14px; border-bottom: 1px solid var(--grid); }
+.verdict .vk { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.verdict b { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 56px; line-height: 0.9; grid-row: 1 / span 2; grid-column: 1; align-self: center; padding-right: 4px; }
+.verdict b.yes { color: var(--accent); }
+.verdict b.no { color: var(--ink-2); }
+.verdict p { margin: 0; font-size: 14px; color: var(--ink-2); grid-column: 2; }
+.empty { margin: auto 0; text-align: center; color: var(--muted); font-size: 14.5px; padding: 40px 10px; }
+.err { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); font-size: 14px; color: var(--ink); }
+.out-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--grid); font-size: 12.5px; color: var(--ink-2); }
+.out-foot span { margin-right: auto; }
+ul.totals { list-style: none; padding: 0; margin: 6px 0 0; font-size: 14px; }
+ul.totals li { padding: 7px 0; border-top: 1px solid var(--grid); }
+ul.totals strong { font-family: var(--font-display); font-weight: 700; font-size: 26px; margin-right: 4px; }
+.replays { margin-top: 26px; }
+.replay-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2px; background: var(--chrome); border: 2px solid var(--chrome); }
+.replay-list button { text-align: left; font: inherit; background: var(--surface); border: 0; box-shadow: inset 4px 0 0 var(--surface-2); padding: 13px 16px 14px 18px; cursor: pointer; color: var(--ink); transition: background 0.12s, box-shadow 0.12s; }
+.replay-list button:hover, .replay-list button:focus-visible { background: #232428; box-shadow: inset 4px 0 0 var(--accent); outline: none; }
+.replay-list .rs { display: block; font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 5px; }
+.replay-list .rt { display: block; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.replay-list .rm { display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-2); }
+/* ---- Incident cards: a black header row over a timing panel ---- */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin: 4px 0 18px; }
+.card { position: relative; background: var(--surface); overflow: hidden; padding-bottom: 12px; }
 .card > * { margin-left: 16px; margin-right: 16px; }
-.card-when { margin: 0 !important; padding: 12px 16px 2px; background: var(--petrol); color: var(--teal-soft); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.card h3 { margin: 0 0 10px !important; padding: 2px 16px 14px; background: var(--petrol); color: #fff; font-family: var(--font-serif); font-weight: 600; font-size: 19px; line-height: 1.3; }
-.card h3::first-letter { text-transform: uppercase; }
-.card p { font-size: 14px; }
-.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 0; font-size: 13px; margin-top: 10px; margin-bottom: 8px; }
-.card dt, .card dd { padding: 6px 0; border-top: 1px solid var(--grid); }
-.card dt { color: var(--ink-2); padding-right: 12px; font-weight: 600; }
-.card dd { margin: 0; }
-.card .note { font-size: 12.5px; color: var(--ink-2); }
-/* The five parts */
-.parts { list-style: none; padding: 0; margin: 22px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 20px; }
-.parts li { display: flex; flex-direction: column; border-top: 3px solid var(--petrol); padding: 12px 0 14px; }
-.parts .pn { font-family: var(--font-serif); font-size: 34px; font-weight: 600; line-height: 1; color: var(--accent-ink); margin: 0 0 8px; }
-.parts h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 19px; font-weight: 600; color: var(--head); }
-.parts h3 a { color: inherit; text-decoration: none; }
-.parts h3 a:hover { color: var(--accent-ink); }
-.parts p { margin: 0 0 8px; font-size: 14px; }
-.parts .pf { margin-top: auto; margin-bottom: 0; font-size: 12.5px; color: var(--ink-2); }
-/* Real dates against moved dates (chance) */
-.vs .vrow { display: grid; grid-template-columns: minmax(140px, 30%) 1fr; gap: 4px 16px; align-items: center; margin: 16px 0; }
-.vs .vl { font-size: 14.5px; color: var(--ink); }
-.vs .vbar { display: flex; align-items: center; gap: 10px; margin: 3px 0; font-family: var(--font-serif); font-size: 18px; font-weight: 600; color: var(--head); }
-.vs .vbar i { display: block; height: 22px; width: calc(var(--w) * 0.82); background: var(--series-1); }
+.card-when { margin: 0 !important; padding: 11px 16px 10px; background: var(--chrome); color: var(--accent-text); font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.card h3 { margin: 0 0 6px !important; padding: 14px 16px 2px; color: var(--ink); font-size: 24px; line-height: 1.02; }
+.card p { font-size: 14px; color: var(--ink-2); }
+.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 0; font-size: 13.5px; margin-top: 10px; margin-bottom: 8px; }
+.card dt, .card dd { padding: 7px 0 6px; border-top: 1px solid var(--chrome); }
+.card dt { font-family: var(--font-display); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding-right: 14px; }
+.card dd { margin: 0; color: var(--ink); }
+.card .note { font-size: 12.5px; color: var(--muted); }
+.card details.allf { margin-top: 4px; font-size: 12.5px; }
+.card details.allf summary { cursor: pointer; color: var(--ink-2); font-family: var(--font-display); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.card details.allf table { font-size: 12px; margin: 6px 0 0; }
+.card details.allf th, .card details.allf td { padding: 3px 6px 3px 0; }
+.card.fresh { animation: cardin 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes cardin { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card.fresh { animation: none; } }
+/* ---- Anatomy of a card: numbered markers tied to a key ---- */
+.anat { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 34px; align-items: start; }
+.anat-stage { position: relative; padding-left: 34px; }
+.pin { position: absolute; left: -34px; width: 26px; height: 22px; display: grid; place-items: center; font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--chrome); background: var(--ink); z-index: 2; }
+.pin::after { content: ""; position: absolute; left: 26px; top: 10.5px; width: 8px; height: 1px; background: var(--ink); }
+.pin.on { background: var(--accent); color: var(--on-accent); }
+.pin.on::after { background: var(--accent); }
+.anat-card .card[data-focus] [data-g] { opacity: 0.2; transition: opacity 0.2s; }
+.anat-card .card[data-focus="when"] [data-g="when"], .anat-card .card[data-focus="what"] [data-g="what"], .anat-card .card[data-focus="sum"] [data-g="sum"],
+.anat-card .card[data-focus="who"] [data-g="who"], .anat-card .card[data-focus="how"] [data-g="how"], .anat-card .card[data-focus="intent"] [data-g="intent"],
+.anat-card .card[data-focus="care"] [data-g="care"] { opacity: 1; }
+ol.anat-key { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--axis); }
+ol.anat-key li { display: grid; grid-template-columns: 38px 1fr; gap: 0 12px; padding: 12px 8px 13px 0; border-bottom: 1px solid var(--grid); cursor: default; outline: none; }
+ol.anat-key li > b { font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--accent-text); padding-top: 1px; text-align: right; }
+ol.anat-key h4 { margin: 0 0 4px; font-size: 19px; line-height: 1.05; }
+ol.anat-key p { margin: 0 0 4px; font-size: 14px; }
+ol.anat-key .fx code { font-size: 11px; color: var(--ink-2); background: var(--surface-2); padding: 1px 5px; margin: 0 3px 3px 0; display: inline-block; }
+ol.anat-key .sh { font-family: var(--font-display); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+ol.anat-key .sh.no { color: var(--accent-text); }
+ol.anat-key li:hover, ol.anat-key li:focus-visible, ol.anat-key li.on { background: var(--surface); }
+/* ---- How it was made ---- */
+.chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px; margin: 18px 0 8px; background: var(--chrome); border: 2px solid var(--chrome); }
+.chapters > div { padding: 14px 16px 16px; background: var(--surface); }
+.chapters .cd { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 6px; }
+.chapters .ct { font-family: var(--font-display); font-size: 21px; font-weight: 700; text-transform: uppercase; line-height: 1.02; color: var(--ink); margin: 0 0 8px; }
+.chapters p { font-size: 13.5px; margin: 0; }
+.chapters > div.now .cd { color: var(--ink); }
+.flow { display: grid; grid-template-columns: minmax(0, 1.25fr) 40px minmax(0, 0.9fr) 40px minmax(0, 1fr); align-items: stretch; margin: 18px 0 8px; }
+.flow .fbox { border: 0; background: var(--surface); padding: 14px 16px; }
+.flow .fbox .plabel { margin-bottom: 8px; }
+.flow .fbox ul { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+.flow .fbox li { padding: 6px 0; border-top: 1px solid var(--chrome); }
+.flow .fbox li b { font-weight: 700; }
+.flow .fbox .tok { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.flow .arrow { display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 26px; }
+.flow .fbox.model { background: var(--chrome); color: var(--ink); box-shadow: inset 0 0 0 1px var(--axis); }
+.flow .fbox.model .plabel { color: var(--accent-text); }
+.flow .fbox.model li { border-top-color: var(--grid); }
+.explore { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 8px; }
+.explore input { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid #34363b; border-radius: 0; background: var(--plane); color: var(--ink); min-width: 230px; }
+.explore .layers { margin: 0; }
+.explore .count { font-family: var(--font-display); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+table.fields td, table.fields th { font-size: 13px; }
+table.fields th[scope="row"] { white-space: nowrap; }
+table.fields code { font-size: 11.5px; }
+table.fields tr.gh td { font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-text); padding-top: 20px; border-bottom: 2px solid var(--axis); }
+/* ---- Social media pilot ---- */
+.qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2px; background: var(--chrome); border: 2px solid var(--chrome); }
+.q { display: flex; flex-direction: column; }
+.qbig { font-family: var(--font-display); font-size: 80px; font-weight: 700; line-height: 0.92; margin: 4px 0 6px; color: var(--ink); font-variant-numeric: lining-nums; }
+.qbig span { font-size: 28px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+.qcap { font-size: 13.5px; color: var(--ink-2); margin: 0 0 10px; }
+.qlist { list-style: none; padding: 0; margin: 4px 0 6px; font-size: 13.5px; }
+.qlist li { padding: 8px 0; border-top: 1px solid var(--chrome); }
+.sbars { margin: 2px 0 10px; }
+.sbar { display: grid; grid-template-columns: minmax(110px, 44%) 1fr 28px; gap: 8px; align-items: center; font-size: 12.5px; margin: 5px 0; }
+.sbar .sl { color: var(--ink-2); }
+.sbar .st { height: 10px; background: var(--surface-2); }
+.sbar .st i { display: block; height: 100%; width: var(--w); background: var(--ink-2); }
+.sbar .sv { font-family: var(--font-display); font-size: 15px; font-weight: 700; text-align: right; color: var(--ink); }
+.qtable { max-width: 900px; border-top: 2px solid var(--axis); margin-top: 14px; }
+.qrow { display: grid; grid-template-columns: minmax(150px, 28%) 1fr 1fr; gap: 6px 18px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); font-size: 14px; }
+.qrow.qh { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.qrow.qh i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.qb { display: flex; align-items: center; gap: 8px; }
+.qb i { display: block; height: 14px; width: calc(var(--w) * 0.8); min-width: 2px; }
+.qb b { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+i.p { background: var(--series-1); }
+i.r { background: var(--series-2); }
+/* ---- Results: kept from the pilot page ---- */
+.vs .vrow { display: grid; grid-template-columns: minmax(140px, 30%) 1fr; gap: 4px 16px; align-items: center; margin: 2px 0; padding: 12px 14px; background: var(--surface); }
+.vs .vl { font-size: 14.5px; color: var(--text); }
+.vs .vbar { display: flex; align-items: center; gap: 10px; margin: 3px 0; font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1; color: var(--ink); }
+.vs .vbar i { display: block; height: 20px; width: calc(var(--w) * 0.82); background: var(--series-1); }
 .vs .vbar.chance i { background: var(--bar-muted); }
-.vs .vbar.chance { color: var(--ink-2); font-weight: 500; }
-.key-row { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
+.vs .vbar.chance { color: var(--ink-2); }
+.key-row { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 8px 0 0; }
 .key-row span { display: inline-flex; align-items: center; gap: 6px; }
-.key-row i { display: inline-block; width: 14px; height: 10px; background: var(--series-1); }
+.key-row i { display: inline-block; width: 14px; height: 11px; background: var(--series-1); }
 .key-row i.chance { background: var(--bar-muted); }
-@media (max-width: 520px) { .vs .vrow { grid-template-columns: 1fr; } }
-/* If a force's record shows ... */
-.decide { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0 26px; margin: 18px 0; }
-.decide > div { border-top: 3px solid var(--petrol); padding: 12px 0 16px; }
-.decide .if { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent-ink); }
-.decide .shows { margin: 0 0 8px; font-family: var(--font-serif); font-size: 19px; font-weight: 600; color: var(--head); }
+.decide { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2px; margin: 18px 0; background: var(--chrome); border: 2px solid var(--chrome); }
+.decide > div { padding: 14px 16px 16px; background: var(--surface); }
+.decide .if { margin: 0 0 6px; font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-text); }
+.decide .shows { margin: 0 0 8px; font-family: var(--font-display); font-size: 21px; font-weight: 700; text-transform: uppercase; line-height: 1.05; color: var(--ink); }
 .decide .reading { margin: 0; font-size: 14.5px; }
-/* Input status */
-.pill { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; white-space: nowrap; }
-.pill.ok { background: var(--series-1); color: #fff; }
-.pill.maybe { background: var(--band); color: var(--ink); border: 1px solid var(--rule); }
-.pill.step { background: var(--accent); color: #fff; }
-.pill.no { background: none; color: var(--muted); border: 1px dashed var(--axis); }
-/* Rerun steps and cost */
-ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 18px 0; border-top: 2px solid var(--ink); }
-ol.steps li { counter-increment: step; position: relative; padding: 14px 0 14px 56px; border-bottom: 1px solid var(--rule); }
-ol.steps li::before { content: counter(step); position: absolute; left: 0; top: 10px; width: 36px; height: 36px; border-radius: 50%; background: var(--petrol); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 18px; font-weight: 700; }
-.calc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0; padding: 18px 20px; background: var(--petrol); color: #fff; }
-.calc label { font-weight: 700; }
-.calc input { font: inherit; font-size: 18px; width: 8em; padding: 6px 10px; border: 0; border-radius: 2px; background: #fff; color: #16191c; }
-.calc output { font-family: var(--font-serif); font-size: 30px; font-weight: 600; color: var(--accent-soft); font-variant-numeric: tabular-nums; }
-.calc .note, .calc span { color: rgba(255,255,255,0.85); }
-/* Limits */
-#limits ul.findings { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 26px; }
-#limits ul.findings li { margin: 0; padding: 12px 0 14px; border-top: 1px solid var(--rule); font-size: 15px; }
-th .note { font-weight: 400; font-size: 12px; text-transform: none; letter-spacing: 0; }
+.pill { display: inline-block; font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px 1px; white-space: nowrap; border-radius: 0; }
+.pill.ok { background: var(--ink); color: var(--chrome); }
+.pill.maybe { background: var(--surface-2); color: var(--ink); }
+.pill.step { background: var(--accent); color: var(--on-accent); }
+.pill.no { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--axis); }
+ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 18px 0; border-top: 2px solid var(--axis); max-width: 900px; }
+ol.steps li { counter-increment: step; position: relative; padding: 14px 0 14px 60px; border-bottom: 1px solid var(--grid); }
+ol.steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 12px; display: grid; place-items: center; width: 38px; height: 30px; background: var(--surface-2); font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--ink); }
+.calc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0; padding: 18px 20px; background: var(--chrome); color: var(--ink); max-width: 900px; }
+.calc label { font-family: var(--font-display); font-size: 17px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.calc input { font-family: var(--font-display); font-size: 22px; font-weight: 700; width: 7em; padding: 6px 12px; border: 0; border-radius: 0; background: var(--ink); color: var(--chrome); }
+.calc output { font-family: var(--font-display); font-weight: 700; font-size: 46px; line-height: 1; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+ul.limits { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2px; background: var(--chrome); border: 2px solid var(--chrome); }
+ul.limits li { margin: 0; padding: 14px 16px 16px; background: var(--surface); font-size: 15px; }
+th .note { font-weight: 400; font-size: 12px; text-transform: none; letter-spacing: 0; font-family: var(--font-sans); }
+.dash footer { margin: 0; padding: 30px clamp(20px, 4vw, 48px) 40px; background: var(--chrome); font-size: 13px; color: var(--ink-2); max-width: none; }
+.dash footer ul { padding-left: 18px; }
+/* ---- Small screens: the rail becomes a row of tabs ---- */
+@media (max-width: 900px) {
+  .dash { grid-template-columns: 1fr; }
+  .side { position: sticky; top: var(--tb, 58px); z-index: 5; height: auto; flex-direction: row; align-items: center; padding: 0; overflow-x: auto; overflow-y: hidden; }
+  .side .t1, .side .t2, .side .meta { display: none; }
+  .side ol { display: flex; }
+  .side a.vlink { gap: 8px; padding: 9px 12px; white-space: nowrap; font-size: 15px; }
+  .side a.vlink b { width: 26px; height: 22px; font-size: 14px; }
+  .subnav { position: static; }
+  .maker, .anat { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .flow .arrow { transform: rotate(90deg); padding: 4px 0; }
+  .readout { flex-wrap: nowrap; overflow-x: auto; }
+  .readout li { padding: 8px 14px 9px; font-size: 17px; }
+}
+@media (max-width: 520px) {
+  .view .vh h2 { font-size: 38px; }
+  .view { padding-top: 28px; }
+  .out-head { grid-template-columns: 1fr auto; }
+  .out-head .stages { grid-column: 1 / -1; grid-row: 2; }
+  .vs .vrow { grid-template-columns: 1fr; }
+  .panel { padding: 18px 14px; }
+}
+@media print {
+  .side, .readout, .subnav, .maker, .replays { display: none; }
+  .js .view:not(.on) { display: block; }
+  .dash { display: block; }
+}
 </style>
 </head>
-<body>
-<a class="skip" href="#summary">Skip to content</a>
+<body class="dashpage">
+<a class="skip" href="#make">Skip to the card maker</a>
 <div class="topbar">
   <a class="brand" href="index.html">Attacks on health care <em>A pilot for OCHA</em></a>
   <nav aria-label="Pages">
@@ -78,249 +267,375 @@ th .note { font-weight: 400; font-size: 12px; text-transform: none; letter-spaci
     <a href="{{repo_url}}">Code and data</a>
   </nav>
 </div>
-<header class="hero" style="--hero: url('img/huliaipole-ward-2023.jpg')">
-  <p class="kicker">Pilot OCHA toolkit · Alternative E · Ukraine 2022 and Syria 2023</p>
-  <h1>Reading incident reports on attacks on health care</h1>
-  <p class="q">A pilot toolkit for OCHA's Centre for Humanitarian Data: a model reads incident reports and drafts one incident card per attack, for analysts to check.</p>
-  <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · Page built {{built_on}} from <a href="{{repo_url}}">the project repository</a></p>
-  <p class="credit">Photo: hospital in Huliaipole, Zaporizhzhia region, after bombing, 9 June 2023 · State Emergency Service of Ukraine, <a href="https://commons.wikimedia.org/wiki/File:Hospital_in_Huliaipole_after_Russian_bombing,_2023-06-09_(03).webp">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-</header>
-<nav class="toc" aria-label="Sections">
-  <ul>
-    <li><a href="#summary">Overview</a></li>
-    <li><a href="#card">Incident card</a></li>
-    <li><a href="#record">The record</a></li>
-    <li><a href="#reading">Reading</a></li>
-    <li><a href="#checks">Checks</a></li>
-    <li><a href="#response">Response</a></li>
-    <li><a href="#inputs">What goes in</a></li>
-    <li><a href="#rerun">Rerun</a></li>
-    <li><a href="#limits">Limits</a></li>
-  </ul>
-</nav>
-<main>
+<div class="dash">
+<aside class="side" aria-label="Toolkit">
+  <p class="t1">Pilot OCHA toolkit</p>
+  <p class="t2">Incident reports in, <em>incident cards out</em></p>
+  <nav aria-label="Toolkit views">
+    <ol>
+      <li><a class="vlink" href="#make" data-view="make"><b>01</b>Card maker</a></li>
+      <li><a class="vlink" href="#card" data-view="card"><b>02</b>Reading a card</a></li>
+      <li><a class="vlink" href="#codebook" data-view="codebook"><b>03</b>How it was made</a></li>
+      <li><a class="vlink" href="#results" data-view="results"><b>04</b>Pilot results</a></li>
+      <li><a class="vlink" href="#social" data-view="social"><b>05</b>Social media pilot</a></li>
+      <li><a class="vlink" href="#rerun" data-view="rerun"><b>06</b>Run it for a country</a></li>
+      <li><a class="vlink" href="#limits" data-view="limits"><b>07</b>Limits and sources</a></li>
+    </ol>
+  </nav>
+  <p class="meta">Shwetha Mangalesh<br>MPA 2479 Applied AI for Public Policy<br>Brown University<br>Built {{built_on}} · <a href="{{repo_url}}">repository</a></p>
+</aside>
 
+<main class="views" id="main">
+<ul class="readout" id="summary" aria-label="The pilot at a glance">
+  <li><i>Model</i>{{model}}</li>
+  <li><i>Codebooks</i>screening v1 · extraction v2 · frozen</li>
+  <li><i>Reports read</i>{{reports_total}}</li>
+  <li><i>Attacks found</i>{{events_total}}</li>
+  <li><i>Cost, both pilots</i>{{cost_total}}</li>
+  <li class="hot"><i>Ukraine, matched to SHCC within a day</i>{{ukr_day_share}} <span class="dim">· chance {{ukr_day_chance}}</span></li>
+</ul>
 
-<section id="summary">
-  <p class="kicker">From report to record</p>
-  <p class="takeaway">The analysis page makes the case. This page is the working tool: what alternative E would give OCHA's data team, and how to run it for any country.</p>
-  <div class="trio">
-    <div><p class="n">1 · Read</p><h3>A model reads each report</h3><p>New ReliefWeb reports, or any incident report as text with a date and a country, are read with one frozen codebook.</p></div>
-    <div><p class="n">2 · Draft</p><h3>One incident card per attack</h3><p>When, where, what was hit, who was harmed, who carried it out, signs of intent and the effect on care, matched against the SHCC record.</p></div>
-    <div><p class="n">3 · Check</p><h3>Analysts review the cards</h3><p>Analysts verify each card against the reports it links to; the checked core record can then go on HDX soon after the attack.</p></div>
+<!-- ============ 01 Card maker ============ -->
+<section class="view on" id="make" aria-labelledby="make-h">
+  <header class="vh">
+    <p class="kicker">01 · Card maker</p>
+    <h2 id="make-h"><span class="v1">Give it a report</span>Watch the incident cards <em>arrive</em></h2>
+    <p class="lede">Upload a PDF, give a link or paste the text of a report on an attack on health care. The model reads it with the pilot's two frozen codebooks and writes one incident card for each attack the report describes. Each card appears as soon as it is written.</p>
+  </header>
+  <div class="maker">
+    <form class="panel src" id="maker-form" autocomplete="off" novalidate>
+      <p class="plabel">Input</p>
+      <div class="seg" role="tablist" aria-label="Kind of report">
+        <button type="button" role="tab" id="t-pdf" aria-controls="in-pdf" aria-selected="true">PDF file</button>
+        <button type="button" role="tab" id="t-url" aria-controls="in-url" aria-selected="false" tabindex="-1">Web link</button>
+        <button type="button" role="tab" id="t-text" aria-controls="in-text" aria-selected="false" tabindex="-1">Paste text</button>
+      </div>
+      <div id="in-pdf" role="tabpanel" aria-labelledby="t-pdf">
+        <label class="drop" id="drop"><input id="f-pdf" type="file" accept="application/pdf,.pdf"><span class="drop-t">Drop a PDF here or <u>choose a file</u></span><span class="drop-n" id="pdf-name">up to 32 MB · 600 pages</span></label>
+      </div>
+      <div id="in-url" role="tabpanel" aria-labelledby="t-url" hidden>
+        <label for="f-url">Address of the report</label>
+        <input id="f-url" type="url" inputmode="url" placeholder="https://reliefweb.int/report/…">
+        <p class="hint">The model fetches this one page and does not follow links from it.</p>
+      </div>
+      <div id="in-text" role="tabpanel" aria-labelledby="t-text" hidden>
+        <label for="f-title">Title <span class="opt">optional</span></label>
+        <input id="f-title" type="text">
+        <label for="f-source">Who published it <span class="opt">optional</span></label>
+        <input id="f-source" type="text" placeholder="WHO, OCHA, a ministry of health…">
+        <label for="f-text">Text of the report</label>
+        <textarea id="f-text" rows="8"></textarea>
+      </div>
+      <label for="f-date">Date of the report <span class="opt">optional</span></label>
+      <input id="f-date" type="date">
+      <p class="hint">Used to work out dates such as "yesterday". If left empty, the model uses the date printed in the report.</p>
+      <div class="keybox">
+        <label for="f-key">Your Anthropic API key</label>
+        <input id="f-key" type="password" spellcheck="false" autocomplete="off" autocapitalize="off">
+        <p class="hint">Sent from this tab straight to Anthropic with the report, and nowhere else. It is not saved and is gone when the tab closes. The call is billed to the key: at these prices, reading one of the pilot reports would have cost about {{live_p50}}, and no more than {{live_p90}} for nine reports in ten; PDFs cost more, since each page is also read as an image. <a href="https://console.anthropic.com/settings/keys">Get a key</a></p>
+      </div>
+      <div class="go">
+        <button type="submit" class="btn" id="run">Read the report</button>
+        <button type="button" class="btn ghost" id="stop" hidden>Stop</button>
+      </div>
+    </form>
+    <div class="panel out" id="out">
+      <div class="out-head">
+        <p class="plabel">Output</p>
+        <ol class="stages" id="stages" aria-label="Progress">
+          <li data-s="send">Sending</li><li data-s="fetch">Fetching</li><li data-s="read">Reading</li><li data-s="write">Writing</li><li data-s="done">Done</li>
+        </ol>
+        <p class="clock" id="clock" aria-hidden="true">00:00.0</p>
+      </div>
+      <p class="replay-tag" id="replay-tag" hidden></p>
+      <div class="verdict" id="verdict" hidden aria-live="polite"><span class="vk">Attack on health care</span><b id="v-code"></b><p id="v-reason"></p></div>
+      <div class="cards" id="live-cards" aria-live="polite"></div>
+      <div id="live-totals" hidden><h3 class="sm">Totals the report quotes</h3><ul class="totals" id="totals-list"></ul></div>
+      <p class="empty" id="empty">Cards appear here one by one as the model writes them. No key? Replay a pilot report below.</p>
+      <p class="err" id="err" role="alert" hidden></p>
+      <div class="out-foot" id="out-foot" hidden><span id="usage"></span><button class="btn small ghost" id="dl-json" type="button">Download JSON</button><button class="btn small ghost" id="dl-csv" type="button">Download CSV</button></div>
+    </div>
   </div>
-  <h3>What the toolkit does</h3>
-  <p class="lede">The toolkit takes the text of an incident report and returns, for each attack on health care it describes, an <strong>incident card</strong>: was health care attacked, was anyone killed, who was harmed, were ambulances hit, who carried it out, what the report says about intent, and what happened to care. One codebook is used for every country. Each card is checked against the coded record that OCHA publishes on HDX, compiled by Insecurity Insight for the Safeguarding Health in Conflict Coalition (SHCC).</p>
-  <div class="tiles">
-    <div class="tile"><div class="tile-label">ReliefWeb reports read in two pilots</div><div class="tile-value">{{reports_total}}</div><div class="tile-sub">Ukraine {{ukr_reports}} (2022), Syria {{syr_reports}} (2023)</div></div>
-    <div class="tile key"><div class="tile-label">Cost of reading them</div><div class="tile-value">{{cost_total}}</div><div class="tile-sub">about {{per_1000_all}} per 1,000 reports</div></div>
-    <div class="tile"><div class="tile-label">Attacks found, each as one card</div><div class="tile-value">{{events_total}}</div><div class="tile-sub">Ukraine {{ukr_events}}, Syria {{syr_events}}</div></div>
-    <div class="tile"><div class="tile-label">Ukraine: matched to SHCC within a day</div><div class="tile-value">{{ukr_day_share}}</div><div class="tile-sub">{{ukr_day_chance}} expected by chance alone</div></div>
+  <div class="replays">
+    <p class="plabel">Replay a pilot report · no key, no call</p>
+    <div class="replay-list" id="replay-list"><p class="note">The replays need JavaScript.</p></div>
+    <p class="note">Each replay plays back, at reading speed, the answer the model gave to that ReliefWeb report in the pilot run of {{run_date}}. The cards are drawn by the same code as live cards.</p>
   </div>
-  <p>The toolkit has five parts. Each is an R script in the repository that runs for any country set up in {{f_countries}}.</p>
-  <ol class="parts">
-    <li><p class="pn">1</p><h3><a href="#record">Measure the record</a></h3><p>How complete was the published SHCC record at each release, and how long after an attack was it entered?</p><p class="pf"><code>R/07</code>, <code>R/08</code></p></li>
-    <li><p class="pn">2</p><h3><a href="#reading">Read the reports</a></h3><p>Which reports describe a specific attack on health care, and what does each say about it?</p><p class="pf"><code>R/05</code>, <code>R/09</code></p></li>
-    <li><p class="pn">3</p><h3><a href="#checks">Check against people</a></h3><p>Does the model code reports as a person does? (20 reports coded by hand)</p><p class="pf"><code>hand-coding/R/</code></p></li>
-    <li><p class="pn">4</p><h3><a href="#checks">Check against the record and chance</a></h3><p>Are the attacks found in the SHCC record, more often than chance? Does the model code their details as SHCC does?</p><p class="pf"><code>R/11</code></p></li>
-    <li><p class="pn">5</p><h3><a href="#response">Inform response</a></h3><p>What do the cards add that the public record does not hold: deaths, signs of intent, the effect on care, and the record of each force?</p><p class="pf"><code>R/11</code>, this page</p></li>
-  </ol>
+  <details class="more"><summary>What is sent, and how a live run differs from the pilot</summary>
+    <ul class="findings">
+      <li><strong>Same instructions.</strong> The system prompt and the output schema are the files the pilot runs sent, word for word: <a href="data/prompt.txt">prompt</a> (the two codebooks, about {{prompt_tokens}} tokens) and <a href="data/schema.json">schema</a>. Model {{model}}, effort medium, the model's own adaptive thinking, at most 16,000 output tokens, as in the pilot.</li>
+      <li><strong>Different input.</strong> The pilot read only the page text of English ReliefWeb reports (rule B1). Here the model can read a PDF, with its tables and images, or fetch a web page with Anthropic's web fetch tool. These inputs were not part of the checks against hand codes and the SHCC record, so check the cards against the report.</li>
+      <li><strong>One at a time.</strong> The pilot used the Message Batches API at half price; a live call is streamed at the standard price so the cards can appear as they are written. No fallback model is used, as in the pilot, so every card comes from the same model.</li>
+      <li><strong>Your key, your data.</strong> The page has no server: the report and the key go from this browser to Anthropic's API only. Do not send confidential incident data without the owner's agreement.</li>
+    </ul>
+  </details>
 </section>
 
-<section id="card" class="band">
-  <p class="kicker">The incident card</p>
-  <h2>One codebook for every country</h2>
-  <p class="takeaway">Every attack becomes one card that answers the same questions, whatever the country. The cards below are real output from the two pilots.</p>
-  <p>The model applies two codebooks to each report in one call. The screening codebook ({{f_screen}}, unchanged since the hand-coding test) asks whether the report describes at least one specific attack on health care. The extraction codebook ({{f_codebook}}) then lists each attack. Its fields follow the columns of the published SHCC data and the SHCC <em>Attacks Data Codebook</em> (2019), so each card can be compared with SHCC's coding; the fields that SHCC does not publish record what responders need to know. The model records only what the report says and never judges intent itself.</p>
-  <details class="more"><summary>The questions on every card, and which match a column in the public SHCC file</summary>
-  <div class="scroll"><table class="text">
-    <thead><tr><th>Question on the card</th><th>Fields</th><th>Same as an SHCC column?</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">When and where</th><td>date (and how it was dated), country, first-level area, town, facility name</td><td>Date, Country, Admin 1; the town is not public (coordinates withheld)</td></tr>
-      <tr><th scope="row">Was health care attacked, and what was hit?</th><td>targets (facility, transport, health worker, patient, supplies), facility type, location, damage, armed entry, occupation, looting</td><td>Yes: location, damage, entry, occupation, access to medicines</td></tr>
-      <tr><th scope="row">Were ambulances hit?</th><td>transport destroyed, damaged or taken; number; emergency medical services attacked</td><td>Yes</td></tr>
-      <tr><th scope="row">Who was harmed?</th><td>health workers killed, injured, kidnapped, arrested; patients and others killed and injured; children's or maternity services; utilities</td><td>Health workers and services, yes; patients and others, no</td></tr>
-      <tr><th scope="row">Was anyone killed?</th><td>yes, no, or not stated</td><td>No</td></tr>
-      <tr><th scope="row">How, and by whom?</th><td>weapon; type of perpetrator (state, non-state, unidentified, multiple); the force as named</td><td>Yes</td></tr>
-      <tr><th scope="row">Intentional or not?</th><td>intent as the report states it; signs of intent the report states (the facility itself struck, struck before, a second strike on responders, marked or notified, precision weapon, military use claimed, warning given)</td><td>No</td></tr>
-      <tr><th scope="row">What happened to care?</th><td>closed, partly suspended, patients moved, continued; days out of service; whether the report presents the attack as alleged</td><td>No</td></tr>
-    </tbody>
-  </table></div>
-  </details>
+<!-- ============ 02 Reading a card ============ -->
+<section class="view" id="card" aria-labelledby="card-h">
+  <header class="vh">
+    <p class="kicker">02 · Reading a card</p>
+    <h2 id="card-h"><span class="v1">One card per attack</span>Every country, <em>the same questions</em></h2>
+    <p class="lede">Each attack becomes one card that answers the same questions, whatever the country. The fields follow the columns of the published SHCC data, so each card can be compared with SHCC's coding; the fields SHCC does not publish record what responders need to know. The model records only what the report says and never judges intent itself.</p>
+  </header>
+  <div class="anat">
+    <div class="anat-stage"><div class="anat-card" id="anat-card"><p class="note">The annotated card needs JavaScript; the pilot cards below show the same fields.</p></div></div>
+    <ol class="anat-key" id="anat-key">
+      <li data-g="when" tabindex="0"><b>01</b><div><h4>When and where</h4><p>The day, or the month only, and how the date was worked out; country, first-level area and town.</p><p class="fx"><code>incident_date</code><code>incident_month</code><code>date_basis</code><code>country</code><code>admin1</code><code>settlement</code></p><p class="sh">SHCC file: date, country, first-level area. The town is not public.</p></div></li>
+      <li data-g="what" tabindex="0"><b>02</b><div><h4>What was hit</h4><p>The facility as named, its type, the damage, and whether ambulances, emergency crews, or children's and maternity services were hit.</p><p class="fx"><code>facility_name</code><code>targets</code><code>facility_type</code><code>location</code><code>facility_harm</code><code>transport_harm</code><code>emergency_services</code></p><p class="sh">SHCC file: yes, column by column.</p></div></li>
+      <li data-g="sum" tabindex="0"><b>03</b><div><h4>Summary</h4><p>What happened, in up to 20 words of the model's own, with no quotation from the report.</p><p class="fx"><code>summary</code></p><p class="sh">SHCC file: the description column is left empty.</p></div></li>
+      <li data-g="who" tabindex="0"><b>04</b><div><h4>Who was harmed</h4><p>Health workers killed, injured, kidnapped or arrested; patients and others killed or injured; whether anyone died.</p><p class="fx"><code>hw_killed</code><code>hw_injured</code><code>patients_killed</code><code>others_killed</code><code>any_death</code></p><p class="sh no">SHCC file: health workers only. Patients, others and deaths are not published.</p></div></li>
+      <li data-g="how" tabindex="0"><b>05</b><div><h4>How, and by whom</h4><p>The weapon, the kind of perpetrator, and the force as the report names it.</p><p class="fx"><code>weapon</code><code>perpetrator_type</code><code>perpetrator_name</code></p><p class="sh">SHCC file: yes.</p></div></li>
+      <li data-g="intent" tabindex="0"><b>06</b><div><h4>Intent, as reported</h4><p>What the report says about intent, and the signs it states: the facility itself struck, struck before, a second strike on responders, marked or notified, a precision weapon, a claim of military use, a warning.</p><p class="fx"><code>intent_as_reported</code><code>intent_signs</code></p><p class="sh no">SHCC file: not published.</p></div></li>
+      <li data-g="care" tabindex="0"><b>07</b><div><h4>Effect on care</h4><p>Closed, partly suspended, patients moved, or care continued; days out of service; whether the report presents the attack as alleged.</p><p class="fx"><code>service_impact</code><code>days_out_of_service</code><code>certainty</code></p><p class="sh no">SHCC file: not published.</p></div></li>
+    </ol>
+  </div>
+  <p class="note" id="anat-src"></p>
 
-  <h3>Example cards: Ukraine, 2022</h3>
-  <div class="cards">
+  <div class="block">
+    <p class="kicker">Cards from the pilots</p>
+    <h3>Ukraine, 2022</h3>
+    <div class="cards">
 {{cards_ukr}}
-  </div>
-  <h3>Example cards: Syria, 2023</h3>
-  <div class="cards">
+    </div>
+    <h3>Syria, 2023</h3>
+    <div class="cards">
 {{cards_syr}}
+    </div>
+    <p class="note">Each pilot card combines the model's coding of every ReliefWeb report of one attack; the summary is in the model's own words. "Signs of intent" lists what the reports state, including claims by a party, and is not a finding on intent. Cards were chosen to show the range of fields, not at random.</p>
+    <p class="src">Data: {{src_cards}}</p>
   </div>
-  <p class="note">Each card is the model's coding of the ReliefWeb reports of one attack, combined over every report of it; the summary is in the model's own words. "Signs of intent" lists what the reports state, including claims by a party, and is not a finding on intent. Cards were chosen to show the range of fields, not at random.</p>
-  <p class="src">Data: {{src_cards}}</p>
 </section>
 
-<section id="record">
-  <p class="kicker">Part 1 · Measure the record</p>
-  <h2>The published record arrives late and keeps growing</h2>
-  <p class="takeaway">In all three places the first release held well under today's count, and much of each year was entered after the year ended.</p>
-  <p>Every release of the SHCC data on HDX that covers the pilot year was downloaded and compared with the current file. The pattern is the same in all three places: the first release holds well under the final count, and a large share of each year's incidents is entered after the year ends.</p>
-  <div class="tiles">
-    <div class="tile key"><div class="tile-label">Ukraine 2022: incidents in the first release, and now</div><div class="tile-value">{{ukr_first_n}} → {{ukr_now_n}}</div><div class="tile-sub">{{ukr_end_share}} entered by 31 Dec 2022</div></div>
-    <div class="tile"><div class="tile-label">Syria 2023: incidents in the first release, and now</div><div class="tile-value">{{syr_first_n}} → {{syr_now_n}}</div><div class="tile-sub">{{syr_end_share}} entered by 31 Dec 2023; {{syr_dropped}} from a later release no longer in the file</div></div>
-    <div class="tile"><div class="tile-label">Occupied Palestinian territory 2023: first release, and now</div><div class="tile-value">{{pse_first_n}} → {{pse_now_n}}</div><div class="tile-sub">{{pse_end_share}} entered by 31 Dec 2023</div></div>
+<!-- ============ 03 How it was made ============ -->
+<section class="view" id="codebook" aria-labelledby="codebook-h">
+  <header class="vh">
+    <p class="kicker">03 · How it was made</p>
+    <h2 id="codebook-h"><span class="v1">Two codebooks</span>Frozen <em>before the pilot runs</em></h2>
+    <p class="lede">The model is not trained or tuned. It is given two written codebooks, a screening codebook ({{f_screen}}) and an extraction codebook ({{f_codebook}}), and a schema that fixes the shape of its answer. Both codebooks build on the SHCC <em>Attacks Data Codebook</em> and were frozen before the pilot reports were read.</p>
+  </header>
+  <div class="chapters">
+    <div><p class="cd">May 2019</p><p class="ct">SHCC codebook</p><p>Insecurity Insight and the Safeguarding Health in Conflict Coalition publish the <em>Attacks Data Codebook</em>. Its categories are the starting point for every field.</p></div>
+    <div><p class="cd">28 Oct 2026</p><p class="ct">Screening, v1</p><p>Part A summarised from the SHCC codebook; rules B1 to B8 decide when a report describes a specific attack. Frozen and used unchanged for 20 reports coded by hand.</p></div>
+    <div><p class="cd">29 Nov 2026</p><p class="ct">Extraction, v1</p><p>One card per attack, written for Ukraine, with oblasts and forces named. Used for a first run on the 2022 reports.</p></div>
+    <div><p class="cd">Dec 2026</p><p class="ct">Extraction, v2</p><p>No country-specific values, so the same codebook serves any country. Fields follow the SHCC columns, plus fields for response.</p></div>
+    <div><p class="cd">{{run_date}}</p><p class="ct">Pilot runs</p><p>Ukraine 2022 and Syria 2023 read with screening v1 and extraction v2. A checksum of each codebook is saved with each run.</p></div>
+    <div class="now"><p class="cd">This page</p><p class="ct">Same prompt</p><p>The card maker sends the pilot's prompt and schema word for word.</p></div>
   </div>
-  <ul class="findings">
-    <li><strong>Ukraine 2022.</strong> {{ukr_first_n}} incidents in the first release, {{ukr_now_n}} now; {{ukr_end_share}} were in the database by the end of 2022.</li>
-    <li><strong>Syria 2023.</strong> Small and unstable: {{syr_first_n}} incidents in the first release and {{syr_now_n}} now, and {{syr_dropped}} incidents in a later release are no longer in the current file. Incidents are entered quickly (median {{syr_lag}} days), but the record is small for a year in which ReliefWeb carried {{syr_reports}} English reports on Syria that mention health care.</li>
-    <li><strong>Occupied Palestinian territory 2023.</strong> {{pse_first_n}} incidents in the first release, {{pse_now_n}} now; {{pse_end_share}} were entered by the end of 2023. In the current file, {{gaza_n}} of the {{pse_2023}} incidents of 2023 are in the Gaza Strip, {{gaza_after}} of them from 7 October. Earlier releases give no area, so their Gaza share cannot be measured. No model run was made for oPt.</li>
-  </ul>
-  <details class="more"><summary>Every release compared, with the median days from attack to entry</summary>
-  <div class="scroll"><table>
-    <thead><tr><th>Pilot</th><th>First release</th><th class="num">Incidents then</th><th class="num">Incidents now</th><th class="num">Growth</th><th class="num">Entered by 31 Dec of the year</th><th class="num">Median days, attack to entry</th></tr></thead>
-    <tbody>
+
+  <div class="block">
+    <p class="kicker">What the model is sent</p>
+    <div class="flow" role="group" aria-label="What goes into one call and what comes out">
+      <div class="fbox"><p class="plabel">System prompt · the same for every report</p><ul>
+        <li><b>Instructions.</b> Screen the report, list each attack as a card, list each total.</li>
+        <li><b>Screening codebook.</b> What counts as an attack on health care, from the SHCC codebook; rules B1 to B8.</li>
+        <li><b>Extraction codebook.</b> Part A, the unit (one attack, one place, one date); Part B, the {{n_fields}} fields of a card; Part C, totals.</li>
+      </ul><p class="tok">about {{prompt_tokens}} tokens · cached after the first call</p></div>
+      <div class="arrow" aria-hidden="true">+</div>
+      <div class="fbox"><p class="plabel">The report</p><ul>
+        <li><b>Header.</b> Title, type, source, date.</li>
+        <li><b>Text.</b> ReliefWeb page text in the pilot; here also a PDF or a fetched web page.</li>
+      </ul><p class="tok">typically a few hundred to a few thousand tokens</p></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="fbox model"><p class="plabel">{{model}} · effort medium</p><ul>
+        <li><b><code>attack_hc</code></b> yes or no, with a one-sentence reason</li>
+        <li><b><code>incidents</code></b> one card per attack, {{n_fields}} fields each</li>
+        <li><b><code>totals</code></b> each count the report quotes</li>
+      </ul><p class="tok">JSON that must match the schema</p></div>
+    </div>
+    <p class="note">Read them in full: <a href="data/prompt.txt">the system prompt</a> and <a href="data/schema.json">the output schema</a>, as sent in the pilot runs.</p>
+  </div>
+
+  <div class="block">
+    <p class="kicker">Every field of the extraction codebook</p>
+    <p>The table is drawn from the codebook file itself. The last column names the column of the published SHCC data that the field is compared with; fields marked as not in the public file are the ones that add to it.</p>
+    <div class="explore">
+      <label for="cb-q" class="plabel" style="margin: 0">Search</label>
+      <input id="cb-q" type="search" placeholder="ambulance, intent, killed…">
+      <div class="layers" id="cb-groups" role="group" aria-label="Field groups">{{group_chips}}</div>
+      <div class="layers" role="group" aria-label="SHCC column"><button type="button" aria-pressed="false" id="cb-new">Not in the public SHCC file</button></div>
+      <span class="count" id="cb-count" aria-live="polite"></span>
+    </div>
+    <div class="scroll"><table class="fields" id="cb-table">
+      <thead><tr><th>Field</th><th>Values</th><th>Rule</th><th>SHCC column</th></tr></thead>
+      <tbody>
+{{codebook_rows}}
+      </tbody>
+    </table></div>
+    <p class="src">Data: {{f_codebook}}</p>
+  </div>
+</section>
+
+<!-- ============ 04 Pilot results ============ -->
+<section class="view" id="results" aria-labelledby="results-h">
+  <header class="vh">
+    <p class="kicker">04 · Pilot results</p>
+    <h2 id="results-h"><span class="v1">Ukraine 2022 · Syria 2023</span>What the cards found, <em>and how far to trust them</em></h2>
+    <p class="lede">{{reports_total}} ReliefWeb reports read for {{cost_total}}. Every report the model coded as an attack was right on the hand-coded sample, and the attacks it found match the SHCC record far more often than chance.</p>
+  </header>
+  <nav class="subnav" aria-label="Pilot results">
+    <a href="#record">The record</a><a href="#reading">Reading</a><a href="#checks">Checks</a><a href="#response">Response</a><a href="#inputs">What goes in</a>
+  </nav>
+
+  <section id="record" class="block">
+    <p class="kicker">Part 1 · The published record</p>
+    <h3>The published record arrives late and keeps growing</h3>
+    <p>Every release of the SHCC data on HDX that covers the pilot year was downloaded and compared with the current file. The pattern is the same in all three places: the first release holds well under the final count, and a large share of each year's incidents is entered after the year ends.</p>
+    <div class="tiles">
+      <div class="tile key"><div class="tile-label">Ukraine 2022: incidents in the first release, and now</div><div class="tile-value">{{ukr_first_n}} → {{ukr_now_n}}</div><div class="tile-sub">{{ukr_end_share}} entered by 31 Dec 2022</div></div>
+      <div class="tile"><div class="tile-label">Syria 2023: incidents in the first release, and now</div><div class="tile-value">{{syr_first_n}} → {{syr_now_n}}</div><div class="tile-sub">{{syr_end_share}} entered by 31 Dec 2023; {{syr_dropped}} from a later release no longer in the file</div></div>
+      <div class="tile"><div class="tile-label">Occupied Palestinian territory 2023: first release, and now</div><div class="tile-value">{{pse_first_n}} → {{pse_now_n}}</div><div class="tile-sub">{{pse_end_share}} entered by 31 Dec 2023</div></div>
+    </div>
+    <ul class="findings">
+      <li><strong>Ukraine 2022.</strong> {{ukr_first_n}} incidents in the first release, {{ukr_now_n}} now; {{ukr_end_share}} were in the database by the end of 2022.</li>
+      <li><strong>Syria 2023.</strong> Small and unstable: {{syr_first_n}} incidents in the first release and {{syr_now_n}} now, and {{syr_dropped}} incidents in a later release are no longer in the current file. Incidents are entered quickly (median {{syr_lag}} days), but the record is small for a year in which ReliefWeb carried {{syr_reports}} English reports on Syria that mention health care.</li>
+      <li><strong>Occupied Palestinian territory 2023.</strong> {{pse_first_n}} incidents in the first release, {{pse_now_n}} now; {{pse_end_share}} were entered by the end of 2023. In the current file, {{gaza_n}} of the {{pse_2023}} incidents of 2023 are in the Gaza Strip, {{gaza_after}} of them from 7 October. Earlier releases give no area, so their Gaza share cannot be measured. No model run was made for oPt.</li>
+    </ul>
+    <details class="more"><summary>Every release compared, with the median days from attack to entry</summary>
+    <div class="scroll"><table>
+      <thead><tr><th>Pilot</th><th>First release</th><th class="num">Incidents then</th><th class="num">Incidents now</th><th class="num">Growth</th><th class="num">Entered by 31 Dec of the year</th><th class="num">Median days, attack to entry</th></tr></thead>
+      <tbody>
 {{record_rows}}
-    </tbody>
-  </table></div>
-  <p class="src">Data: {{src_record}}</p>
-  <p class="note">"Entered" is SHCC's own date of entry in the current file. Release dates are the dates HDX first published each file. A file named "2023–2025" for Syria holds only 2025 incidents and is left out; the oPt "2023–2025" file holds only part of 2023 and is labelled so in the data.</p>
-  </details>
-</section>
+      </tbody>
+    </table></div>
+    <p class="src">Data: {{src_record}}</p>
+    <p class="note">"Entered" is SHCC's own date of entry in the current file. Release dates are the dates HDX first published each file. A file named "2023–2025" for Syria holds only 2025 incidents and is left out; the oPt "2023–2025" file holds only part of 2023 and is labelled so in the data.</p>
+    </details>
+  </section>
 
-<section id="reading" class="band">
-  <p class="kicker">Part 2 · Read the reports</p>
-  <h2>What the model found in the ReliefWeb reports</h2>
-  <p class="takeaway">{{reports_total}} reports read for {{cost_total}}. In Ukraine most reports date an attack to the day; in Syria most give only the month.</p>
-  <p>The model ({{model}}, through the Anthropic Message Batches API, {{run_date}}) read every English ReliefWeb report on the pilot country and year with at least 50 words of page text that mentions health care.</p>
-  <div class="scroll"><table>
-    <thead><tr><th>Pilot</th><th class="num">Reports read</th><th class="num">Coded yes (a specific attack)</th><th class="num">Incidents listed</th><th class="num">Dated to the day</th><th class="num">Attacks, dated to the day</th><th class="num">Attacks, month only</th><th class="num">Cost</th><th class="num">Per 1,000 reports</th></tr></thead>
-    <tbody>
+  <section id="reading" class="block">
+    <p class="kicker">Part 2 · Reading the reports</p>
+    <h3>{{reports_total}} reports read for {{cost_total}}</h3>
+    <p>The model ({{model}}, through the Anthropic Message Batches API, {{run_date}}) read every English ReliefWeb report on the pilot country and year with at least 50 words of page text that mentions health care.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Pilot</th><th class="num">Reports read</th><th class="num">Coded yes (a specific attack)</th><th class="num">Incidents listed</th><th class="num">Dated to the day</th><th class="num">Attacks, dated to the day</th><th class="num">Attacks, month only</th><th class="num">Cost</th><th class="num">Per 1,000 reports</th></tr></thead>
+      <tbody>
 {{runs_rows}}
-    </tbody>
-  </table></div>
-  <p class="src">Data: {{src_runs}}</p>
-  <p>An attack is counted once however many reports describe it. The two pilots differ in what the reports hold. In Ukraine, most reports of an attack date it to the day. In Syria, {{syr_yes}} reports describe a specific attack, but only {{syr_day_dated}} of the {{syr_incidents}} incidents they list are dated to the day. The others come from periodic summaries that give the month at best: {{syr_notday_ii}} of the {{syr_notday_n}} from Insecurity Insight's own monthly news briefs and the SHCC annual report, the rest mostly from monthly human rights reports and situation reports. So for Syria the toolkit works mainly at the level of the month, and partly reads SHCC's own publications back.</p>
-</section>
+      </tbody>
+    </table></div>
+    <p class="src">Data: {{src_runs}}</p>
+    <p>An attack is counted once however many reports describe it. The two pilots differ in what the reports hold. In Ukraine, most reports of an attack date it to the day. In Syria, {{syr_yes}} reports describe a specific attack, but only {{syr_day_dated}} of the {{syr_incidents}} incidents they list are dated to the day. The others come from periodic summaries that give the month at best: {{syr_notday_ii}} of the {{syr_notday_n}} from Insecurity Insight's own monthly news briefs and the SHCC annual report, the rest mostly from monthly human rights reports and situation reports. So for Syria the toolkit works mainly at the level of the month, and partly reads SHCC's own publications back.</p>
+  </section>
 
-<section id="checks">
-  <p class="kicker">Parts 3 and 4 · Checks</p>
-  <h2>Against people, against the record, against chance</h2>
-  <p class="takeaway">Every report the model coded yes was right, but it missed some attacks. The attacks it found match the SHCC record far more often than chance.</p>
-
-  <h3>Against people: 20 reports coded by hand</h3>
-  <div class="tiles">
-    <div class="tile"><div class="tile-label">Accuracy: share of the 20 reports where model and hand codes agree</div><div class="tile-value">{{hc_acc}}</div></div>
-    <div class="tile"><div class="tile-label">Precision: of the reports the model coded yes, share yes by hand</div><div class="tile-value">{{hc_prec}}</div><div class="tile-sub">no attack invented</div></div>
-    <div class="tile key"><div class="tile-label">Recall: of the reports yes by hand, share the model found</div><div class="tile-value">{{hc_rec}}</div><div class="tile-sub">{{hc_tp}} of {{hc_yes}}</div></div>
-  </div>
-  <p>Twenty Ukraine reports were coded by hand before any model output existed. The model agreed with the hand codes on {{hc_acc}} of them (accuracy), with precision {{hc_prec}} and recall {{hc_rec}}: every report it coded yes was yes by hand, but it found {{hc_tp}} of the {{hc_yes}} that were yes by hand. In the full Ukraine run, with the same screening codebook, the model's codes for these 20 reports agree with the hand codes on {{hand_agree}} of {{hand_n}}. The model is cautious: it misses some attacks rather than inventing them. No further hand coding was done for the toolkit.</p>
-  <p class="src">Data: {{src_hand}}</p>
-
-  <h3>Against the record and chance</h3>
-  <p>An attack found by the model is matched to an SHCC incident in the same area within a day (attacks dated to the day) or in the same month (attacks dated to the month), closest dates first, each SHCC incident used once.</p>
-  <figure class="vs">
-    <figcaption><strong>The attacks found match the record far more often than chance</strong> · share matched to an SHCC incident in the same area, with the real dates and with the dates moved</figcaption>
-    <div class="vrow"><span class="vl">Ukraine 2022, within a day</span><div><span class="vbar"><i style="--w: {{ukr_day_share}}"></i>{{ukr_day_share}}</span><span class="vbar chance"><i style="--w: {{ukr_day_chance}}"></i>{{ukr_day_chance}}</span></div></div>
-    <div class="vrow"><span class="vl">Syria 2023, same month</span><div><span class="vbar"><i style="--w: {{syr_month_share}}"></i>{{syr_month_share}}</span><span class="vbar chance"><i style="--w: {{syr_month_chance}}"></i>{{syr_month_chance}}</span></div></div>
-    <p class="key-row"><span><i></i> Real dates</span><span><i class="chance"></i> Dates moved: what chance alone gives</span></p>
-  </figure>
-  <details class="more"><summary>Why the matches are compared with chance, how chance is measured, and every match</summary>
-  <p><strong>Why the matches are compared with chance.</strong> The public SHCC file gives the date and first-level area of each incident, but not the town or a description. A match therefore shows that two records fall in the same area on nearby dates, not that they describe the same attack. Where SHCC records many incidents, different attacks pair up often, so a high match rate on its own could reflect how busy an area was rather than the model finding the attacks in the record.</p>
-  <p><strong>How chance is measured.</strong> The matching is run again with every attack moved 7, 14, 21 and 28 days earlier and later (1, 2 and 3 months for the match by month), and the share matched is averaged over these runs. A moved attack keeps its area and stays near its real date, so it meets SHCC incidents about as often as a real attack in that place and period would, but it is too far from its own incident to match it. Whatever it matches is a different attack, so the share matched with moved dates is what chance alone gives. The gap between the actual share and the chance share is the evidence that the matches are real. The same moved-date pairs give the chance agreement for each detail further down.</p>
-  <div class="scroll"><table>
-    <thead><tr><th>Pilot</th><th class="num">Dated to the day: matched within a day</th><th class="num">Share</th><th class="num">By chance</th><th class="num">All attacks: matched in the same month</th><th class="num">Share</th><th class="num">By chance</th></tr></thead>
-    <tbody>
+  <section id="checks" class="block">
+    <p class="kicker">Parts 3 and 4 · Checks</p>
+    <h3>Against people, against the record, against chance</h3>
+    <div class="tiles">
+      <div class="tile"><div class="tile-label">Accuracy: share of the 20 reports where model and hand codes agree</div><div class="tile-value">{{hc_acc}}</div></div>
+      <div class="tile"><div class="tile-label">Precision: of the reports the model coded yes, share yes by hand</div><div class="tile-value">{{hc_prec}}</div><div class="tile-sub">no attack invented</div></div>
+      <div class="tile key"><div class="tile-label">Recall: of the reports yes by hand, share the model found</div><div class="tile-value">{{hc_rec}}</div><div class="tile-sub">{{hc_tp}} of {{hc_yes}}</div></div>
+    </div>
+    <p>Twenty Ukraine reports were coded by hand before any model output existed. The model agreed with the hand codes on {{hc_acc}} of them (accuracy), with precision {{hc_prec}} and recall {{hc_rec}}: every report it coded yes was yes by hand, but it found {{hc_tp}} of the {{hc_yes}} that were yes by hand. In the full Ukraine run, with the same screening codebook, the model's codes for these 20 reports agree with the hand codes on {{hand_agree}} of {{hand_n}}. The model is cautious: it misses some attacks rather than inventing them. No further hand coding was done for the toolkit.</p>
+    <p class="src">Data: {{src_hand}}</p>
+    <p>An attack found by the model is matched to an SHCC incident in the same area within a day (attacks dated to the day) or in the same month (attacks dated to the month), closest dates first, each SHCC incident used once.</p>
+    <figure class="vs">
+      <figcaption><strong>The attacks found match the record far more often than chance</strong> · share matched to an SHCC incident in the same area, with the real dates and with the dates moved</figcaption>
+      <div class="vrow"><span class="vl">Ukraine 2022, within a day</span><div><span class="vbar"><i style="--w: {{ukr_day_share}}"></i>{{ukr_day_share}}</span><span class="vbar chance"><i style="--w: {{ukr_day_chance}}"></i>{{ukr_day_chance}}</span></div></div>
+      <div class="vrow"><span class="vl">Syria 2023, same month</span><div><span class="vbar"><i style="--w: {{syr_month_share}}"></i>{{syr_month_share}}</span><span class="vbar chance"><i style="--w: {{syr_month_chance}}"></i>{{syr_month_chance}}</span></div></div>
+      <p class="key-row"><span><i></i> Real dates</span><span><i class="chance"></i> Dates moved: what chance alone gives</span></p>
+    </figure>
+    <details class="more"><summary>Why the matches are compared with chance, how chance is measured, and every match</summary>
+    <p><strong>Why the matches are compared with chance.</strong> The public SHCC file gives the date and first-level area of each incident, but not the town or a description. A match therefore shows that two records fall in the same area on nearby dates, not that they describe the same attack. Where SHCC records many incidents, different attacks pair up often, so a high match rate on its own could reflect how busy an area was rather than the model finding the attacks in the record.</p>
+    <p><strong>How chance is measured.</strong> The matching is run again with every attack moved 7, 14, 21 and 28 days earlier and later (1, 2 and 3 months for the match by month), and the share matched is averaged over these runs. A moved attack keeps its area and stays near its real date, so it meets SHCC incidents about as often as a real attack in that place and period would, but it is too far from its own incident to match it. Whatever it matches is a different attack, so the share matched with moved dates is what chance alone gives. The gap between the actual share and the chance share is the evidence that the matches are real. The same moved-date pairs give the chance agreement for each detail further down.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Pilot</th><th class="num">Dated to the day: matched within a day</th><th class="num">Share</th><th class="num">By chance</th><th class="num">All attacks: matched in the same month</th><th class="num">Share</th><th class="num">By chance</th></tr></thead>
+      <tbody>
 {{match_rows}}
-    </tbody>
-  </table></div>
-  <p class="src">Data: {{src_match}}</p>
-  </details>
-  <p>In Ukraine the day-level match is far above chance ({{ukr_day_share}} against {{ukr_day_chance}}); the month-level match is not informative there, because nearly every oblast has an SHCC incident in nearly every month ({{ukr_month_chance}} by chance). In Syria, where incidents are fewer, the month-level match is informative: {{syr_month_matched}} of {{syr_month_events}} attacks match ({{syr_month_share}}, against {{syr_month_chance}} by chance), and they cover {{syr_shcc_share}} of the {{syr_shcc_area}} SHCC incidents of 2023 with a governorate. The reports on ReliefWeb hold only a fraction of what SHCC records for Syria; SHCC draws on many sources besides ReliefWeb, such as partners, media and social media.</p>
-
-  <h3>Does the model code the details as SHCC does?</h3>
-  <p>For the matched attacks, each detail on the card is set beside the SHCC column for the same thing. For yes-or-no details the table shows, of the attacks where SHCC records the detail, how many the model's reports also show; and the same share for the pairs produced by moved dates, which is what base rates alone give. For who did it and the weapon, it shows agreement where both sources state one.</p>
-  <div class="scroll"><table>
-    <thead><tr><th rowspan="2">Detail</th><th colspan="2" class="num">Ukraine 2022, {{ukr_pairs}} attacks matched within a day</th><th colspan="2" class="num">Syria 2023, {{syr_pairs}} attacks matched in the same month</th></tr>
-    <tr><th class="num">Of SHCC's yes, model also yes</th><th class="num">By chance</th><th class="num">Of SHCC's yes, model also yes</th><th class="num">By chance</th></tr></thead>
-    <tbody>
+      </tbody>
+    </table></div>
+    <p class="src">Data: {{src_match}}</p>
+    </details>
+    <p>In Ukraine the day-level match is far above chance ({{ukr_day_share}} against {{ukr_day_chance}}); the month-level match is not informative there, because nearly every oblast has an SHCC incident in nearly every month ({{ukr_month_chance}} by chance). In Syria, where incidents are fewer, the month-level match is informative: {{syr_month_matched}} of {{syr_month_events}} attacks match ({{syr_month_share}}, against {{syr_month_chance}} by chance), and they cover {{syr_shcc_share}} of the {{syr_shcc_area}} SHCC incidents of 2023 with a governorate. The reports on ReliefWeb hold only a fraction of what SHCC records for Syria; SHCC draws on many sources besides ReliefWeb, such as partners, media and social media.</p>
+    <h3 class="sm">Does the model code the details as SHCC does?</h3>
+    <p>For the matched attacks, each detail on the card is set beside the SHCC column for the same thing. For yes-or-no details the table shows, of the attacks where SHCC records the detail, how many the model's reports also show; and the same share for the pairs produced by moved dates, which is what base rates alone give. For who did it and the weapon, it shows agreement where both sources state one.</p>
+    <div class="scroll"><table>
+      <thead><tr><th rowspan="2">Detail</th><th colspan="2" class="num">Ukraine 2022, {{ukr_pairs}} attacks matched within a day</th><th colspan="2" class="num">Syria 2023, {{syr_pairs}} attacks matched in the same month</th></tr>
+      <tr><th class="num">Of SHCC's yes, model also yes</th><th class="num">By chance</th><th class="num">Of SHCC's yes, model also yes</th><th class="num">By chance</th></tr></thead>
+      <tbody>
 {{field_rows}}
-    </tbody>
-  </table></div>
-  <p class="src">Data: {{src_fields}} · {{src_match}}</p>
-  <ul class="findings">
-    <li><strong>Who was harmed is picked up well above chance.</strong> In Ukraine, of the matched attacks where SHCC records health workers killed, the model's reports say so for {{found_hw_killed}}; health workers injured, {{found_hw_injured}}; emergency medical services attacked, {{found_ems}}; children's or women's services hit, {{found_children}}.</li>
-    <li><strong>Damage is coded differently.</strong> Facility damaged or destroyed: {{found_damaged}}, no better than chance. SHCC codes destruction in {{ukr_destroyed_shcc}} of the matched attacks, the model in {{ukr_destroyed_model}}, and they agree on {{ukr_destroyed_both}}. The model codes damage only when a report says so; SHCC codes from more sources than ReliefWeb. Why the two differ is not yet known.</li>
-    <li><strong>Who did it.</strong> The reports name the perpetrator for {{ukr_perp_named}} of the {{ukr_pairs}} matched Ukraine attacks; SHCC attributes all of them. Where both name one, the group (state, non-state) agrees for {{ukr_perp_agree}}, but chance pairs agree as often ({{ukr_perp_chance}}), because almost all attacks in Ukraine are attributed to a state force, so this says little. The weapon group agrees for {{ukr_weapon_agree}} (by chance {{ukr_weapon_chance}}).</li>
-    <li><strong>Syria.</strong> Only {{syr_pairs}} matched attacks, paired by month, so the comparison is too small to judge.</li>
-  </ul>
-</section>
+      </tbody>
+    </table></div>
+    <p class="src">Data: {{src_fields}} · {{src_match}}</p>
+    <ul class="findings">
+      <li><strong>Who was harmed is picked up well above chance.</strong> In Ukraine, of the matched attacks where SHCC records health workers killed, the model's reports say so for {{found_hw_killed}}; health workers injured, {{found_hw_injured}}; emergency medical services attacked, {{found_ems}}; children's or women's services hit, {{found_children}}.</li>
+      <li><strong>Damage is coded differently.</strong> Facility damaged or destroyed: {{found_damaged}}, no better than chance. SHCC codes destruction in {{ukr_destroyed_shcc}} of the matched attacks, the model in {{ukr_destroyed_model}}, and they agree on {{ukr_destroyed_both}}. The model codes damage only when a report says so; SHCC codes from more sources than ReliefWeb. Why the two differ is not yet known.</li>
+      <li><strong>Who did it.</strong> The reports name the perpetrator for {{ukr_perp_named}} of the {{ukr_pairs}} matched Ukraine attacks; SHCC attributes all of them. Where both name one, the group (state, non-state) agrees for {{ukr_perp_agree}}, but chance pairs agree as often ({{ukr_perp_chance}}), because almost all attacks in Ukraine are attributed to a state force, so this says little. The weapon group agrees for {{ukr_weapon_agree}} (by chance {{ukr_weapon_chance}}).</li>
+      <li><strong>Syria.</strong> Only {{syr_pairs}} matched attacks, paired by month, so the comparison is too small to judge.</li>
+    </ul>
+  </section>
 
-<section id="response" class="band">
-  <p class="kicker">Part 5 · Inform response</p>
-  <h2>From cards to protection and access decisions</h2>
-  <p class="takeaway">The cards record what the public file leaves out: whether anyone was killed, signs of intent, and what happened to care.</p>
-  <p>The public SHCC file says what happened, where and when, and who did it. It does not publish whether patients or bystanders were killed, what the reports say about intent, or whether the facility kept working. The cards record these whenever a report states them.</p>
-  <div class="tiles">
-    <div class="tile key"><div class="tile-label">of Ukraine attacks: the reports say whether anyone was killed</div><div class="tile-value">{{ukr_death_stated}}</div><div class="tile-sub">not in the public SHCC file</div></div>
-    <div class="tile"><div class="tile-label">carry at least one sign researchers use to judge intent</div><div class="tile-value">{{ukr_any_sign}}</div><div class="tile-sub">not in the public SHCC file</div></div>
-    <div class="tile"><div class="tile-label">say what happened to care: closed, suspended or patients moved</div><div class="tile-value">{{ukr_service}}</div><div class="tile-sub">not in the public SHCC file</div></div>
-  </div>
-  <div class="scroll"><table>
-    <thead><tr><th>Attacks whose reports state…</th><th class="num">Ukraine 2022 ({{resp_ukr_n}} attacks)</th><th class="num">Syria 2023 ({{resp_syr_n}} attacks)</th><th>In the public SHCC file?</th></tr></thead>
-    <tbody>
+  <section id="response" class="block">
+    <p class="kicker">Part 5 · Informing response</p>
+    <h3>From cards to protection and access decisions</h3>
+    <p>The public SHCC file says what happened, where and when, and who did it. It does not publish whether patients or bystanders were killed, what the reports say about intent, or whether the facility kept working. The cards record these whenever a report states them.</p>
+    <div class="tiles">
+      <div class="tile key"><div class="tile-label">of Ukraine attacks: the reports say whether anyone was killed</div><div class="tile-value">{{ukr_death_stated}}</div><div class="tile-sub">not in the public SHCC file</div></div>
+      <div class="tile"><div class="tile-label">carry at least one sign researchers use to judge intent</div><div class="tile-value">{{ukr_any_sign}}</div><div class="tile-sub">not in the public SHCC file</div></div>
+      <div class="tile"><div class="tile-label">say what happened to care: closed, suspended or patients moved</div><div class="tile-value">{{ukr_service}}</div><div class="tile-sub">not in the public SHCC file</div></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Attacks whose reports state…</th><th class="num">Ukraine 2022 ({{resp_ukr_n}} attacks)</th><th class="num">Syria 2023 ({{resp_syr_n}} attacks)</th><th>In the public SHCC file?</th></tr></thead>
+      <tbody>
 {{resp_rows}}
-    </tbody>
-  </table></div>
-
-  <h3>The record of each force</h3>
-  <p>The policy brief behind this toolkit (written for MPA 2723 at Brown) argues that protection should match the kind of strike a facility is most likely to face. Physical protection (fortification, dispersal, concealment) is aimed at intentional strikes; humanitarian notification and deconfliction, which share facility locations with warring parties, are aimed at unintentional ones, and can backfire against a force that strikes on purpose. Its first recommendation is to judge, before sharing locations, whether a force's past strikes look deliberate or mistaken, using signs such as repeat strikes, precise weapons and strikes on notified sites (Briody et al. 2018). The cards collect exactly those signs, for each force, as reports state them.</p>
-  <div class="scroll"><table>
-    <thead><tr><th>Force named in the reports</th><th class="num">Attacks</th><th class="num">Any sign</th><th class="num">Facility itself struck</th><th class="num">Struck before</th><th class="num">Second strike on responders</th><th class="num">Marked or notified</th><th class="num">Precision weapon</th><th class="num">Military use claimed</th><th class="num">Reported deliberate</th><th class="num">Reported unintentional</th></tr></thead>
-    <tbody>
+      </tbody>
+    </table></div>
+    <h3 class="sm">The record of each force</h3>
+    <p>The policy brief behind this toolkit (written for MPA 2723 at Brown) argues that protection should match the kind of strike a facility is most likely to face. Physical protection (fortification, dispersal, concealment) is aimed at intentional strikes; humanitarian notification and deconfliction, which share facility locations with warring parties, are aimed at unintentional ones, and can backfire against a force that strikes on purpose. Its first recommendation is to judge, before sharing locations, whether a force's past strikes look deliberate or mistaken, using signs such as repeat strikes, precise weapons and strikes on notified sites (Briody et al. 2018). The cards collect exactly those signs, for each force, as reports state them.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Force named in the reports</th><th class="num">Attacks</th><th class="num">Any sign</th><th class="num">Facility itself struck</th><th class="num">Struck before</th><th class="num">Second strike on responders</th><th class="num">Marked or notified</th><th class="num">Precision weapon</th><th class="num">Military use claimed</th><th class="num">Reported deliberate</th><th class="num">Reported unintentional</th></tr></thead>
+      <tbody>
 {{force_rows}}
-    </tbody>
-  </table></div>
-  <p class="src">Data: {{src_resp}}</p>
-  <div class="decide">
-    <div><p class="if">If a force's record shows</p><p class="shows">Repeat strikes on the same facilities, second strikes on responders, precision weapons</p><p class="reading">Signs of intentional strikes: physical protection (fortification, dispersal); be cautious about sharing locations with this force.</p></div>
-    <div><p class="if">If a force's record shows</p><p class="shows">A strike on a marked or notified facility</p><p class="reading">Stop sending coordinates to that force, whose list of notified sites can become a list of targets; the strike calls for investigation.</p></div>
-    <div><p class="if">If a force's record shows</p><p class="shows">Strikes described as mistakes, stray fire, facilities hit by attacks nearby</p><p class="reading">Signs of unintentional strikes: notification and deconfliction help, with fortification against blast and stray fire.</p></div>
-    <div><p class="if">If a force's record shows</p><p class="shows">No clear signs</p><p class="reading">Fortify and notify, and keep watching the record.</p></div>
-  </div>
-  <p class="callout">The cards do not decide intent. A sign is what a report says; the force's own claims are recorded as claims. In Ukraine, {{ru_signs}} of the {{ru_events}} attacks attributed to Russian forces carry at least one sign, but most are "the facility itself was struck", which a mistaken strike can also produce; {{ru_repeat}} note an earlier strike on the same facility, {{ru_double}} a second strike on responders and {{ru_notified}} a marked or notified facility. Judging a force's record stays with analysts, who can read the reports linked from each card.</p>
-</section>
+      </tbody>
+    </table></div>
+    <p class="src">Data: {{src_resp}}</p>
+    <div class="decide">
+      <div><p class="if">If a force's record shows</p><p class="shows">Repeat strikes on the same facilities, second strikes on responders, precision weapons</p><p class="reading">Signs of intentional strikes: physical protection (fortification, dispersal); be cautious about sharing locations with this force.</p></div>
+      <div><p class="if">If a force's record shows</p><p class="shows">A strike on a marked or notified facility</p><p class="reading">Stop sending coordinates to that force, whose list of notified sites can become a list of targets; the strike calls for investigation.</p></div>
+      <div><p class="if">If a force's record shows</p><p class="shows">Strikes described as mistakes, stray fire, facilities hit by attacks nearby</p><p class="reading">Signs of unintentional strikes: notification and deconfliction help, with fortification against blast and stray fire.</p></div>
+      <div><p class="if">If a force's record shows</p><p class="shows">No clear signs</p><p class="reading">Fortify and notify, and keep watching the record.</p></div>
+    </div>
+    <p class="callout">The cards do not decide intent. A sign is what a report says; the force's own claims are recorded as claims. In Ukraine, {{ru_signs}} of the {{ru_events}} attacks attributed to Russian forces carry at least one sign, but most are "the facility itself was struck", which a mistaken strike can also produce; {{ru_repeat}} note an earlier strike on the same facility, {{ru_double}} a second strike on responders and {{ru_notified}} a marked or notified facility. Judging a force's record stays with analysts, who can read the reports linked from each card.</p>
+  </section>
 
-<section id="inputs">
-  <p class="kicker">What goes in</p>
-  <h2>Which incident reports and files the toolkit can read</h2>
-  <p class="takeaway">Tested on English ReliefWeb pages. Other text should work, PDFs need a text step, and other languages are not yet tested.</p>
-  <p>The toolkit reads text. It needs the text of the report, its date and the country it is about; the codebook does the rest, whatever the source. What has been tested so far is narrower than what it could read.</p>
-  <div class="scroll"><table class="text">
-    <thead><tr><th>Input</th><th>Status</th><th>Notes</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">ReliefWeb report pages in English: news and press releases, situation reports, flash updates, analyses</th><td><span class="pill ok">Tested in both pilots</span></td><td>Read through the ReliefWeb API with the report's date, source and country. Only the page text was read: {{attach_share}} of the reports read also had an attached file, usually a PDF, that the model did not see. Median length {{words_median}} words.</td></tr>
-      <tr><th scope="row">Statements and alerts from UN agencies, NGOs, ministries of health and human rights groups, and news articles, as plain text</th><td><span class="pill maybe">Should work; not tested outside ReliefWeb</span></td><td>The same codebook applies. Each text needs a date and a country. Many already reach ReliefWeb (OCHA, MSF, Human Rights Watch, OHCHR and the Syrian Network for Human Rights are among the sources of the attacks found).</td></tr>
-      <tr><th scope="row">PDF situation reports and attachments</th><td><span class="pill step">Needs a text step</span></td><td>Convert to text first (for example with <code>pdftools</code> in R). Tables and maps in PDFs need checking; scanned PDFs need OCR.</td></tr>
-      <tr><th scope="row">Reports in Arabic, Ukrainian, Russian, French and other languages</th><td><span class="pill step">Not yet tested</span></td><td>The model reads them, but the codebook was written and checked in English. A sample of cards should be checked by a reader of the language before use.</td></tr>
-      <tr><th scope="row">WHO SSA records, partner incident forms, field reports</th><td><span class="pill maybe">Possible, with agreement of the owner</span></td><td>Structured records may already hold the fields; the toolkit would add the response fields. Confidential data should not be sent to an outside model without the owner's agreement and a data-protection review.</td></tr>
-      <tr><th scope="row">Reports that give only totals ("WHO has verified 136 attacks")</th><td><span class="pill maybe">Read, but not as cards</span></td><td>Recorded as totals with the organisation, measure and period, not as incidents.</td></tr>
-      <tr><th scope="row">Social media posts, photos and videos</th><td><span class="pill no">Out of scope</span></td><td>Unverified, often identify people, and need verification steps the toolkit does not have.</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Report formats read in the pilots</h3>
-  <div class="scroll"><table>
-    <thead><tr><th>ReliefWeb format</th><th class="num">Reports read</th><th class="num">Coded yes</th></tr></thead>
-    <tbody>
+  <section id="inputs" class="block">
+    <p class="kicker">What goes in</p>
+    <h3>Which reports and files the toolkit can read</h3>
+    <p>The toolkit needs the report, its date and the country it is about; the codebook does the rest, whatever the source. What has been checked is narrower than what it can read.</p>
+    <div class="scroll"><table class="text">
+      <thead><tr><th>Input</th><th>Status</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">ReliefWeb report pages in English: news and press releases, situation reports, flash updates, analyses</th><td><span class="pill ok">Checked in both pilots</span></td><td>Read through the ReliefWeb API with the report's date, source and country. Only the page text was read: {{attach_share}} of the reports read also had an attached file, usually a PDF, that the model did not see. Median length {{words_median}} words.</td></tr>
+        <tr><th scope="row">Statements and alerts from UN agencies, NGOs, ministries of health and human rights groups, and news articles</th><td><span class="pill maybe">Readable; not checked outside ReliefWeb</span></td><td>The same codebook applies, pasted as text or given as a link in the card maker. Many already reach ReliefWeb (OCHA, MSF, Human Rights Watch, OHCHR and the Syrian Network for Human Rights are among the sources of the attacks found).</td></tr>
+        <tr><th scope="row">PDF situation reports and attachments</th><td><span class="pill maybe">Readable; not checked</span></td><td>The card maker sends the PDF itself, so the model sees its text, tables and maps. Cards from PDFs have not been checked against hand codes or the SHCC record.</td></tr>
+        <tr><th scope="row">Reports in Arabic, Ukrainian, Russian, French and other languages</th><td><span class="pill step">Not yet checked</span></td><td>The model reads them, but the codebook was written and checked in English. The social media pilot read Ukrainian posts; a reader of the language should check a sample of cards before use.</td></tr>
+        <tr><th scope="row">WHO SSA records, partner incident forms, field reports</th><td><span class="pill maybe">Possible, with agreement of the owner</span></td><td>Structured records may already hold the fields; the toolkit would add the response fields. Confidential data should not be sent to an outside model without the owner's agreement and a data-protection review.</td></tr>
+        <tr><th scope="row">Reports that give only totals ("WHO has verified 136 attacks")</th><td><span class="pill maybe">Read, but not as cards</span></td><td>Recorded as totals with the organisation, measure and period, not as incidents.</td></tr>
+        <tr><th scope="row">Posts on public Telegram channels</th><td><span class="pill step">Piloted on 50 posts</span></td><td>See <a href="#social">the social media pilot</a>: what the metadata can and cannot show, and how the cards compare.</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="sm">Report formats read in the pilots</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>ReliefWeb format</th><th class="num">Reports read</th><th class="num">Coded yes</th></tr></thead>
+      <tbody>
 {{format_rows}}
-    </tbody>
-  </table></div>
-  <p class="src">Data: {{src_runs}}</p>
+      </tbody>
+    </table></div>
+    <p class="src">Data: {{src_runs}}</p>
+  </section>
 </section>
 
-<section id="rerun" class="band">
-  <p class="kicker">Rerun</p>
-  <h2>Run it for another country</h2>
-  <p class="takeaway">Five steps for a new country. Reading 1,000 reports costs about {{per_1000_all}}.</p>
+<!-- ============ 05 Social media pilot ============ -->
+<section class="view" id="social" aria-labelledby="social-h">
+{{social_view}}
+</section>
+
+<!-- ============ 06 Run it ============ -->
+<section class="view" id="rerun" aria-labelledby="rerun-h">
+  <header class="vh">
+    <p class="kicker">06 · Run it for a country</p>
+    <h2 id="rerun-h"><span class="v1">Five steps</span>From a country name <em>to its cards</em></h2>
+    <p class="lede">The card maker reads one report at a time. For a whole country and year, the R scripts in the repository download the reports, read them in one batch at half price, and check the cards against the SHCC record. Reading 1,000 reports costs about {{per_1000_all}}.</p>
+  </header>
   <ol class="steps">
     <li>Add the country to {{f_countries}}: its name, pilot year, the HDX dataset and resource ids of the current SHCC file and earlier releases, and, if area names vary in spelling, a function that gives one name per area.</li>
     <li>Download the ReliefWeb reports for each year and flag the ones that mention health care: <code>Rscript R/02_reliefweb_pull.R syr 2023</code> (once per year), then <code>Rscript R/05_reliefweb_combine.R syr 2022 2026</code>.</li>
@@ -337,99 +652,38 @@ th .note { font-weight: 400; font-size: 12px; text-transform: none; letter-spaci
   <p class="note">At the average cost per report of the two pilot runs (batch prices, with the codebook cached). Long reports cost more. The ReliefWeb download and the SHCC files are free.</p>
 </section>
 
-<section id="limits">
-  <p class="kicker">Limits</p>
-  <h2>Limits of the pilot</h2>
-  <p class="takeaway">A pilot on one source, in English, checked against a public record that gives only the date and area of each attack.</p>
-  <ul class="findings">
+<!-- ============ 07 Limits ============ -->
+<section class="view" id="limits" aria-labelledby="limits-h">
+  <header class="vh">
+    <p class="kicker">07 · Limits and sources</p>
+    <h2 id="limits-h"><span class="v1">What the pilot cannot show</span>One source, <em>one language, two places</em></h2>
+    <p class="lede">A pilot on English ReliefWeb reports, checked against a public record that gives only the date and area of each attack.</p>
+  </header>
+  <ul class="limits">
     <li><strong>One source.</strong> Only ReliefWeb was read. SHCC draws on many more sources, so SHCC incidents with no match are expected; the figures measure what ReliefWeb and a model add, not the completeness of SHCC.</li>
     <li><strong>Partly circular.</strong> Insecurity Insight posts its own updates on ReliefWeb, so some attacks reach ReliefWeb through the organisation that compiles SHCC.</li>
     <li><strong>Matching by date and area only.</strong> The public SHCC file has no town or description, so some pairs are chance; the moved-date baseline measures how many. The field comparison inherits this.</li>
-    <li><strong>How the cards are checked.</strong> The yes/no screening is checked against people on 20 reports coded by hand; the details on each card are checked against SHCC's analysts' coding of the same attacks (the field comparison above). Where reports give different figures, a card shows the range; the field comparison counts a detail as reported if any report of the attack gives it.</li>
+    <li><strong>How the cards are checked.</strong> The yes/no screening is checked against people on 20 reports coded by hand; the details on each card are checked against SHCC's analysts' coding of the same attacks. Where reports give different figures, a pilot card shows the range; the field comparison counts a detail as reported if any report of the attack gives it.</li>
     <li><strong>Spelling.</strong> The same attack can appear twice when reports spell a town differently. Repeats are flagged only where the town is spelled the same way, so the Vilnyansk maternity hospital strike of 22 Nov 2022 is counted as not found in SHCC, although it is probably the matched Vilniansk strike. The figures keep the matching as run.</li>
-    <li><strong>English page text.</strong> Attachments and other languages were not read.</li>
+    <li><strong>Inputs beyond the pilot.</strong> PDFs, web pages and other languages can be read in the card maker, but cards from them have not been checked. The social media pilot is 50 posts.</li>
     <li><strong>Intent.</strong> The cards record what reports say about intent and the signs they state. They are a starting point for an analyst's judgement, not a substitute for it, and the records they rest on may later be used for accountability.</li>
   </ul>
-  <p>Page: {{src_page}} fills {{src_template}}. Repository: <a href="{{repo_url}}">{{repo_url}}</a> · Website: <a href="{{site_url}}">{{site_url}}</a></p>
-</section>
-
-<footer>
-  <p><strong>Sources</strong></p>
-  <ul>
+  <p>Page: {{src_page}} fills {{src_template}}; the card maker is <a href="{{repo_url}}/blob/main/docs/js/cardmaker.js">docs/js/cardmaker.js</a>. Repository: <a href="{{repo_url}}">{{repo_url}}</a> · Website: <a href="{{site_url}}">{{site_url}}</a></p>
+  <h3>Sources</h3>
+  <ul class="findings note">
     <li>ReliefWeb (OCHA), API version 2, reports with primary country Ukraine (2022) and Syria (2023).</li>
     <li>Insecurity Insight, attacks on health care incident data for Ukraine, Syria and the occupied Palestinian territory, 2016 to 2026, and earlier releases, Humanitarian Data Exchange, CC BY-SA.</li>
     <li>Safeguarding Health in Conflict Coalition and Insecurity Insight, <a href="https://www.insecurityinsight.org/wp-content/uploads/2019/05/2018-SHCC-Attacks-Data-Codebook-v-May-2019.pdf"><em>Attacks Data Codebook</em></a>, version May 2019.</li>
     <li>Carolyn Briody et al., "Review of Attacks on Health Care Facilities in Six Conflicts of the Past Three Decades," <em>Conflict and Health</em> 12 (2018), <a href="https://doi.org/10.1186/s13031-018-0152-2">doi:10.1186/s13031-018-0152-2</a>.</li>
     <li>S. Mangalesh, <em>Healthcare Under Fire: Protecting Health Facilities from Intentional and Unintentional Strikes in Armed Conflict</em>, policy brief, MPA 2723, Brown University, 2026 (Table 1).</li>
+{{social_sources}}
+    <li>Software: the Anthropic TypeScript SDK 1.19.0 (Apache 2.0 and MIT, <a href="js/vendor/LICENSE-anthropic-sdk.txt">licence</a>), bundled for the browser. Font: Barlow Condensed, by the Barlow Project Authors, SIL Open Font Licence (<a href="fonts/OFL-Barlow-Condensed.txt">licence</a>).</li>
   </ul>
-  <p><strong>Photo</strong>: hospital in Huliaipole, Zaporizhzhia region, 9 June 2023. State Emergency Service of Ukraine, Wikimedia Commons, CC BY 4.0 (resized and cropped).</p>
   <p class="disclaimer">Coursework for MPA 2479 at Brown University. It does not speak for OCHA, WHO, SHCC or Insecurity Insight, and none of them reviewed it.</p>
-</footer>
-
+</section>
 </main>
+</div>
 <script id="calc-data" type="application/json">{{calc_json}}</script>
-<script>
-(function () {
-  const C = JSON.parse(document.getElementById("calc-data").textContent);
-  const input = document.getElementById("n-reports"), out = document.getElementById("cost-out");
-  function update() {
-    const n = Math.max(0, Number(input.value) || 0);
-    out.textContent = "about $" + (n * C.per_report).toFixed(2);
-  }
-  input.addEventListener("input", update);
-  update();
-})();
-</script>
-<script>
-/* Interactions: reading progress, scroll reveal, count-up numbers, growing bars. */
-(function () {
-  const bar = document.createElement("div"); bar.className = "progress"; bar.setAttribute("aria-hidden", "true");
-  bar.appendChild(document.createElement("i"));
-  const top = document.querySelector(".topbar"); if (top) top.appendChild(bar);
-  let ticking = false;
-  function progress() {
-    const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
-    bar.style.setProperty("--p", max > 0 ? Math.min(1, h.scrollTop / max) : 0);
-    ticking = false;
-  }
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(progress); } }, { passive: true });
-  progress();
-
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  document.documentElement.classList.add("motion");
-  const sel = ["main section > h2", "main section > .takeaway", ".tiles > *", ".stats > *", "main section figure:not(.photo)",
-    ".altcard", ".critcards > div", ".trio > div", ".audience", ".cards > .card", ".parts > li", ".decide > div",
-    "ol.steps > li", ".calc", "#limits ul.findings > li", "table.glance tbody tr"].join(",");
-  const items = Array.from(document.querySelectorAll(sel)).filter((e) => !e.closest("details"));
-  items.forEach((e) => {
-    const sibs = Array.from(e.parentElement.children).filter((x) => items.includes(x));
-    e.style.setProperty("--rd", Math.min(sibs.indexOf(e), 5) * 0.07 + "s");
-    e.classList.add("reveal");
-  });
-  const numRe = /^([+]?)([\d,]+)(%|\+)?$/;
-  function countUp(node) {
-    const txt = node.textContent.trim(), m = txt.match(numRe);
-    if (!m) return;
-    const end = Number(m[2].replace(/,/g, "")), comma = m[2].includes(",");
-    if (!(end > 0)) return;
-    const t0 = performance.now(), dur = 1100;
-    function step(t) {
-      const k = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - k, 3)));
-      node.textContent = m[1] + (comma ? v.toLocaleString("en-US") : String(v)) + (m[3] || "");
-      if (k < 1) requestAnimationFrame(step); else node.textContent = txt;
-    }
-    requestAnimationFrame(step);
-  }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      const e = en.target; e.classList.add("in"); io.unobserve(e);
-      e.querySelectorAll(".tile-value, .v").forEach(countUp);
-    });
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-  items.forEach((e) => io.observe(e));
-  document.querySelectorAll(".m-tile .mv").forEach(countUp);
-})();
-</script>
+<script type="module" src="js/toolkit.js"></script>
 </body>
 </html>

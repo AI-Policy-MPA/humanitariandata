@@ -23,6 +23,7 @@ Read `README.md` first: it states the policy question, audience, data, alternati
 | Matching to SHCC | `project/R/11_match_shcc.R`. Same first-level area (SHCC gives no place below it) and date within ±1 day (0, 3 and 7 days as checks); attacks dated only to the month are matched by month. Each SHCC incident is used once, closest dates first. Area spellings are made uniform by the `admin1` function of each country in `countries.R`; in Ukraine, Kyiv city and Kyiv Oblast are one area. Chance: the same matching with the dates moved 7, 14, 21 and 28 days either way |
 | Model runs | `project/data/processed/llm_runs/extract_ukr_2022_20261202_222807_*` and `extract_syr_2023_20261202_222853_*` (`claude-opus-5-5`, effort medium, Batch API). `11` reads the latest run for the pilot |
 | SHCC incident identity | `SiND Event ID`. IDs change between releases for some incidents |
+| Social media pilot | 50 posts drawn at random (seed 20221231) from the 2022 posts of six official Ukrainian Telegram channels that mention a hospital or health facility, an ambulance or medics (`project/R/15_telegram_pull.R`); coded with the Ukraine prompt and schema unchanged (`16_code_posts_llm.R`); summarised in `17_social_pilot.R` |
 
 ## How to run
 
@@ -38,11 +39,12 @@ Read `README.md` first: it states the policy question, audience, data, alternati
 - The Problem Statement, Why UN OCHA and Use of AI sections of `README.md`: they are in the owner's own words.
 - The codebooks in `project/docs/`: they are sent verbatim to the model and their checksums are recorded in each run's `_batch.json`. Propose a new version in a new file instead.
 - `hand-coding/data/processed/hand_codes_20.xlsx` and any file in an `llm_runs/` folder: these are recorded results.
-- Do not run `02_reliefweb_pull.R`, `09_code_reports_llm.R` or `hand-coding/R/03_code_llm.R` unless the owner asks: they need the owner's keys, and `09` costs money.
+- Do not run `02_reliefweb_pull.R`, `09_code_reports_llm.R`, `16_code_posts_llm.R` or `hand-coding/R/03_code_llm.R` unless the owner asks: they need the owner's keys, and `09` and `16` cost money.
+- `15_telegram_pull.R` reads Telegram's public channel previews one page every 1.5 seconds. Do not shorten the pause or work around a refusal: it stops on any answer other than 200.
 
 ## What stays out of the repository
 
-- ReliefWeb report text, which belongs to its sources: store report ids, links and codes only.
+- ReliefWeb report text and Telegram post text, which belong to their sources: store ids, links and codes only. The post text and photos stay in `project/data/raw/telegram/`.
 - The SHCC files, downloaded into `project/data/raw/` (not pushed).
 - Anything in an `output/local/` folder: working sheets that hold report text or SHCC event descriptions.
 - API keys (`RELIEFWEB_APPNAME`, `ANTHROPIC_API_KEY`, kept in `~/.Renviron`).

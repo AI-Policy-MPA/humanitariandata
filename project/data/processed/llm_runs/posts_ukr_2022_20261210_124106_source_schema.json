@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_stated",
+    "source_kind",
+    "event_place",
+    "event_in_ukraine",
+    "language"
+  ],
+  "properties": {
+    "source_stated": {
+      "type": "string"
+    },
+    "source_kind": {
+      "type": "string",
+      "enum": [
+        "the_channel_itself",
+        "regional_or_local_authority",
+        "national_authority",
+        "health_or_emergency_service",
+        "armed_forces",
+        "prosecutor_or_police",
+        "aid_organisation",
+        "media",
+        "eyewitness_or_resident",
+        "another_channel",
+        "not_stated"
+      ]
+    },
+    "event_place": {
+      "type": "string"
+    },
+    "event_in_ukraine": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no",
+        "unclear"
+      ]
+    },
+    "language": {
+      "type": "string"
+    }
+  }
+}

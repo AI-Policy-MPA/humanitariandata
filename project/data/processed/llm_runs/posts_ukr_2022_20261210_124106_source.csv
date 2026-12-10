@@ -1,0 +1,51 @@
+post,result,source_stated,source_kind,event_place,event_in_ukraine,language,stop_reason,model_used,input_tokens,cache_write_tokens,cache_read_tokens,output_tokens
+khersonskaODA/1945,succeeded,,the_channel_itself,Kherson region,yes,uk,end_turn,claude-opus-5-5,1763,0,0,56
+pgo_gov_ua/7246,succeeded,"Investigation data, Dnipropetrovsk regional prosecutor's office",prosecutor_or_police,"Dnipro and Nikopol district, Dnipropetrovsk region",yes,uk,end_turn,claude-opus-5-5,1114,0,0,102
+pgo_gov_ua/5299,succeeded,"Pre-trial investigation by Kryvyi Rih East, Pershotravensk and Nikopol district prosecutor's offices",prosecutor_or_police,"Dnipropetrovsk region (Kryvyi Rih district, Mezhova community, Nikopol)",yes,uk,end_turn,claude-opus-5-5,1257,0,0,132
+kharkivoda/5069,succeeded,"Oleh Synehubov, head of Kharkiv Regional Administration",regional_or_local_authority,"Kharkiv region (Kharkiv, Chuhuiv)",yes,uk,end_turn,claude-opus-5-5,1131,0,0,100
+synegubov/5054,succeeded,Head of Kharkiv Regional Military Administration; Regional Center for Emergency Medical Care,regional_or_local_authority,Kharkiv Oblast (Kupiansk district),yes,uk,end_turn,claude-opus-5-5,1158,0,0,105
+mozofficial/2706,succeeded,a surgeon who treated the wounded children,health_or_emergency_service,"Serhiivka and Zatoka, Odesa region",yes,uk,end_turn,claude-opus-5-5,1544,0,0,84
+khersonskaODA/2663,succeeded,Kherson Regional Military Administration,the_channel_itself,Kherson Oblast,yes,uk,end_turn,claude-opus-5-5,1542,0,0,71
+mozofficial/2192,succeeded,,the_channel_itself,,yes,uk,end_turn,claude-opus-5-5,1282,0,0,51
+khersonskaODA/1993,succeeded,,the_channel_itself,Kherson region,yes,uk,end_turn,claude-opus-5-5,1448,0,0,56
+kharkivoda/7677,succeeded,"Wife of the victim, Olha Hontsa; Kharkiv Regional Military Administration with the Memorial platform",eyewitness_or_resident,Kharkiv,yes,uk,end_turn,claude-opus-5-5,1176,0,0,99
+synegubov/2809,succeeded,,the_channel_itself,Kharkiv Oblast,yes,uk,end_turn,claude-opus-5-5,1334,0,0,61
+pgo_gov_ua/3278,succeeded,Sumy District Prosecutor's Office investigation data,prosecutor_or_police,"Sumy, Sumy region",yes,uk,end_turn,claude-opus-5-5,1101,0,0,81
+UkrainianRedCross/581,succeeded,,the_channel_itself,Chernivtsi,yes,uk,end_turn,claude-opus-5-5,1084,0,0,58
+kharkivoda/8238,succeeded,"Oleh Synehubov, head of Kharkiv Regional Military Administration",regional_or_local_authority,Kharkiv region,yes,uk,end_turn,claude-opus-5-5,1215,0,0,86
+UkrainianRedCross/2161,succeeded,Sviatoshynskyi district organisation of the Ukrainian Red Cross Society,aid_organisation,Kyiv,yes,uk,end_turn,claude-opus-5-5,909,0,0,84
+khersonskaODA/2727,succeeded,Kherson Regional Military Administration,the_channel_itself,"Beryslav district, Kherson region",yes,uk,end_turn,claude-opus-5-5,1090,0,0,75
+pgo_gov_ua/7327,succeeded,Kyiv Regional Prosecutor's Office investigation data,prosecutor_or_police,Kyiv Oblast,yes,uk,end_turn,claude-opus-5-5,1114,0,0,83
+synegubov/4838,succeeded,,the_channel_itself,Kharkiv Oblast,yes,uk,end_turn,claude-opus-5-5,941,0,0,61
+kharkivoda/5783,succeeded,"Oleh Syniehubov, head of Kharkiv Regional State Administration",regional_or_local_authority,Kharkiv,yes,uk,end_turn,claude-opus-5-5,1034,0,0,85
+UkrainianRedCross/571,succeeded,Kherson regional branch of the Ukrainian Red Cross Society,aid_organisation,Kherson,yes,uk,end_turn,claude-opus-5-5,1046,0,0,77
+mozofficial/3043,succeeded,,the_channel_itself,Ukraine,yes,uk,end_turn,claude-opus-5-5,1192,0,0,56
+synegubov/4389,succeeded,"Head of Kharkiv Regional Military Administration Oleh Syniehubov, citing regional Emergency Medical Center and State Emergency Service",the_channel_itself,"Kharkiv region (Kupiansk district, Vovchansk, Hatyshche, Kozacha Lopan)",yes,uk,end_turn,claude-opus-5-5,1181,0,0,140
+UkrainianRedCross/596,succeeded,,the_channel_itself,,unclear,uk,end_turn,claude-opus-5-5,1532,0,0,52
+synegubov/3407,succeeded,,the_channel_itself,Kharkiv region,yes,uk,end_turn,claude-opus-5-5,1092,0,0,58
+UkrainianRedCross/3313,succeeded,Ukrainian Red Cross Society,the_channel_itself,"Donetsk region (Bakhmut district, Toretsk, Kurakhove, Kostiantynivka communities)",yes,uk,end_turn,claude-opus-5-5,1011,0,0,103
+kharkivoda/6746,succeeded,,the_channel_itself,"Kharkiv region (Odnorobivka, Zolochiv community; Andriivka, Izium district)",yes,uk,end_turn,claude-opus-5-5,889,0,0,86
+pgo_gov_ua/3540,succeeded,Mykolaiv City District Prosecutor's Office investigation data,prosecutor_or_police,Mykolaiv,yes,uk,end_turn,claude-opus-5-5,1165,0,0,82
+kharkivoda/3762,succeeded,"Oleh Syniehubov, head of Kharkiv Regional State Administration",regional_or_local_authority,Kharkiv region,yes,uk,end_turn,claude-opus-5-5,1234,0,0,86
+kharkivoda/6302,succeeded,"Maksym Khaustov, director of the Kharkiv Regional Military Administration's Health Department",regional_or_local_authority,Kharkiv region,yes,uk,end_turn,claude-opus-5-5,1131,0,0,92
+khersonskaODA/560,succeeded,,the_channel_itself,southern Ukraine,yes,uk,end_turn,claude-opus-5-5,983,0,0,58
+khersonskaODA/1984,succeeded,Zelenskiy / Official channel (President Zelensky),another_channel,Ukraine,yes,uk,end_turn,claude-opus-5-5,1192,0,0,73
+pgo_gov_ua/3464,succeeded,District prosecutor's offices of Donetsk region (investigation data),prosecutor_or_police,Donetsk region,yes,uk,end_turn,claude-opus-5-5,1435,0,0,81
+UkrainianRedCross/554,succeeded,,the_channel_itself,Kyiv,yes,uk,end_turn,claude-opus-5-5,932,0,0,56
+pgo_gov_ua/6345,succeeded,Mykolaiv Regional Prosecutor's Office investigation data,prosecutor_or_police,Mykolaiv,yes,uk,end_turn,claude-opus-5-5,1078,0,0,83
+kharkivoda/5049,succeeded,,the_channel_itself,Kharkiv Oblast,yes,uk,end_turn,claude-opus-5-5,951,0,0,61
+pgo_gov_ua/2969,succeeded,Prosecutor General Iryna Venediktova,prosecutor_or_police,,yes,uk,end_turn,claude-opus-5-5,1236,0,0,69
+mozofficial/3041,succeeded,,the_channel_itself,Ukraine,yes,uk,end_turn,claude-opus-5-5,918,0,0,56
+UkrainianRedCross/540,succeeded,,the_channel_itself,Vyshhorod,yes,uk,end_turn,claude-opus-5-5,1186,0,0,58
+UkrainianRedCross/860,succeeded,"Ukrainian Red Cross Society (Oleksandr Babenko, head of health department)",the_channel_itself,regions of Ukraine,yes,uk,end_turn,claude-opus-5-5,1335,0,0,89
+kharkivoda/4060,succeeded,"Oleh Syniehubov, head of Kharkiv Regional State Administration",regional_or_local_authority,"Kharkiv region (Saltivka, Piatykhatky, Kholodna Hora, Pisochyn, Zolochiv, Balakliia, Derhachi)",yes,uk,end_turn,claude-opus-5-5,1230,0,0,136
+kharkivoda/3337,succeeded,"Oleh Syniehubov, head of Kharkiv Regional State Administration",regional_or_local_authority,Kharkiv region,yes,uk,end_turn,claude-opus-5-5,1083,0,0,86
+khersonskaODA/1363,succeeded,,the_channel_itself,Kherson,yes,uk,end_turn,claude-opus-5-5,1249,0,0,55
+synegubov/3872,succeeded,"Oleh Synehubov, head of Kharkiv Regional Military Administration",regional_or_local_authority,Kharkiv region,yes,uk,end_turn,claude-opus-5-5,1040,0,0,86
+pgo_gov_ua/6577,succeeded,Donetsk regional prosecutor's office investigation,prosecutor_or_police,"Sloviansk, Donetsk region",yes,uk,end_turn,claude-opus-5-5,1169,0,0,83
+synegubov/3958,succeeded,Head of Kharkiv Regional Military Administration Oleh Syniehubov,regional_or_local_authority,Kharkiv and Kharkiv region,yes,uk,end_turn,claude-opus-5-5,1391,0,0,94
+UkrainianRedCross/709,succeeded,,the_channel_itself,Ivano-Frankivsk,yes,uk,end_turn,claude-opus-5-5,1008,0,0,62
+kharkivoda/4293,succeeded,,the_channel_itself,"Korotych, Kharkiv district",yes,uk,end_turn,claude-opus-5-5,863,0,0,63
+kharkivoda/7324,succeeded,,the_channel_itself,Izium,yes,uk,end_turn,claude-opus-5-5,763,0,0,54
+khersonskaODA/2630,succeeded,,the_channel_itself,Kherson region,yes,uk,end_turn,claude-opus-5-5,1420,0,0,56
+khersonskaODA/2197,succeeded,,the_channel_itself,Kherson region,yes,uk,end_turn,claude-opus-5-5,1576,0,0,56

@@ -1,0 +1,217 @@
+// cardmaker.js
+//
+// Reads one incident report with the pilot's two frozen codebooks and returns its
+// incident cards as the model writes them. Used by the live card maker on
+// toolkit.html, with the visitor's own Anthropic API key. Same model, effort, system prompt and output
+// schema as the pilot runs (project/R/09_code_reports_llm.R); the only differences
+// are that the request is streamed rather than batched, and that a web page is
+// fetched by the model's web fetch tool when the visitor gives a link.
+
+export const MODEL = "claude-opus-5-5";
+export const EFFORT = "medium";
+export const MAX_TOKENS = 16000;
+// US dollars per million tokens at standard (not batch) prices
+export const PRICES = { input: 4.0, cache_write: 5.0, cache_read: 0.2, output: 20.0 };
+
+export function costOf(u) {
+  if (!u) return 0;
+  return ((u.input_tokens || 0) * PRICES.input + (u.cache_creation_input_tokens || 0) * PRICES.cache_write +
+    (u.cache_read_input_tokens || 0) * PRICES.cache_read + (u.output_tokens || 0) * PRICES.output) / 1e6;
+}
+
+function addUsage(a, b) {
+  const out = { ...a };
+  for (const k of ["input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"]) {
+    out[k] = (a[k] || 0) + ((b && b[k]) || 0);
+  }
+  return out;
+}
+
+// The user turn. ReliefWeb reports reached the model as a header (title, type,
+// source, date) and the page text; other sources follow the same order.
+export function userContent(src) {
+  const date = src.date ? `Date: ${src.date}` : "Date: not given; use the date printed in the report, if any";
+  if (src.kind === "pdf") {
+    return [
+      { type: "document", source: { type: "base64", media_type: "application/pdf", data: src.data }, title: src.name },
+      { type: "text", text: `The report is the attached PDF file.\nTitle: ${src.name}\nType: PDF document\n${date}` },
+    ];
+  }
+  if (src.kind === "url") {
+    return [{
+      type: "text",
+      text: `The report is the web page at this address: ${src.url}\nFetch it once with the web fetch tool and code ` +
+        `what the page itself says. Do not follow links inside it (rule B1).\nType: web page\n${date}`,
+    }];
+  }
+  return [{
+    type: "text",
+    text: `Title: ${src.title || "not given"}\nType: ${src.type || "pasted text"}\nSource: ${src.source || "not given"}\n${date}\n\n${src.text}`,
+  }];
+}
+
+// Picks complete incident cards and totals out of the JSON as it streams in, so
+// each card can be shown as soon as the model has finished writing it.
+export class CardStream {
+  constructor(emit) { this.emit = emit; this.reset(); }
+  reset() {
+    Object.assign(this, { buf: "", i: 0, depth: 0, inStr: false, esc: false, strStart: -1, lastKey: null,
+      arrayKey: null, objStart: -1, sentCode: false, sentReason: false });
+  }
+  push(text) {
+    this.buf += text;
+    for (; this.i < this.buf.length; this.i++) {
+      const c = this.buf[this.i];
+      if (this.inStr) {
+        if (this.esc) this.esc = false;
+        else if (c === "\\") this.esc = true;
+        else if (c === '"') { this.inStr = false; if (this.depth === 1) this.lastKey = this.buf.slice(this.strStart + 1, this.i); }
+        continue;
+      }
+      if (c === '"') { this.inStr = true; this.strStart = this.i; continue; }
+      if (c === "{" || c === "[") {
+        this.depth++;
+        if (this.depth === 2 && c === "[") this.arrayKey = this.lastKey;
+        if (this.depth === 3 && c === "{") this.objStart = this.i;
+        continue;
+      }
+      if (c === "}" || c === "]") {
+        if (this.depth === 3 && c === "}" && this.objStart >= 0) {
+          try {
+            const obj = JSON.parse(this.buf.slice(this.objStart, this.i + 1));
+            this.emit({ type: this.arrayKey === "incidents" ? "incident" : "total", data: obj });
+          } catch (e) { /* the final parse will report it */ }
+          this.objStart = -1;
+        }
+        this.depth--;
+      }
+    }
+    if (!this.sentCode) {
+      const m = this.buf.match(/"attack_hc"\s*:\s*"(yes|no)"/);
+      if (m) { this.sentCode = true; this.emit({ type: "attack_hc", data: m[1] }); }
+    }
+    if (!this.sentReason) {
+      const m = this.buf.match(/"reason"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+      if (m) { this.sentReason = true; this.emit({ type: "reason", data: JSON.parse('"' + m[1] + '"') }); }
+    }
+  }
+}
+
+// Codes one report. `client` is an Anthropic client; `onEvent` receives
+// {type: "stage" | "attack_hc" | "reason" | "incident" | "total" | "fetch_error", data}.
+export async function codeReport({ client, system, schema, source, onEvent, signal }) {
+  const tools = source.kind === "url"
+    ? [{ type: "web_fetch_20260318", name: "web_fetch", max_uses: 2, max_content_tokens: 60000 }]
+    : undefined;
+  const messages = [{ role: "user", content: userContent(source) }];
+  const stream_ = new CardStream(onEvent);
+  let usage = {};
+  let last = null;
+  for (let turn = 0; turn < 4; turn++) {
+    const params = {
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+      output_config: { effort: EFFORT, format: { type: "json_schema", schema } },
+      messages,
+    };
+    if (tools) params.tools = tools;
+    const stream = client.messages.stream(params, { signal });
+    for await (const ev of stream) {
+      if (ev.type === "content_block_start") {
+        const b = ev.content_block;
+        if (b.type === "thinking") onEvent({ type: "stage", data: "thinking" });
+        else if (b.type === "server_tool_use") onEvent({ type: "stage", data: b.name === "web_fetch" ? "fetching" : "filtering" });
+        else if (b.type === "web_fetch_tool_result") {
+          stream_.reset();
+          if (b.content && b.content.type === "web_fetch_tool_result_error") onEvent({ type: "fetch_error", data: b.content.error_code });
+          else onEvent({ type: "stage", data: "fetched" });
+        } else if (b.type === "text") { stream_.reset(); onEvent({ type: "stage", data: "writing" }); }
+      } else if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
+        stream_.push(ev.delta.text);
+      }
+    }
+    last = await stream.finalMessage();
+    usage = addUsage(usage, last.usage);
+    if (last.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: last.content });
+  }
+  // The answer is the JSON in the last text block (any note written before a web fetch
+  // comes in an earlier block).
+  const texts = last.content.filter((b) => b.type === "text").map((b) => b.text);
+  const text = texts.length ? texts[texts.length - 1] : "";
+  let result = null;
+  try { result = JSON.parse(text); } catch (e) { result = null; }
+  return { result, text, stop_reason: last.stop_reason, model: last.model, usage, cost: costOf(usage) };
+}
+
+// ---- Cards -------------------------------------------------------------------------
+
+const SIGN = {
+  direct_hit: "the facility itself was struck", repeat_strike: "struck before", double_tap: "a second strike on responders",
+  marked_or_notified: "marked or notified", precision_weapon: "precision weapon named",
+  military_use_claimed: "a party claims military use", warning_given: "a warning was given",
+};
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const nice = (x) => (x === null || x === undefined || x === "" ? "not stated" : String(x).replace(/_/g, " "));
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function fmtDate(d) {
+  if (!d) return "";
+  const [y, m, day] = d.split("-");
+  return day ? `${Number(day)} ${MONTHS[Number(m) - 1]} ${y}` : `${MONTHS[Number(m) - 1]} ${y}`;
+}
+
+function harm(c) {
+  const part = (label, k, i) => {
+    const bits = [];
+    if (c[k] !== null && c[k] !== undefined) bits.push(`${c[k]} killed`);
+    if (c[i] !== null && c[i] !== undefined) bits.push(`${c[i]} injured`);
+    return bits.length ? `${label}: ${bits.join(", ")}` : null;
+  };
+  const out = [part("health workers", "hw_killed", "hw_injured"), part("patients", "patients_killed", "patients_injured"),
+    part("others", "others_killed", "others_injured")].filter(Boolean);
+  if (c.hw_kidnapped) out.push(`${c.hw_kidnapped} health workers kidnapped`);
+  if (c.hw_arrested) out.push(`${c.hw_arrested} health workers arrested`);
+  return out.length ? out.join("; ") : "no numbers given";
+}
+
+// The questions on every card, in order; `group` ties each row to the codebook.
+export function cardRows(c) {
+  const amb = (c.targets || []).includes("health_transport")
+    ? `yes${c.transport_n ? ` (${c.transport_n})` : ""}, ${nice(c.transport_harm)}` : "none reported";
+  const signs = (c.intent_signs || []).length ? c.intent_signs.map((s) => SIGN[s] || nice(s)).join("; ") : "none stated";
+  return [
+    ["what", "Health care attacked", `yes: ${(c.targets || []).map(nice).join(", ")}`],
+    ["what", "Facility", `${nice(c.facility_type)}; ${nice(c.facility_harm)}; ${nice(c.location)}`],
+    ["who", "Anyone killed", nice(c.any_death)],
+    ["who", "Who was harmed", harm(c)],
+    ["what", "Ambulances", amb + (c.emergency_services === "yes" ? "; emergency crews attacked" : "")],
+    ["how", "Weapon", nice(c.weapon)],
+    ["how", "Carried out by", `${c.perpetrator_name || "not named"} (${nice(c.perpetrator_type)})`],
+    ["intent", "Intent, as reported", nice(c.intent_as_reported)],
+    ["intent", "Signs of intent stated", signs],
+    ["care", "Effect on care", nice(c.service_impact) + (c.days_out_of_service ? `, ${c.days_out_of_service} days` : "")],
+    ["care", "Reported or alleged", nice(c.certainty)],
+  ];
+}
+
+export function cardHTML(c, opts = {}) {
+  const when = c.incident_date ? fmtDate(c.incident_date) : c.incident_month ? `${fmtDate(c.incident_month)} (month only)` : "date not given";
+  const place = [c.settlement, c.admin1].filter(Boolean).join(", ") || "place not named";
+  const rows = cardRows(c).map(([g, k, v]) => `<dt data-g="${g}">${esc(k)}</dt><dd data-g="${g}">${esc(v)}</dd>`).join("");
+  const all = Object.entries(c).map(([k, v]) =>
+    `<tr><th scope="row"><code>${esc(k)}</code></th><td>${esc(Array.isArray(v) ? v.join(", ") || "[]" : v === null ? "null" : v)}</td></tr>`).join("");
+  return `<article class="card${opts.fresh ? " fresh" : ""}">
+  <p class="card-when" data-g="when">${esc(when)} · ${esc(place)} · ${esc(c.country || "")}</p>
+  <h3 data-g="what">${esc(c.facility_name || "Health care (facility not named)")}</h3>
+  <p class="card-sum" data-g="sum">${esc(c.summary)}</p>
+  <dl>${rows}</dl>
+  ${opts.foot ? `<p class="note">${opts.foot}</p>` : ""}
+  <details class="allf"><summary>All ${Object.keys(c).length} fields, as the model returned them</summary><table>${all}</table></details>
+</article>`;
+}
+
+export function totalHTML(t) {
+  return `<li><strong>${esc(Number(t.count).toLocaleString("en-US"))}</strong> ${esc(nice(t.measure))} · ${esc(nice(t.organisation))}, ${esc(t.country)}` +
+    `${t.period_start ? ` · since ${esc(fmtDate(t.period_start))}` : ""}${t.as_of ? ` · as of ${esc(fmtDate(t.as_of))}` : ""}</li>`;
+}
