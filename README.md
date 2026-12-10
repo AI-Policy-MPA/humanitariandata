@@ -7,11 +7,10 @@ Shwetha Mangalesh
 
 ## Guide
 
-| Looking for | Where |
+| Steps | Source |
 |---|---|
 | The analysis for OCHA | [The analysis page](https://ai-policy-mpa.github.io/humanitariandata/) |
-| What the AI pilot gives OCHA: incident cards, costs, how to rerun it | [The Pilot OCHA toolkit](https://ai-policy-mpa.github.io/humanitariandata/toolkit.html) |
-| How to rebuild the pages and every table | [Run it yourself](#run-it-yourself) |
+| What the AI pilot gives OCHA: incident cards, costs, how to rerun it | [The Pilot OCHA toolkit](https://ai-policy-mpa.github.io/humanitariandata/toolkit.html) |Reproducibility](#Reproducibility) |
 | The source of each number | [Results](#results), then [Reproducing the results](#reproducing-the-results) |
 | A script or a data file | [Files and folders](#files-and-folders) |
 | The codebooks the model used | [`project/docs/`](project/docs/) |
@@ -39,7 +38,7 @@ The analysis follows the eight steps of Bardach and Patashnik, in the same order
 | **Pilot** | Ukraine, 2022; extended to Syria, 2023, and, for the release history of the SHCC record only, the occupied Palestinian territory (oPt), 2023 |
 | **End Goal** | A web page for OCHA, and this repository with open-source code, and data where licenses allow, to re-run the analysis and simulations |
 
-## Run it yourself
+## Reproducibility
 
 The website and every table in `project/output/` rebuild from this repository and public downloads, with no API keys. With R 4.3 or later, install the packages:
 
@@ -238,7 +237,7 @@ So the fastest fix is in publishing, not coding: a short core record on HDX soon
 
 ## Reproducing the results
 
-The commands are in [Run it yourself](#run-it-yourself). The versions of R and of each package that produced the results are in `project/output/session_info.txt`, written by `R/14_session_info.R`.
+The commands are in [Reproducibility](#Reproducibility). The versions of R and of each package that produced the results are in `project/output/session_info.txt`, written by `R/14_session_info.R`.
 
 `03`, `06` and `07` download the SHCC files from HDX and the oblast outlines from geoBoundaries (OpenStreetMap, Open Database License 1.0) into `project/data/raw/`, which is not in the repository. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop with a message; run them again later. `11` matches the saved model answers in `project/data/processed/llm_runs/` to the SHCC files; `run=` names the model run the results use (without it, `11` takes the latest run for the pilot). `12` and `13` write the two pages in `docs/`. HDX updates the current SHCC files in place, so a later download can change the newest counts, entry dates and matches; the results use the files updated on HDX on 7 Dec 2026 (Ukraine), 23 Nov 2026 (Syria) and 30 Nov 2026 (oPt). The size and MD5 checksum of each file used are in the `current` row of `project/output/<pilot>/shcc_versions.csv`, so a new download can be checked against them.
 
@@ -273,6 +272,6 @@ Licences: the code is under the MIT License ([`LICENSE`](LICENSE)). The data kee
 
 ## Use of AI
 
-**Week 3, problem definition.** AI did not help me define the problem; however, it did help me rethink and refine the phrasing once I had it defined. Even that took multiple attempts and prompts. My first prompt returned with a response completely redefining my problem statement. Later drafts then reframed the problem as the untested accuracy of language models. Each response I noticed, embedded the solution, which is exactly what the eight-fold path asks that you not do. I rejected all of them and had to state the problem in my own words before Claude produced revisions that were usable. That took well over 6 prompts, and Claude kept drifting back towards including its own answer. Where it helped was the reframing. It helped me break up long sentences, replaced some casual phrasing, and also verified the 2024 figures against the published reports the links to which I had shared with it. I think AI for this has helped as an editing tool rather than with thinking process.
+I’ve learnt how to use AI in multiple ways, and I think it can be a great assistant and help with multiple steps of policy analysis.  Its value differs across the 8-fold path, and certain steps still required human judgement and thought.
 
-**Week 4, data sources & defining alternatives.** AI was really helpful this time to review additional data sources that I had not identified previously. I did review them to inclusion and credibility. With respect to defining alternatives, AI was not particularly helpful. I did run an experimental setup this time with subagents running in parallel to see what I could gain from splitting my task. 
+When I defined the problem, Claude kept recasting it as the accuracy of language models, which is its own solution. I wrote the problem myself and used AI only to edit the wording and check the figures. I did not use AI to construct the alternatives and define the criteria, since I felt this required a bit of a deep dive and using my own judgement. I think AI was most useful in research. In my particular project, it found data sources I had missed, which I checked for credibility; a model read 2,246 ReliefWeb reports for $15.43; and AI built the website and the toolkit page.  It was also helpful in building my slides from my results. AI produces the analysis in a relatively short time, but you still need a human to verify the analysis and results. In my project, the model was usually right when it flagged an attack, but it missed many. 86% of the attacks it found were already in the SHCC record (against 43% by chance), yet on 20 reports I had coded myself, it caught only 1 of the 4 attacks.
