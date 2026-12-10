@@ -54,7 +54,7 @@ needed <- c(shcc_file, boundaries_file, file.path(pilot, "shcc_versions.csv"),
 missing <- needed[!file.exists(needed)]
 if (length(missing) > 0) {
   stop("Missing: ", paste(missing, collapse = ", "),
-       ". Run R/03, R/06, R/07, R/08 and R/11 first (README, Run it yourself).")
+       ". Run R/03, R/06, R/07, R/08 and R/11 first (README, Reproducibility).")
 }
 
 # Prices per million tokens, as in ../hand-coding/R/03_code_llm.R
@@ -133,7 +133,7 @@ outcomes <- md_table(outcomes_lines)
 outcomes_intro <- str_trim(outcomes_lines[nzchar(str_trim(outcomes_lines)) & !str_detect(outcomes_lines, "^\\|")])
 # Alternatives as cards: letter, name, action and what it addresses. C and E are
 # the alternatives the page recommends (do first, and add alongside).
-rec_label <- c(C = "Do first", E = "Add alongside")
+rec_label <- c(C = "Start now", E = "In parallel")
 alt_cards <- paste0('<ol class="altcards">\n', paste0(vapply(seq_len(nrow(alternatives)), function(i) {
   key <- alternatives[[1]][i]
   rec <- key %in% names(rec_label)
@@ -159,11 +159,11 @@ ai_html <- paste0("<p>", md_inline(ai[nzchar(str_trim(ai))]), "</p>", collapse =
 # The install and run commands, exactly as in the README
 code_block <- function(lines, lang) {
   start <- which(lines == paste0("```", lang))[1]
-  if (is.na(start)) stop("README 'Run it yourself' has no ```", lang, " block.")
+  if (is.na(start)) stop("README 'Reproducibility' has no ```", lang, " block.")
   end <- start + which(lines[(start + 1):length(lines)] == "```")[1]
   paste(esc(lines[(start + 1):(end - 1)]), collapse = "\n")
 }
-repro <- section_lines("## Run it yourself")   # the install and run commands
+repro <- section_lines("## Reproducibility")   # the install and run commands
 install_code <- code_block(repro, "r")
 run_code <- code_block(repro, "bash")
 

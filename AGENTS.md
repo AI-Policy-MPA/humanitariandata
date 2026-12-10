@@ -4,7 +4,7 @@ Read `README.md` first: it states the policy question, audience, data, alternati
 
 ## The project
 
-- Policy analysis for MPA 2479, Applied AI for Public Policy (Brown, fall 2026). Owner: Shwetha Mangalesh.
+- Individual project, MPA 2479 Applied AI for Public Policy (Brown, fall 2026). Owner: Shwetha Mangalesh.
 - Audience: UN OCHA, in particular its Centre for Humanitarian Data, which runs the Humanitarian Data Exchange (HDX). WHO SSA and SHCC are data sources, not the audience.
 - The problem is that attacks on health care are recorded late and incompletely. A language model is one alternative being tested (Alternative E), never the problem itself.
 - Pilots, set up in `project/R/countries.R`: Ukraine 2022 and Syria 2023 (model run and match with SHCC), and the occupied Palestinian territory 2023 (release history of the SHCC record only).
@@ -28,7 +28,7 @@ Read `README.md` first: it states the policy question, audience, data, alternati
 
 - R only (version 4.3 or later), tidyverse style, with comments.
 - Run every script from the `project/` folder: `cd project`, then `Rscript R/<script>.R`. Scripts are numbered in run order (there is no `01` or `04`). `03`, `07`, `08` and `11` take the pilot as an argument (`ukr`, `syr`, `pse`; `11` only `ukr` and `syr`).
-- To reproduce the website and tables, run the commands in the README section "Run it yourself" (details under "Reproducing the results"). They need internet access and no keys. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop; run them again later. Do not work around the challenge.
+- To reproduce the website and tables, run the commands in the README section "Reproducibility" (details under "Reproducing the results"). They need internet access and no keys. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop; run them again later. Do not work around the challenge.
 - `countries.R` and `hdx_helpers.R` are sourced by other scripts; they are not steps of their own.
 - `docs/index.html` and `docs/toolkit.html` are written by `project/R/12_build_site.R` and `13_build_toolkit.R` from `project/R/templates/`. Edit the templates or scripts and rebuild; do not edit the pages by hand.
 - The website reads the policy question, problem statement, alternatives, criteria, projected outcomes and the "Limits" paragraph from `README.md`. Change them there, then rebuild.
