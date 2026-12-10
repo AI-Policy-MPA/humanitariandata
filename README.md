@@ -10,8 +10,7 @@ Shwetha Mangalesh
 | Steps | Source |
 |---|---|
 | The analysis for OCHA | [The analysis page](https://ai-policy-mpa.github.io/humanitariandata/) |
-| What the AI pilot gives OCHA: incident cards, costs, how to rerun it | [The Pilot OCHA toolkit](https://ai-policy-mpa.github.io/humanitariandata/toolkit.html) |
-| How to rebuild the pages and every table | [Run it yourself](#run-it-yourself) |
+| What the AI pilot gives OCHA: incident cards, costs, how to rerun it | [The Pilot OCHA toolkit](https://ai-policy-mpa.github.io/humanitariandata/toolkit.html) |Reproducibility](#Reproducibility) |
 | The source of each number | [Results](#results), then [Reproducing the results](#reproducing-the-results) |
 | A script or a data file | [Files and folders](#files-and-folders) |
 | The codebooks the model used | [`project/docs/`](project/docs/) |
