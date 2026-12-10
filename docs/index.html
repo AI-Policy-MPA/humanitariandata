@@ -82,6 +82,7 @@ nav.toc ul {
 }
 nav.toc li.cta a { color: var(--series-1); border: 1px solid var(--series-1); border-radius: 999px; padding: 4px 12px; }
 nav.toc a { color: var(--ink-2); text-decoration: none; }
+nav.toc a b { color: var(--accent-ink); font-weight: 800; margin-right: 5px; }
 nav.toc a:hover, nav.toc a:focus-visible { color: var(--ink); text-decoration: underline; }
 section { --bg: var(--surface); background: var(--bg); padding: 56px max(20px, calc((100% - 900px) / 2)); margin: 0; }
 section.band { --bg: var(--band); }
@@ -296,23 +297,23 @@ section.dark .note { color: rgba(255,255,255,0.78); }
 <body>
 <a class="skip" href="#summary">Skip to content</a>
 <header class="hero" style="--hero: url('img/mariupol-hospital-2022.jpg')">
-  <p class="kicker">Policy analysis · MPA 2479 · For UN OCHA's Centre for Humanitarian Data</p>
+  <p class="kicker">For UN OCHA's Centre for Humanitarian Data · Brown University, MPA 2479</p>
   <h1>Attacks on health care: complete and current data for OCHA</h1>
-  <p class="q"><strong>Policy question:</strong> How can the UN Office for the Coordination of Humanitarian Affairs (OCHA) obtain complete and current data on attacks on health care to guide humanitarian response decisions?</p>
+  <p class="q"><strong>The question:</strong> How can the UN Office for the Coordination of Humanitarian Affairs (OCHA) obtain complete and current data on attacks on health care to guide humanitarian response decisions?</p>
   <p class="byline">Shwetha Mangalesh · MPA 2479 Applied AI for Public Policy, Brown University · Pilots: Ukraine 2022, with Syria and the occupied Palestinian territory 2023 · Page built 10 Dec 2026 from <a href="https://github.com/AI-Policy-MPA/humanitariandata">the project repository</a></p>
   <p class="credit">Photo: children's and maternity hospital, Mariupol, 9 March 2022 · ArmyInform, <a href="https://commons.wikimedia.org/wiki/File:Наслідки_обстрілу_дитячої_лікарні_та_пологового_будинку_в_Маріуполі,_9_березня_2022_року.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </header>
 <nav class="toc" aria-label="Sections">
   <ul>
-    <li><a href="#problem">1. Problem</a></li>
-    <li><a href="#data">2. Evidence</a></li>
-    <li><a href="#alternatives">3. Alternatives</a></li>
-    <li><a href="#criteria">4. Criteria</a></li>
-    <li><a href="#outcomes">5. Outcomes</a></li>
-    <li><a href="#tradeoffs">6. Trade-offs</a></li>
-    <li><a href="#recommendation">7. Recommendation</a></li>
-    <li><a href="#story">8. Story</a></li>
-    <li><a href="#ai">AI use</a></li>
+    <li><a href="#problem"><b>1</b>Problem</a></li>
+    <li><a href="#data"><b>2</b>Evidence</a></li>
+    <li><a href="#alternatives"><b>3</b>Options</a></li>
+    <li><a href="#criteria"><b>4</b>Criteria</a></li>
+    <li><a href="#outcomes"><b>5</b>Outcomes</a></li>
+    <li><a href="#tradeoffs"><b>6</b>Trade-offs</a></li>
+    <li><a href="#recommendation"><b>7</b>Decision</a></li>
+    <li><a href="#story"><b>8</b>Message</a></li>
+    <li><a href="#ai">Use of AI</a></li>
     <li class="cta"><a href="toolkit.html">Pilot OCHA toolkit →</a></li>
   </ul>
 </nav>
@@ -340,7 +341,7 @@ section.dark .note { color: rgba(255,255,255,0.78); }
 
 <section id="problem" class="band">
   <p class="kicker">Step 1 · Define the problem</p>
-  <h2><span class="num">1</span>The problem and its audience</h2>
+  <h2><span class="num">1</span>The problem, and who can act on it</h2>
   <p class="takeaway">Attacks on health care are rising faster than analysts can code the reports, so the record OCHA relies on arrives late and incomplete.</p>
   <div class="stats">
     <div class="stat key"><div class="v">3,623</div><div class="l">incidents of violence against health care in 36 conflict-affected countries, 2024</div></div>
@@ -352,7 +353,7 @@ section.dark .note { color: rgba(255,255,255,0.78); }
   <div class="audience">
     <div class="seal" aria-hidden="true">OCHA</div>
     <div>
-      <h3>Prepared for UN OCHA's Centre for Humanitarian Data</h3>
+      <h3>The audience: UN OCHA's Centre for Humanitarian Data</h3>
       <p>The UN Office for the Coordination of Humanitarian Affairs (OCHA) supports humanitarian organizations to respond to people caught in crises, and collects, analyses and shares data to help them. Its mandate, set in 1998, covers the coordination of humanitarian response, policy development and humanitarian advocacy. Its 2023–2026 strategic plan names concrete protection outcomes and leadership on humanitarian access among its six priorities: both depend on knowing where health care is being attacked.</p>
       <dl>
         <dt>Centre for Humanitarian Data</dt><dd>Created in 2017 in OCHA's Information Management Branch to increase the use and impact of data in the humanitarian sector. Its 2023–2027 plan puts data quality ahead of data quantity.</dd>
@@ -360,7 +361,7 @@ section.dark .note { color: rgba(255,255,255,0.78); }
         <dt>ReliefWeb</dt><dd>OCHA's humanitarian information service: updates from more than 4,000 sources, with editorial review and AI-powered tagging. Its reports are what the model reads here.</dd>
       </dl>
       <p><strong>Why OCHA.</strong> OCHA coordinates the humanitarian response that these data are meant to inform. Its Centre for Humanitarian Data runs the <a href="https://data.humdata.org/">Humanitarian Data Exchange</a>, where the SHCC incident data are published. OCHA does not collect these data. It depends on SHCC, WHO, and others to record attacks, and it uses what they record to make decisions. OCHA also runs <a href="https://reliefweb.int">ReliefWeb</a>, which collects reports from humanitarian agencies, UN missions, NGOs and news outlets. This gives OCHA direct access to report text that can be screened for attacks on health care.</p>
-      <p class="disclaimer">Independent student analysis for MPA 2479, Brown University; not affiliated with or endorsed by OCHA. Facts about OCHA from <a href="https://www.unocha.org/ocha">unocha.org</a>, <a href="https://centre.humdata.org/what-we-do/">centre.humdata.org</a> and <a href="https://reliefweb.int/about">reliefweb.int</a>, checked 10 Dec 2026.</p>
+      <p class="disclaimer">Coursework for MPA 2479 at Brown University; it does not speak for OCHA. Facts about OCHA from <a href="https://www.unocha.org/ocha">unocha.org</a>, <a href="https://centre.humdata.org/what-we-do/">centre.humdata.org</a> and <a href="https://reliefweb.int/about">reliefweb.int</a>, checked 10 Dec 2026.</p>
     </div>
   </div>
 </section>
@@ -642,9 +643,9 @@ section.dark .note { color: rgba(255,255,255,0.78); }
   <ol class="altcards">
 <li class="altcard"><span class="altkey">A</span><div><h3>Let present trends continue</h3><p>No change. OCHA continues to use SHCC and WHO SSA data as each organization publishes them.</p><p class="tags"><span>Baseline</span></p></div></li>
 <li class="altcard"><span class="altkey">B</span><div><h3>More analysts</h3><p>OCHA funds, or mobilizes donor funding for, additional coding staff at Insecurity Insight (SHCC) and WHO SSA.</p><p class="tags"><span>Timeliness</span></p></div></li>
-<li class="altcard rec"><span class="altkey">C</span><div><h3>Two-speed release <em>Primary</em></h3><p>OCHA sets a standard on HDX for publishing a short core record of each incident (date, location, type of attack) soon after it is reported, with the full coding released later.</p><p class="tags"><span>Timeliness</span></p></div></li>
+<li class="altcard rec"><span class="altkey">C</span><div><h3>Two-speed release <em>Do first</em></h3><p>OCHA sets a standard on HDX for publishing a short core record of each incident (date, location, type of attack) soon after it is reported, with the full coding released later.</p><p class="tags"><span>Timeliness</span></p></div></li>
 <li class="altcard"><span class="altkey">D</span><div><h3>Pool the sources</h3><p>OCHA convenes SHCC, WHO SSA, ACLED, and the Aid Worker Security Database to adopt a shared codebook and publish one merged, de-duplicated dataset on HDX.</p><p class="tags"><span>Completeness</span></p></div></li>
-<li class="altcard rec"><span class="altkey">E</span><div><h3>AI-assisted coding to support analysts <em>Supplemental</em></h3><p>OCHA's Centre for Humanitarian Data pilots a shared tool in which a language model screens incoming ReliefWeb reports for attacks on health care, drafts the codes for each incident, and analysts review and correct them.</p><p class="tags"><span>Timeliness</span><span>Completeness</span></p></div></li>
+<li class="altcard rec"><span class="altkey">E</span><div><h3>AI-assisted coding to support analysts <em>Add alongside</em></h3><p>OCHA's Centre for Humanitarian Data pilots a shared tool in which a language model screens incoming ReliefWeb reports for attacks on health care, drafts the codes for each incident, and analysts review and correct them.</p><p class="tags"><span>Timeliness</span><span>Completeness</span></p></div></li>
 </ol>
 </section>
 
@@ -677,17 +678,17 @@ section.dark .note { color: rgba(255,255,255,0.78); }
   <h2><span class="num">5</span>How each alternative is likely to do</h2>
   <p class="takeaway">A two-speed release goes straight at the year-long delay; AI-assisted coding adds a cheap early signal but misses attacks.</p>
   <figure class="glance-fig">
-    <figcaption><strong>Only the two-speed release does well on every measured criterion</strong> · each alternative at a glance; * marks a projection, as in the table below</figcaption>
+    <figcaption><strong>Only the two-speed release is strong on every measured criterion</strong> · each alternative at a glance; * marks a projection, as in the table below</figcaption>
     <div class="scroll"><table class="glance">
     <thead><tr><th></th><th>Completeness</th><th>Timeliness</th><th>Accuracy</th><th>Cost</th><th>Equity</th></tr></thead>
     <tbody>
     <tr><th scope="row">A. Let present trends continue</th><td><span class="rate r3"><i></i><i></i><i></i></span>51 of 59 attacks found in reports already in the record</td><td><span class="rate r1"><i></i><i></i><i></i></span>Public 345 days after the first report</td><td><span class="rate r3"><i></i><i></i><i></i></span>Analysts' coding, the reference</td><td><span class="rate r3"><i></i><i></i><i></i></span>No new cost</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
     <tr><th scope="row">B. More analysts</th><td><span class="rate r2"><i></i><i></i><i></i></span>Could add sources not coded now*</td><td><span class="rate r2"><i></i><i></i><i></i></span>Faster entry, not a faster release*</td><td><span class="rate r3"><i></i><i></i><i></i></span>As today</td><td><span class="rate r1"><i></i><i></i><i></i></span>Staff cost, not estimated</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
-    <tr class="rec"><th scope="row">C. Two-speed release<em>Primary</em></th><td><span class="rate r3"><i></i><i></i><i></i></span>No change</td><td><span class="rate r3"><i></i><i></i><i></i></span>About a month after the first report, not a year*</td><td><span class="rate r3"><i></i><i></i><i></i></span>Core fields analysts already code</td><td><span class="rate r3"><i></i><i></i><i></i></span>Low: a release standard on HDX*</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
+    <tr class="rec"><th scope="row">C. Two-speed release<em>Do first</em></th><td><span class="rate r3"><i></i><i></i><i></i></span>No change</td><td><span class="rate r3"><i></i><i></i><i></i></span>About a month after the first report, not a year*</td><td><span class="rate r3"><i></i><i></i><i></i></span>Core fields analysts already code</td><td><span class="rate r3"><i></i><i></i><i></i></span>Low: a release standard on HDX*</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
     <tr><th scope="row">D. Pool the sources</th><td><span class="rate r3"><i></i><i></i><i></i></span>Likely the largest gain*</td><td><span class="rate r1"><i></i><i></i><i></i></span>Slower at first, while a shared codebook is agreed*</td><td><span class="rate na"><i></i><i></i><i></i></span>Depends on the shared codebook</td><td><span class="rate r1"><i></i><i></i><i></i></span>High: four organizations</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
-    <tr class="rec"><th scope="row">E. AI-assisted coding<em>Supplemental</em></th><td><span class="rate r2"><i></i><i></i><i></i></span>An early signal: covers 7% of SHCC's record</td><td><span class="rate r3"><i></i><i></i><i></i></span>First report 7 days after the attack</td><td><span class="rate r2"><i></i><i></i><i></i></span>Every yes was right, but it found 1 of 4 attacks</td><td><span class="rate r3"><i></i><i></i><i></i></span>About $7 per 1,000 reports, plus review time</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
+    <tr class="rec"><th scope="row">E. AI-assisted coding<em>Add alongside</em></th><td><span class="rate r2"><i></i><i></i><i></i></span>An early signal: covers 7% of SHCC's record</td><td><span class="rate r3"><i></i><i></i><i></i></span>First report 7 days after the attack</td><td><span class="rate r2"><i></i><i></i><i></i></span>Every yes was right, but it found 1 of 4 attacks</td><td><span class="rate r3"><i></i><i></i><i></i></span>About $7 per 1,000 reports, plus review time</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
     </tbody></table></div>
-    <p class="glance-key"><span><span class="rate r3"><i></i><i></i><i></i></span> Does well</span><span><span class="rate r2"><i></i><i></i><i></i></span> Partly</span><span><span class="rate r1"><i></i><i></i><i></i></span> Does poorly</span><span><span class="rate na"><i></i><i></i><i></i></span> Not measured</span></p>
+    <p class="glance-key"><span><span class="rate r3"><i></i><i></i><i></i></span> Strong</span><span><span class="rate r2"><i></i><i></i><i></i></span> Partial</span><span><span class="rate r1"><i></i><i></i><i></i></span> Weak</span><span><span class="rate na"><i></i><i></i><i></i></span> Not measured</span></p>
   </figure>
   <details class="more"><summary>The projections in full, with the evidence behind each</summary>
   <p>Each alternative is projected on each criterion from the results above. Cells marked <em>projection</em> are judgments drawn from those results; <em>not measured</em> marks what the pilots did not test.</p>
@@ -705,12 +706,12 @@ section.dark .note { color: rgba(255,255,255,0.78); }
 
 <section id="tradeoffs">
   <p class="kicker">Step 6 · Confront the trade-offs</p>
-  <h2><span class="num">6</span>Confronting the trade-offs</h2>
-  <p class="takeaway">No alternative wins on every criterion. Three trade-offs decide the choice.</p>
+  <h2><span class="num">6</span>Where the alternatives pull apart</h2>
+  <p class="takeaway">Each alternative is strong in one place and weak in another. Three tensions decide the choice.</p>
   <div class="trio">
     <div><p class="n">Trade-off 1</p><h3>The delay is in publishing</h3><p>Insecurity Insight entered the matched attacks a median of 27 days after the first ReliefWeb report, but the first public release that held them came a median of 345 days after it. That favours a faster release (C) over more analysts (B).</p></div>
-    <div><p class="n">Trade-off 2</p><h3>Speed against accuracy</h3><p>The model is fast and cheap, but it found only 1 of the 4 reports I had coded as describing an attack, and on damage it agrees with SHCC's coding no more often than chance. Analysts still have to review what it drafts (E).</p></div>
-    <div><p class="n">Trade-off 3</p><h3>Coverage against effort</h3><p>The attacks found in ReliefWeb reports cover 7% of SHCC's Ukraine 2022 incidents that give an oblast, and 21 of the 59 reached ReliefWeb only through Insecurity Insight's own updates. Pooling the sources (D) would close more of the gap, but asks the most of partners.</p></div>
+    <div><p class="n">Trade-off 2</p><h3>Fast, but it misses attacks</h3><p>The model is fast and cheap, but it found only 1 of the 4 reports I had coded as describing an attack, and on damage it agrees with SHCC's coding no more often than chance. Analysts still have to review what it drafts (E).</p></div>
+    <div><p class="n">Trade-off 3</p><h3>More coverage costs more effort</h3><p>The attacks found in ReliefWeb reports cover 7% of SHCC's Ukraine 2022 incidents that give an oblast, and 21 of the 59 reached ReliefWeb only through Insecurity Insight's own updates. Pooling the sources (D) would close more of the gap, but asks the most of partners.</p></div>
   </div>
   <p>Which weighs more depends on the use: an operational alert needs speed; an annual advocacy report needs completeness. This analysis gives timeliness the most weight, because the delay sits in publication, which OCHA can change. Equity matters too, but it was not measured for any alternative.</p>
 </section>
@@ -722,19 +723,19 @@ section.dark .note { color: rgba(255,255,255,0.78); }
 
 <section id="recommendation" class="dark">
   <p class="kicker">Step 7 · Decide</p>
-  <h2><span class="num">7</span>Recommendation</h2>
+  <h2><span class="num">7</span>What OCHA should do</h2>
   <p class="takeaway">Publish a fast core record of each attack, and let a model help analysts read the reports.</p>
   <div class="trio">
-    <div><p class="n">Primary · Alternative C</p><h3>Two-speed release</h3><ul><li>Agree with Insecurity Insight to publish a core record on HDX (date, area and type of attack) soon after each incident is entered.</li><li>Keep the full coding for the regular release.</li><li>It uses fields analysts already code, so the cost is low.</li></ul></div>
-    <div><p class="n">Supplemental · Alternative E</p><h3>AI to assist analysts</h3><ul><li>Screen new ReliefWeb reports with a model and draft incident cards, including response details the public file does not hold.</li><li>Analysts verify every card; damage and perpetrator are never coded without review.</li><li>About $7 per 1,000 reports read in the two pilots (<a href="toolkit.html#rerun">cost box</a>).</li></ul></div>
+    <div><p class="n">Do first · Alternative C</p><h3>Two-speed release</h3><ul><li>Agree with Insecurity Insight to publish a core record on HDX (date, area and type of attack) soon after each incident is entered.</li><li>Keep the full coding for the regular release.</li><li>It uses fields analysts already code, so the cost is low.</li></ul></div>
+    <div><p class="n">Add alongside · Alternative E</p><h3>AI to assist analysts</h3><ul><li>Screen new ReliefWeb reports with a model and draft incident cards, including response details the public file does not hold.</li><li>Analysts verify every card; damage and perpetrator are never coded without review.</li><li>About $7 per 1,000 reports read in the two pilots (<a href="toolkit.html#rerun">cost box</a>).</li></ul></div>
     <div><p class="n">Not now</p><h3>More analysts, and pooling</h3><ul><li><strong>More analysts (B):</strong> entry is not the main delay.</li><li><strong>Pooling the sources (D):</strong> the largest gain at the highest cost; revisit once a shared core record exists.</li></ul></div>
   </div>
-  <p class="note"><strong>What this analysis cannot answer:</strong> whether some places are missed more than others (equity); how the method does in other years, other languages and attached PDFs; and whether SHCC's current file on HDX, now updated in place, has already shortened the year-long wait. If it has, part of C is already in place and the case shifts toward E.</p>
+  <p class="note"><strong>Left open:</strong> whether some places are missed more than others (equity); how the method does in other years, other languages and attached PDFs; and whether SHCC's current file on HDX, now updated in place, has already shortened the year-long wait. If it has, part of C is already in place and the case shifts toward E.</p>
 </section>
 
 <section id="story" class="band">
   <p class="kicker">Step 8 · Tell your story</p>
-  <h2><span class="num">8</span>The story for OCHA</h2>
+  <h2><span class="num">8</span>The message for OCHA</h2>
   <p class="takeaway">The record of attacks on health care is mostly complete, but about a year late. OCHA can publish it faster, and a model can help analysts read OCHA's own reports.</p>
   <p class="lead-story">Attacks on health care are rising faster than analysts can code the reports. OCHA publishes the record that Insecurity Insight compiles for SHCC on HDX, and that record is meant to guide the medical response, support accountability and inform protection and access decisions.</p>
   <p>For Ukraine in 2022, the record was mostly complete: 86% of the attacks a model found in OCHA's own ReliefWeb reports match an SHCC incident, against 43% by chance. But it was late. Reports appeared a median of 7 days after an attack, and Insecurity Insight entered the attacks a median of 27 days after the first report, yet the first public release that held them came a median of 345 days after it.</p>
@@ -744,7 +745,7 @@ section.dark .note { color: rgba(255,255,255,0.78); }
 
 <section id="ai">
   <p class="kicker">Use of AI</p>
-  <h2>How I used AI</h2>
+  <h2>Use of AI</h2>
   <p><strong>Week 3, problem definition.</strong> AI did not help me define the problem; however, it did help me rethink and refine the phrasing once I had it defined. Even that took multiple attempts and prompts. My first prompt returned with a response completely redefining my problem statement. Later drafts then reframed the problem as the untested accuracy of language models. Each response I noticed, embedded the solution, which is exactly what the eight-fold path asks that you not do. I rejected all of them and had to state the problem in my own words before Claude produced revisions that were usable. That took well over 6 prompts, and Claude kept drifting back towards including its own answer. Where it helped was the reframing. It helped me break up long sentences, replaced some casual phrasing, and also verified the 2024 figures against the published reports the links to which I had shared with it. I think AI for this has helped as an editing tool rather than with thinking process.</p>
 <p><strong>Week 4, data sources &amp; defining alternatives.</strong> AI was really helpful this time to review additional data sources that I had not identified previously. I did review them to inclusion and credibility. With respect to defining alternatives, AI was not particularly helpful. I did run an experimental setup this time with subagents running in parallel to see what I could gain from splitting my task. </p>
 </section>
@@ -792,7 +793,7 @@ Rscript R/13_build_toolkit.R</code></pre>
     <li>Ambulances near the city hospital, Kramatorsk, 6 October 2026. State Emergency Service of Ukraine, Wikimedia Commons, CC BY 4.0.</li>
     <li>Okhmatdyt Children's Hospital, Kyiv, 8 July 2024. Oksana Ivanets and Oleksandr Shulman / ArmyInform, Wikimedia Commons, CC BY 4.0.</li>
   </ul>
-  <p class="disclaimer">Independent student analysis for MPA 2479 at Brown University. Not affiliated with or endorsed by OCHA, WHO, SHCC or Insecurity Insight.</p>
+  <p class="disclaimer">Coursework for MPA 2479 at Brown University. It does not speak for OCHA, WHO, SHCC or Insecurity Insight, and none of them reviewed it.</p>
   <p>Website: <a href="https://ai-policy-mpa.github.io/humanitariandata/">https://ai-policy-mpa.github.io/humanitariandata/</a> · Repository: <a href="https://github.com/AI-Policy-MPA/humanitariandata">https://github.com/AI-Policy-MPA/humanitariandata</a></p>
 </footer>
 
