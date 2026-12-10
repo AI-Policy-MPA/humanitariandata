@@ -238,7 +238,7 @@ So the fastest fix is in publishing, not coding: a short core record on HDX soon
 
 ## Reproducing the results
 
-The commands are in [Run it yourself](#run-it-yourself). The versions of R and of each package that produced the results are in `project/output/session_info.txt`, written by `R/14_session_info.R`.
+The commands are in [Reproducibility](#Reproducibility). The versions of R and of each package that produced the results are in `project/output/session_info.txt`, written by `R/14_session_info.R`.
 
 `03`, `06` and `07` download the SHCC files from HDX and the oblast outlines from geoBoundaries (OpenStreetMap, Open Database License 1.0) into `project/data/raw/`, which is not in the repository. If HDX answers with a firewall challenge, `03` and `07` wait and retry, then stop with a message; run them again later. `11` matches the saved model answers in `project/data/processed/llm_runs/` to the SHCC files; `run=` names the model run the results use (without it, `11` takes the latest run for the pilot). `12` and `13` write the two pages in `docs/`. HDX updates the current SHCC files in place, so a later download can change the newest counts, entry dates and matches; the results use the files updated on HDX on 7 Dec 2026 (Ukraine), 23 Nov 2026 (Syria) and 30 Nov 2026 (oPt). The size and MD5 checksum of each file used are in the `current` row of `project/output/<pilot>/shcc_versions.csv`, so a new download can be checked against them.
 
