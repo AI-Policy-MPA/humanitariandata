@@ -14,6 +14,15 @@
 **/data/raw/*
 !**/data/raw/.gitkeep
 
+# Except the three SHCC files the results use (Insecurity Insight, CC BY-SA, from HDX).
+# HDX replaces them in place and keeps no earlier copy, so they are kept here.
+!project/data/raw/hdx_ukr/
+!project/data/raw/hdx_syr/
+!project/data/raw/hdx_pse/
+project/data/raw/hdx_*/*
+!project/data/raw/hdx_*/2016-2026-*-attacks-on-health-care-incident-data.xlsx
+!project/data/raw/hdx_*/2016-2026-*-attacks-on-health-care-incident-data_retrieved.txt
+
 # Reading sheets with full ReliefWeb report text. The text belongs to its
 # original sources, so it stays local (README, Analysis Plan).
 **/output/local/

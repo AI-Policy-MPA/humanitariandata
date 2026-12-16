@@ -10,7 +10,8 @@
 // The two requests it passes on:
 //   fetch call:   the basic web fetch tool, one message naming the link, low effort
 //   reading call: the pilot's prompt and output schema (checked against their SHA-256
-//                 hashes), no tools, one message holding the report
+//                 hashes), no tools, one message holding the report as text, a PDF or
+//                 images
 // Anything else is refused. Spending is capped by the spend limit of the key's workspace
 // in the Anthropic Console.
 
@@ -26,6 +27,8 @@ const SCHEMA_SHA256 = "dcd0e961bb062ce75f9222b47987f53ed04100cb21b0365a1fb11d375
 const FETCH_TOOL = JSON.stringify({ type: "web_fetch_20250910", name: "web_fetch", max_uses: 1, max_content_tokens: 60000 });
 const FETCH_ASK = /^Fetch this web page once with the web fetch tool: https?:\/\/\S{1,2000}\nDo not follow links from it\. When it has been fetched, reply with the single word: done\.$/;
 const SCHEMA_ASK = "Answer with one JSON object and nothing else. It must follow this JSON schema exactly:\n";
+const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+const MAX_BLOCKS = 8; // up to five images, the report's text and the schema, as in docs/js/cardmaker.js
 
 export default {
   async fetch(request, env) {
@@ -96,7 +99,7 @@ export async function check(b) {
   const oc = b.output_config;
   if (!oc || typeof oc !== "object" || oc.effort !== "medium") return "settings";
   const content = first.content;
-  if (!Array.isArray(content) || content.length < 1 || content.length > 3 || !content.every(reportBlock)) return "message";
+  if (!Array.isArray(content) || content.length < 1 || content.length > MAX_BLOCKS || !content.every(reportBlock)) return "message";
   if (oc.format !== undefined) { // the schema enforced by the API
     if (Object.keys(oc).sort().join(",") !== "effort,format" || !oc.format || oc.format.type !== "json_schema") return "schema";
     if ((await sha256(JSON.stringify(oc.format.schema))) !== SCHEMA_SHA256) return "schema";
@@ -109,16 +112,16 @@ export async function check(b) {
   return null;
 }
 
-// A report reaches the model as text, or as a PDF with a line of text about it.
+// A report reaches the model as text, as a PDF or as images, with a line of text about them.
 function reportBlock(c) {
   if (!c || typeof c !== "object") return false;
   const keys = Object.keys(c).sort().join(",");
   if (c.type === "text") return keys === "text,type" && typeof c.text === "string";
-  if (c.type === "document") {
-    const s = c.source;
-    return (keys === "source,type" || keys === "source,title,type") && s && s.type === "base64" &&
-      s.media_type === "application/pdf" && typeof s.data === "string" && Object.keys(s).length === 3;
-  }
+  const s = c.source;
+  const base64 = (types) => s && typeof s === "object" && s.type === "base64" && types.includes(s.media_type) &&
+    typeof s.data === "string" && Object.keys(s).length === 3;
+  if (c.type === "document") return (keys === "source,type" || keys === "source,title,type") && base64(["application/pdf"]);
+  if (c.type === "image") return keys === "source,type" && base64(IMAGE_TYPES);
   return false;
 }
 

@@ -1,0 +1,7 @@
+dataset: syria-violent-and-threatening-incidents-against-healthcare
+file: 2016-2026 SYR Attacks on Health Care Incident Data.xlsx
+resource_id: 16febfd2-0c56-49fd-b98d-6d08ecffb7f7
+hdx_last_modified: 2026-11-23T08:09:32.534340
+url: https://data.humdata.org/dataset/0aed076c-5e32-4dfd-a5f2-2779d153dc90/resource/16febfd2-0c56-49fd-b98d-6d08ecffb7f7/download/2016-2026-syr-attacks-on-health-care-incident-data.xlsx
+retrieved: 2026-12-02 22:10:26 EST
+bytes: 176409

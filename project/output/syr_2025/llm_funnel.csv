@@ -1,0 +1,18 @@
+step,n,unit,level,run_id
+Reports sent to the model,368,reports,,20261216_135547
+Reports coded (a valid answer),368,reports,,20261216_135547
+Reports coded yes (a specific attack),35,reports,,20261216_135547
+Incidents the model listed,43,incidents,day,20261216_135547
+In the pilot country,43,incidents,day,20261216_135547
+Dated to the day,9,incidents,day,20261216_135547
+Between 1 Jan and 31 Dec 2025,8,incidents,day,20261216_135547
+Not after the report's own date,8,incidents,day,20261216_135547
+Governorate given,5,incidents,day,20261216_135547
+Not a non-conflict actor,5,incidents,day,20261216_135547
+Events after removing repeats,4,events,day,20261216_135547
+In the pilot country,43,incidents,month,20261216_135547
+"Dated to the day or the month, in the pilot period",34,incidents,month,20261216_135547
+Not after the report's own date,34,incidents,month,20261216_135547
+Governorate given,23,incidents,month,20261216_135547
+Not a non-conflict actor,23,incidents,month,20261216_135547
+Events after removing repeats,11,events,month,20261216_135547

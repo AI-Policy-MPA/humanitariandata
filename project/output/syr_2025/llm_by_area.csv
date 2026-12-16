@@ -1,0 +1,16 @@
+area,events,matched,not_found,shcc,chance_matched,month_events,month_matched,month_chance_matched,share_matched,chance_share
+Latakia,0,0,0,12,0,2,2,0.3333333333333333,,
+As-Suweida,2,2,0,8,0.25,2,2,0.16666666666666666,1,0.125
+Aleppo,1,0,1,9,0.375,1,1,0.5,0,0.375
+Tartus,0,0,0,5,0,2,2,0,,
+Dar'a,0,0,0,5,0,1,0,0.6666666666666666,,
+Damascus,0,0,0,4,0,0,0,0,,
+Hama,0,0,0,4,0,0,0,0,,
+Idleb,1,0,1,1,0,1,0,0,0,0
+Deir ez-Zor,0,0,0,3,0,0,0,0,,
+Ar-Raqqa,0,0,0,2,0,0,0,0,,
+Rif Dimashq,0,0,0,2,0,0,0,0,,
+Al-Hasaka,0,0,0,1,0,0,0,0,,
+Al-Quneitra,0,0,0,1,0,0,0,0,,
+"Latakia, Tartous",0,0,0,0,0,1,0,0,,
+"Latakia, Tartus",0,0,0,0,0,1,0,0,,

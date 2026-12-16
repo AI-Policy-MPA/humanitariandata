@@ -166,11 +166,43 @@ countries <- list(
   )
 )
 
-# The country chosen on the command line (first three-letter argument), default Ukraine
+# Later years. The model runs on 2025 use the same settings as the first pilots,
+# except the period, the releases that hold incidents dated that year, and the
+# checkpoints. Ukraine's May 2026 file is the only earlier release that holds 2025;
+# no earlier Syria release was downloaded, so Syria 2025 uses the current file only.
+later_years <- list(
+  ukr = list(`2025` = list(
+    start = as.Date("2025-01-01"), releases = "ukr_2022_2025", same_incidents = NULL,
+    first_release_order = c("ukr_2022_2025", "current"),
+    checkpoints = tibble(label = c("31 Dec 2025", "May 2026 release"),
+                         on = as.Date(c("2025-12-31", "2026-06-30")))
+  )),
+  syr = list(`2025` = list(
+    start = as.Date("2025-01-01"), releases = character(0), same_incidents = NULL,
+    first_release_order = "current",
+    checkpoints = tibble(label = c("31 Dec 2025", "30 Jun 2026"),
+                         on = as.Date(c("2025-12-31", "2026-06-30")))
+  ))
+)
+
+# The country chosen on the command line (first three-letter argument), default
+# Ukraine, and the year (a four-digit argument), default the country's first pilot year
 pick_country <- function(args = commandArgs(trailingOnly = TRUE)) {
   iso3 <- c(grep("^[a-z]{3}$", tolower(args), value = TRUE), "ukr")[1]
   if (!iso3 %in% names(countries)) stop("No settings for '", iso3, "' in R/countries.R.")
-  c(list(iso3 = iso3), countries[[iso3]])
+  cty <- c(list(iso3 = iso3), countries[[iso3]])
+  yr <- grep("^20[0-9]{2}$", args, value = TRUE)[1]
+  if (!is.na(yr) && as.integer(yr) != cty$year) {
+    s <- later_years[[iso3]][[yr]]
+    if (is.null(s)) stop("No settings for ", cty$name, " ", yr, " in R/countries.R.")
+    cty$year <- as.integer(yr)
+    cty$start <- s$start
+    cty$releases <- filter(cty$releases, key %in% s$releases)
+    cty["same_incidents"] <- list(s$same_incidents)
+    cty$first_release_order <- s$first_release_order
+    cty$checkpoints <- s$checkpoints
+  }
+  cty
 }
 
 # Where each pilot's files go

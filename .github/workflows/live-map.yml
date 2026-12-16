@@ -1,0 +1,74 @@
+# Live map: every day, collect the newest reports, read and code them with the
+# pilot's prompt and schema, and update the toolkit's map data.
+# Scripts: project/R/18_live_pull.R, 19_live_code.R, 20_live_build.R.
+# Secrets (repository settings): ANTHROPIC_API_KEY, a key in its own Console
+# workspace with a monthly spending limit; RELIEFWEB_APPNAME, the approved
+# ReliefWeb app name. Each run stops spending at max_usd (3 US dollars a day).
+name: Live map
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # every day at 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Days to look back"
+        default: "2"
+      max_usd:
+        description: "Spending limit for this run, in US dollars"
+        default: "3"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: live-map
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: project
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      RELIEFWEB_APPNAME: ${{ secrets.RELIEFWEB_APPNAME }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install R packages
+        run: |
+          Rscript -e 'install.packages("pak")'
+          Rscript -e 'pak::pkg_install(c("dplyr", "readr", "purrr", "stringr", "tidyr", "httr2", "xml2", "jsonlite", "stringi", "countrycode", "rlang"))'
+
+      - name: Collect
+        run: Rscript R/18_live_pull.R --days "${{ inputs.days || '2' }}"
+
+      - name: Screen, read and code
+        run: Rscript R/19_live_code.R --run --max-usd "${{ inputs.max_usd || '3' }}"
+
+      - name: Build the map data
+        run: Rscript R/20_live_build.R
+
+      - name: Commit the new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/live ../docs/data/live
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Live map: update of $(date -u +%Y-%m-%d)"
+          git pull --rebase
+          git push
+
+      - name: Ask GitHub Pages to publish
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

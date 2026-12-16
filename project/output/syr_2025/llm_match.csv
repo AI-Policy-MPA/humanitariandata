@@ -1,0 +1,6 @@
+level,window,window_unit,events,events_matched,share_events_matched,chance_share_events_matched,events_likely_repeat,events_possibly_in_shcc,events_not_found,shcc_with_area,shcc_matched,share_shcc_matched,chance_share_shcc_matched,matched_beyond_chance
+day,0,days,4,2,0.5,0.03125,0,0,2,57,2,0.03508771929824561,0.0021929824561403508,1.875
+day,1,days,4,2,0.5,0.15625,0,0,2,57,2,0.03508771929824561,0.010964912280701754,1.375
+day,3,days,4,2,0.5,0.15625,0,0,2,57,2,0.03508771929824561,0.010964912280701754,1.375
+day,7,days,4,3,0.75,0.28125,0,0,1,57,3,0.05263157894736842,0.019736842105263157,1.875
+month,0,months,11,7,0.6363636363636364,0.15151515151515152,0,0,4,57,7,0.12280701754385964,0.023391812865497075,5.333333333333333

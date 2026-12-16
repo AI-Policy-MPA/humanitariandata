@@ -1,0 +1,6 @@
+measure,n,median_days,p25_days,p75_days,share_reported_within_7_days
+Attack to first ReliefWeb report (model events),4,4.5,0,7,1
+Attack to SHCC entry (SHCC 2025 incidents),57,34,26,62,0
+Attack to SHCC entry (matched events),2,39,22,56,
+First ReliefWeb report to SHCC entry (matched events),2,34.5,20,49,
+First ReliefWeb report to first HDX release (matched events),2,491,488,494,

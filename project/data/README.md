@@ -1,6 +1,6 @@
 # Data
 
-What each file in `data/processed/` holds. The original downloads in `data/raw/` are not in the repository: the ReliefWeb report text belongs to its sources, and the SHCC files are public on HDX and downloaded by the scripts (`R/03_download_shcc.R`, `R/07_download_shcc_versions.R`).
+What each file in `data/processed/` holds. The original downloads in `data/raw/` are not in the repository: the ReliefWeb report text belongs to its sources, and the earlier SHCC releases are public on HDX and downloaded by `R/07_download_shcc_versions.R`. The exception is the three current SHCC files the results use, in `data/raw/hdx_<iso3>/` (Insecurity Insight, CC BY-SA, from HDX, each with a `_retrieved.txt` record of its source and download date): HDX replaces these files in place and keeps no earlier copy. `R/03_download_shcc.R` replaces them with HDX's newest file.
 
 ## ReliefWeb reports on Ukraine, 2022 to 2026
 

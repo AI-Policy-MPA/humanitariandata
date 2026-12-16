@@ -1,0 +1,35 @@
+level,field,label,shcc_column,kind,pairs,compared,model_says,shcc_says,both_say,agree,agreement,chance_agreement,share_of_shcc_found,chance_share_of_shcc_found,share_of_model_in_shcc,chance_share_of_model_in_shcc,chance_pairs
+day,perp,"Who did it (state, non-state, multiple)",Reported Perpetrator,group,2,0,0,2,,0,,,,,,,0.625
+day,weapon,"Weapon (explosive, firearms, other or none)",Weapon Carried/Used,group,2,0,0,2,,0,,1,,,,,0.625
+day,in_facility,Attack at a health facility,Location of Incident: Health Building,yes_no,2,2,1,1,1,2,1,0.8,1,,1,0,0.625
+day,near,Facility hit by an attack nearby,Vicinity of Health Facility Affected,yes_no,2,2,0,0,0,2,1,0.4,,,,0,0.625
+day,damaged,Facility damaged or destroyed,Health Facilities Reporting Damaged or Destruction,yes_no,2,2,0,0,0,2,1,1,,,,,0.625
+day,destroyed,Facility destroyed,Health Facilities Reporting Destruction,yes_no,2,2,0,0,0,2,1,1,,,,,0.625
+day,entry,Armed entry into a facility,Forceful Entry into Health Facility,yes_no,2,2,0,0,0,2,1,1,,,,,0.625
+day,occupation,Facility occupied,Occupation of Health Facility,yes_no,2,2,0,0,0,2,1,1,,,,,0.625
+day,transport,Ambulance or health transport hit or taken,"Health Transportation Destroyed, Damaged, Stolen",yes_no,2,2,0,0,0,2,1,0.8,,0,,,0.625
+day,supplies,Supplies looted (model); access to medicines affected (SHCC),"Affects Access to Medicines, Vaccines And Other Health Products",yes_no,2,2,0,0,0,2,1,0.8,,0,,,0.625
+day,hw_killed,Health workers killed,Health Workers Killed,yes_no,2,2,1,1,1,2,1,0.8,1,,1,0,0.625
+day,hw_injured,Health workers injured,Health Workers Injured,yes_no,2,2,0,1,0,1,0.5,1,0,,,,0.625
+day,hw_kidnapped,Health workers kidnapped,Health Workers Kidnapped,yes_no,2,2,1,1,1,2,1,0.8,1,,1,0,0.625
+day,hw_arrested,Health workers arrested,Health Workers Arrested,yes_no,2,2,0,0,0,2,1,1,,,,,0.625
+day,ems,Emergency medical services attacked,Attacks on Emergency Medical Services,yes_no,2,2,1,0,0,1,0.5,0.4,,0,0,0,0.625
+day,children,Children's or women's health services hit,Children's / Women's Health Services; Children's Hospitals,yes_no,2,2,0,0,0,2,1,1,,,,,0.625
+day,utilities,"Hospital power, water or heating hit",Hospital Utilities Affected,yes_no,2,2,0,0,0,2,1,1,,,,,0.625
+month,perp,"Who did it (state, non-state, multiple)",Reported Perpetrator,group,7,4,4,6,,0,0,1,,,,,1.6666666666666667
+month,weapon,"Weapon (explosive, firearms, other or none)",Weapon Carried/Used,group,7,1,1,6,,1,1,0.6666666666666666,,,,,1.6666666666666667
+month,in_facility,Attack at a health facility,Location of Incident: Health Building,yes_no,7,7,6,4,4,5,0.7142857142857143,0.5,1,0,0.6666666666666666,0,1.6666666666666667
+month,near,Facility hit by an attack nearby,Vicinity of Health Facility Affected,yes_no,7,7,1,0,0,6,0.8571428571428571,0.6,,0,0,0,1.6666666666666667
+month,damaged,Facility damaged or destroyed,Health Facilities Reporting Damaged or Destruction,yes_no,7,7,4,1,1,4,0.5714285714285714,0.8,1,,0.25,0,1.6666666666666667
+month,destroyed,Facility destroyed,Health Facilities Reporting Destruction,yes_no,7,7,0,0,0,7,1,1,,,,,1.6666666666666667
+month,entry,Armed entry into a facility,Forceful Entry into Health Facility,yes_no,7,7,4,1,1,4,0.5714285714285714,0.9,1,0,0.25,,1.6666666666666667
+month,occupation,Facility occupied,Occupation of Health Facility,yes_no,7,7,0,0,0,7,1,1,,,,,1.6666666666666667
+month,transport,Ambulance or health transport hit or taken,"Health Transportation Destroyed, Damaged, Stolen",yes_no,7,7,0,0,0,7,1,0.7,,0,,,1.6666666666666667
+month,supplies,Supplies looted (model); access to medicines affected (SHCC),"Affects Access to Medicines, Vaccines And Other Health Products",yes_no,7,7,0,1,0,6,0.8571428571428571,1,0,,,,1.6666666666666667
+month,hw_killed,Health workers killed,Health Workers Killed,yes_no,7,7,2,1,0,4,0.5714285714285714,0.5,0,0,0,0,1.6666666666666667
+month,hw_injured,Health workers injured,Health Workers Injured,yes_no,7,7,0,0,0,7,1,0.7,,0,,,1.6666666666666667
+month,hw_kidnapped,Health workers kidnapped,Health Workers Kidnapped,yes_no,7,7,1,0,0,6,0.8571428571428571,0.6,,0,0,0,1.6666666666666667
+month,hw_arrested,Health workers arrested,Health Workers Arrested,yes_no,7,7,0,1,0,6,0.8571428571428571,1,0,,,,1.6666666666666667
+month,ems,Emergency medical services attacked,Attacks on Emergency Medical Services,yes_no,7,7,2,0,0,5,0.7142857142857143,0.7,,1,0,0.25,1.6666666666666667
+month,children,Children's or women's health services hit,Children's / Women's Health Services; Children's Hospitals,yes_no,7,7,0,0,0,7,1,1,,,,,1.6666666666666667
+month,utilities,"Hospital power, water or heating hit",Hospital Utilities Affected,yes_no,7,7,0,0,0,7,1,1,,,,,1.6666666666666667

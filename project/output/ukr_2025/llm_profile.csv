@@ -1,0 +1,23 @@
+field,value,label,model_events,model_share,shcc_incidents,shcc_share
+perp,state,"Who did it (state, non-state, multiple): state",33,0.45454545454545453,563,0.9733570159857904
+perp,non_state,"Who did it (state, non-state, multiple): non_state",33,0,563,0.0017761989342806395
+perp,unknown,"Who did it (state, non-state, multiple): unknown",33,0.5454545454545454,563,0.021314387211367674
+weapon,explosive,"Weapon (explosive, firearms, other or none): explosive",33,0.8787878787878788,563,0.9680284191829485
+weapon,firearms,"Weapon (explosive, firearms, other or none): firearms",33,0,563,0.007104795737122558
+weapon,other_or_none,"Weapon (explosive, firearms, other or none): other_or_none",33,0,563,0.023090586145648313
+weapon,unknown,"Weapon (explosive, firearms, other or none): unknown",33,0.12121212121212122,563,0.0017761989342806395
+in_facility,yes,Attack at a health facility,33,0.5151515151515151,563,0.6287744227353463
+near,yes,Facility hit by an attack nearby,33,0.06060606060606061,563,0.0053285968028419185
+damaged,yes,Facility damaged or destroyed,33,0.5454545454545454,563,0.5737122557726465
+destroyed,yes,Facility destroyed,33,0.030303030303030304,563,0.03374777975133215
+entry,yes,Armed entry into a facility,33,0,563,0
+occupation,yes,Facility occupied,33,0,563,0
+transport,yes,Ambulance or health transport hit or taken,33,0.15151515151515152,563,0.16873889875666073
+supplies,yes,Supplies looted (model); access to medicines affected (SHCC),33,0,563,0.007104795737122558
+hw_killed,yes,Health workers killed,33,0.030303030303030304,563,0.15452930728241562
+hw_injured,yes,Health workers injured,33,0.21212121212121213,563,0.13676731793960922
+hw_kidnapped,yes,Health workers kidnapped,33,0,563,0
+hw_arrested,yes,Health workers arrested,33,0,563,0.003552397868561279
+ems,yes,Emergency medical services attacked,33,0.21212121212121213,563,0.1811722912966252
+children,yes,Children's or women's health services hit,33,0.24242424242424243,563,0.0497335701598579
+utilities,yes,"Hospital power, water or heating hit",33,0,563,0.0994671403197158

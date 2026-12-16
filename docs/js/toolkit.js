@@ -1,16 +1,19 @@
 // toolkit.js
 //
-// The dashboard on toolkit.html: switching views, the card maker (live with the
-// visitor's own key or through the project's relay, or a replay of a saved pilot answer), the annotated card, the
-// codebook explorer and the cost calculator. The model call itself is in
+// The toolkit page (toolkit.html): switching views, the card maker (live with the
+// visitor's own key or through the project's relay, or a replay of a saved pilot answer)
+// and the annotated card. The model call itself, and the reading of files, are in
 // cardmaker.js; the Anthropic SDK is loaded only when a live run starts.
 
-import { codeReport, CardStream, cardHTML, totalHTML, costOf, fmtDate, unreadableLink } from "./cardmaker.js";
+import { startLiveMap, sizeLiveMap } from "./livemap.js";
+import { codeReport, CardStream, cardHTML, totalHTML, costOf, fmtDate, unreadableLink, docxText, emlText, cleanHtml,
+  wordCount, IMAGE_TYPES, MAX_IMAGES, MAX_EDGE, IMAGE_KEEP_BYTES, MAX_BINARY } from "./cardmaker.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+const mb = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
 // ---- Sticky offsets ------------------------------------------------------------------
 function setTopbar() {
@@ -20,25 +23,36 @@ function setTopbar() {
 setTopbar();
 addEventListener("resize", setTopbar);
 
-// ---- Views: one at a time, chosen by the address (#make, #card, #response, ...) -------------
+// ---- Views: one at a time, chosen by the address (#make, #card, ...) ------------------------
+// The method, the pilot results and the social media pilot are on the analysis page; old
+// links to them on this page are sent there.
+const MOVED = { codebook: "reproduce", results: "model", record: "record", reading: "model", checks: "screening",
+  response: "recommendation", inputs: "limits", rerun: "country", limits: "limits", social: "", summary: "" };
 const views = [...document.querySelectorAll(".view")];
 const vlinks = [...document.querySelectorAll("a.vlink")];
 function viewFor(id) {
   const el = id && document.getElementById(id);
-  if (!el || id === "summary") return "make";
-  return el.classList.contains("view") ? id : (el.closest(".view") || { id: "make" }).id;
+  if (!el) return "live";
+  const v = el.classList.contains("view") ? el : el.closest(".view");
+  if (!v) return (views.find((x) => x.classList.contains("on")) || { id: "live" }).id; // the disclaimer: keep the view
+  return v.hidden ? "live" : v.id;
 }
 function show(hash, scroll) {
   const id = decodeURIComponent((hash || "").replace(/^#/, ""));
+  if (id in MOVED && !document.getElementById(id)) {
+    location.replace("index.html" + (MOVED[id] ? "#" + MOVED[id] : ""));
+    return;
+  }
   const v = viewFor(id);
   views.forEach((x) => x.classList.toggle("on", x.id === v));
   vlinks.forEach((a) => a.setAttribute("aria-current", a.dataset.view === v ? "true" : "false"));
   if (scroll) {
     const el = document.getElementById(id);
-    if (el && !el.classList.contains("view") && id !== "summary") el.scrollIntoView({ block: "start" });
+    if (el && !el.classList.contains("view")) el.scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
   }
   if (v === "card") requestAnimationFrame(drawPins);
+  if (v === "live") startLiveMap().then(sizeLiveMap);
 }
 addEventListener("hashchange", () => show(location.hash, true));
 show(location.hash, Boolean(location.hash));
@@ -50,9 +64,12 @@ const schema = () => (schemaP ||= fetch("data/schema.json").then((r) => r.json()
 const replays = () => (replaysP ||= fetch("data/replays.json").then((r) => r.json()));
 
 // ---- Card maker: input ------------------------------------------------------------------
+// Three tabs: File (one document, or up to five images), Link, and Text (pasted text,
+// pasted screenshots, or both).
 const tabs = [...document.querySelectorAll('.seg [role="tab"]')];
-let mode = "pdf";
-let pdf = null; // { name, data (base64), size }
+let mode = "file";
+let picked = null;  // from the File tab: {kind: "pdf", name, data, size} | {kind: "text", name, title, type, source, text} | {kind: "images", images}
+let shots = [];     // screenshots pasted into the Text tab
 function selectTab(t) {
   tabs.forEach((x) => {
     const on = x === t;
@@ -73,46 +90,184 @@ tabs.forEach((t, i) => {
   });
 });
 
-const drop = $("drop");
-function takeFile(f) {
-  if (!f) return;
-  const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
-  if (!isPdf) return showError("That file is not a PDF.");
-  if (f.size > 32 * 1024 * 1024) return showError("The PDF is larger than 32 MB, the most one request can carry.");
+const toBase64 = (blob) => new Promise((ok, no) => {
   const rd = new FileReader();
-  rd.onload = () => {
-    pdf = { name: f.name, data: String(rd.result).split(",")[1], size: f.size };
-    $("pdf-name").textContent = `${f.name} · ${(f.size / 1024 / 1024).toFixed(1)} MB`;
-    clearError();
-  };
-  rd.readAsDataURL(f);
+  rd.onload = () => ok(String(rd.result).split(",")[1]);
+  rd.onerror = () => no(rd.error);
+  rd.readAsDataURL(blob);
+});
+const isImage = (f) => IMAGE_TYPES.includes(f.type) || /\.(png|jpe?g|webp|gif)$/i.test(f.name || "");
+const ext = (f) => ((f.name || "").match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || "";
+
+// An image as the API takes it. One that is larger than the model uses, or than the API
+// takes, is scaled down in the browser and sent as a JPEG.
+async function prepImage(f, label) {
+  let bmp;
+  try { bmp = await createImageBitmap(f); } catch (e) {
+    throw new Error(`${label} could not be opened as an image${/heic|heif/i.test(f.type + f.name) ? " (save iPhone photos as JPEG first)" : ""}.`);
+  }
+  const long = Math.max(bmp.width, bmp.height);
+  const type = IMAGE_TYPES.includes(f.type) ? f.type : "";
+  if (type && long <= MAX_EDGE && f.size <= IMAGE_KEEP_BYTES) {
+    bmp.close();
+    return { name: label, media_type: type, data: await toBase64(f), size: f.size };
+  }
+  const k = Math.min(1, MAX_EDGE / long);
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.9));
+  if (!blob) throw new Error(`${label} could not be converted.`);
+  return { name: label, media_type: "image/jpeg", data: await toBase64(blob), size: blob.size };
 }
-$("f-pdf").addEventListener("change", (e) => takeFile(e.target.files[0]));
+
+// A document read in the browser: a PDF is sent as it is; Word files, web pages, emails
+// and text files are turned into text here.
+async function readDocument(f) {
+  const e = ext(f), name = f.name || "file";
+  if (f.type === "application/pdf" || e === "pdf") {
+    if (f.size > MAX_BINARY) throw new Error(`The PDF is ${mb(f.size)}; one request can carry a PDF of up to 22 MB. Split it, or paste the pages that matter.`);
+    return { kind: "pdf", name, data: await toBase64(f), size: f.size };
+  }
+  if (e === "doc") throw new Error("Old Word files (.doc) cannot be read here. Save it as PDF or .docx.");
+  if (f.size > 20 * 1024 * 1024) throw new Error("The file is larger than 20 MB.");
+  if (e === "docx") {
+    let text;
+    try { text = await docxText(await f.arrayBuffer()); } catch (err) { throw new Error(`${name} could not be read as a Word file. Save it as PDF instead.`); }
+    return { kind: "text", name, title: name.replace(/\.docx$/i, ""), type: "Word document", text };
+  }
+  if (e === "eml" || f.type === "message/rfc822") {
+    const m = emlText(await f.text());
+    const body = m.text || (m.html ? cleanHtml(m.html).text : "");
+    return { kind: "text", name, title: m.subject || name, type: "email", source: m.from,
+      text: (m.date ? `Sent: ${m.date}\n\n` : "") + body };
+  }
+  if (["html", "htm"].includes(e) || f.type === "text/html") {
+    const r = cleanHtml(await f.text());
+    return { kind: "text", name, title: r.title || name, type: "web page (saved)", text: r.text };
+  }
+  if (["txt", "md", "text", "csv"].includes(e) || f.type.startsWith("text/")) {
+    return { kind: "text", name, title: name.replace(/\.[a-z0-9]+$/i, ""), type: "text file", text: await f.text() };
+  }
+  throw new Error("This kind of file cannot be read here. Use a PDF, Word (.docx), a saved web page, an email (.eml), a text file or images.");
+}
+
+// Images add up, to five; a document replaces whatever was chosen.
+async function addImages(list, current) {
+  if (current.length + list.length > MAX_IMAGES) throw new Error(`At most ${MAX_IMAGES} images per report.`);
+  const out = [...current];
+  for (const f of list) out.push(await prepImage(f, f.name || `screenshot ${out.length + 1}`));
+  const total = out.reduce((n, im) => n + im.size, 0);
+  if (total > MAX_BINARY) throw new Error("The images come to more than 22 MB together.");
+  return out;
+}
+function showPicked() {
+  const el = $("file-picked");
+  el.hidden = !picked;
+  if (!picked) return;
+  $("file-name").textContent = picked.kind === "images"
+    ? `${picked.images.length} image${picked.images.length > 1 ? "s" : ""}: ${picked.images.map((i) => i.name).join(", ")}`
+    : picked.kind === "pdf" ? `${picked.name} · ${mb(picked.size)}`
+    : `${picked.name} · ${wordCount(picked.text).toLocaleString("en-US")} words`;
+}
+function showShots() {
+  $("shot-picked").hidden = !shots.length;
+  $("shot-name").textContent = shots.length ? `${shots.length} screenshot${shots.length > 1 ? "s" : ""} attached` : "";
+}
+async function takeFiles(fileList) {
+  const list = [...(fileList || [])];
+  if (!list.length) return;
+  clearError();
+  const imgs = list.filter(isImage), docs = list.filter((f) => !isImage(f));
+  try {
+    if (docs.length > 1 || (docs.length && imgs.length)) throw new Error(`Add one document, or up to ${MAX_IMAGES} images.`);
+    if (docs.length) picked = await readDocument(docs[0]);
+    else picked = { kind: "images", images: await addImages(imgs, picked && picked.kind === "images" ? picked.images : []) };
+    if (picked.kind === "text" && wordCount(picked.text) < 10) { picked = null; throw new Error("No text could be found in that file. Try it as a PDF."); }
+  } catch (err) {
+    if (docs.length) picked = null; // a document that cannot be read replaces the earlier choice
+    showError(err.message);
+  }
+  showPicked();
+}
+const drop = $("drop");
+$("f-file").addEventListener("change", (e) => { takeFiles(e.target.files); e.target.value = ""; });
 ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("over")));
-drop.addEventListener("drop", (e) => { e.preventDefault(); takeFile(e.dataTransfer.files[0]); });
+drop.addEventListener("drop", (e) => { e.preventDefault(); takeFiles(e.dataTransfer.files); });
+$("file-clear").addEventListener("click", () => { picked = null; showPicked(); });
+$("shot-clear").addEventListener("click", () => { shots = []; showShots(); });
+
+// Pasting: a screenshot is attached to the Text tab; a copied web page is cut down to
+// its article, without menus, captions and footers, and its heading becomes the title.
+document.addEventListener("paste", async (e) => {
+  const cd = e.clipboardData;
+  if (!cd) return;
+  const inForm = e.target === document.body || (e.target.closest && e.target.closest("#maker-form"));
+  const imgs = [...cd.files].filter(isImage);
+  if (imgs.length && inForm && e.target.id !== "f-url") {
+    e.preventDefault();
+    if (mode !== "text") selectTab($("t-text"));
+    clearError();
+    try { shots = await addImages(imgs, shots); } catch (err) { showError(err.message); }
+    showShots();
+    return;
+  }
+  if (e.target.id !== "f-text" || !cd.types.includes("text/html")) return;
+  const plain = cd.getData("text/plain");
+  const r = cleanHtml(cd.getData("text/html"));
+  if (!r.text || (wordCount(r.text) < 20 && wordCount(plain) >= 20)) return; // keep the browser's own paste
+  e.preventDefault();
+  const ta = $("f-text");
+  ta.setRangeText(r.text, ta.selectionStart, ta.selectionEnd, "end");
+  ta.dispatchEvent(new Event("input"));
+  if (!$("f-title").value.trim() && r.title) $("f-title").value = r.title;
+});
+
+// When a link cannot be read, the Text tab takes over: the link is kept as the source and
+// the visitor is told what to paste.
+function handoff(msg, url) {
+  selectTab($("t-text"));
+  if (url && !$("f-source").value.trim()) $("f-source").value = url;
+  $("handoff").textContent = msg;
+  $("handoff").hidden = false;
+  $("f-text").focus();
+}
+const HANDOFF = {
+  url_not_allowed: "This site does not let AI tools fetch it. Open it, select all, copy, and paste here.",
+  little_text: "This page builds its text with scripts, so the fetch got almost nothing. Open it, select all, copy, and paste here, or add it as a PDF or screenshot.",
+  social: "Social media posts and videos cannot be read from a link. Paste the text of the post here, or a screenshot.",
+};
 
 function readSource() {
   const date = $("f-date").value || "";
-  if (mode === "pdf") {
-    if (!pdf) throw new Error("Choose a PDF first.");
-    return { kind: "pdf", name: pdf.name, data: pdf.data, date };
+  if (mode === "file") {
+    if (!picked) throw new Error("Choose a file first.");
+    if (picked.kind === "pdf") return { kind: "pdf", name: picked.name, data: picked.data, date };
+    if (picked.kind === "images") return { kind: "images", images: picked.images, type: "screenshots or photos", text: "", date };
+    return { kind: "text", title: picked.title, type: picked.type, source: picked.source || "", text: picked.text, date };
   }
   if (mode === "url") {
     const url = $("f-url").value.trim();
     if (!/^https?:\/\/\S+\.\S+/.test(url)) throw new Error("Enter the full address of the page, starting with https://");
-    const site = unreadableLink(url);
-    if (site) throw new Error(`Posts and videos on ${site} cannot be read from a link: the site needs a login and blocks automated reading, and the model does not watch videos. Copy the text of the post into Paste text instead.`);
+    if (unreadableLink(url)) { handoff(HANDOFF.social, url); return null; } // no call is made
     return { kind: "url", url, date };
   }
   const text = $("f-text").value.trim();
-  if (text.split(/\s+/).length < 10) throw new Error("Paste the text of the report first.");
-  return { kind: "text", title: $("f-title").value.trim(), source: $("f-source").value.trim(), text, date };
+  const base = { title: $("f-title").value.trim(), source: $("f-source").value.trim(), date };
+  if (shots.length) return { kind: "images", images: shots, type: "screenshots", text, ...base };
+  if (wordCount(text) < 10) throw new Error("Paste the text of the report, or a screenshot, first.");
+  return { kind: "text", text, ...base };
 }
 
 // ---- Card maker: output ------------------------------------------------------------------
 const STAGES = ["send", "fetch", "read", "write", "done"];
-let clockStart = 0, clockRaf = 0, lastResult = null, lastMeta = null, nCards = 0;
+let clockStart = 0, clockRaf = 0, lastResult = null, lastMeta = null, nCards = 0, lastUrl = "";
 function tick() {
   const s = (performance.now() - clockStart) / 1000;
   $("clock").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1).padStart(4, "0")}`;
@@ -140,6 +295,8 @@ function resetOut(tag, withFetch) {
   clearError();
   $("replay-tag").hidden = !tag;
   $("replay-tag").innerHTML = tag || "";
+  $("fetch-tag").hidden = true;
+  $("fetch-tag").textContent = "";
   document.querySelectorAll("#stages li").forEach((li) => li.classList.remove("done", "now", "skip"));
   if (!withFetch) document.querySelector('#stages li[data-s="fetch"]').classList.add("skip");
   lastResult = null;
@@ -163,9 +320,17 @@ function onEvent(e) {
   } else if (e.type === "total") {
     $("live-totals").hidden = false;
     $("totals-list").insertAdjacentHTML("beforeend", totalHTML(e.data));
+  } else if (e.type === "fetched") {
+    const d = e.data, tag = $("fetch-tag");
+    const thin = !d.pdf && d.words !== null && d.words < 150;
+    tag.innerHTML = `Fetched: ${esc(d.title || d.url)} · ${d.pdf ? "PDF" : `${Number(d.words).toLocaleString("en-US")} words`}` +
+      (thin ? ". Only a few words came back: the page may be behind a paywall or a cookie notice. If the cards look thin, paste its text instead." : "");
+    tag.classList.toggle("thin", thin);
+    tag.hidden = false;
   } else if (e.type === "fetch_error") {
     const why = FETCH_ERRORS[e.data] || String(e.data).replace(/_/g, " ");
-    showError(`The page could not be read: ${why}. Download it as a PDF or paste its text instead.`);
+    showError(`The page could not be fetched: ${why}.`);
+    handoff(HANDOFF[e.data] || "Open the page, select all, copy, and paste here, or add it as a PDF or screenshot.", lastUrl);
   }
 }
 // The web fetch tool's error codes, in plain words
@@ -230,11 +395,8 @@ let controller = null;
 // The project's relay (relay/worker.js), used when the key box is left empty. Set on the
 // form as data-relay; when it is empty, a key of the visitor's own is needed.
 const RELAY = ($("maker-form").dataset.relay || "").replace(/\/+$/, "");
-if (RELAY) {
-  $("key-opt").hidden = false;
-  $("key-hint-own").hidden = true;
-  $("key-hint-relay").hidden = false;
-}
+// Without a relay a key of one's own is needed, so the key box starts open.
+if (!RELAY) $("keybox").open = true;
 function busy(on) {
   $("run").disabled = on;
   $("stop").hidden = !on;
@@ -244,10 +406,13 @@ $("stop").addEventListener("click", () => controller && controller.abort());
 $("maker-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   clearError();
+  $("handoff").hidden = true;
   let source;
   try { source = readSource(); } catch (err) { return showError(err.message); }
+  if (!source) return;
   const key = $("f-key").value.trim();
   if (!key && !RELAY) return showError("Enter your Anthropic API key, or replay a pilot report below.");
+  lastUrl = source.kind === "url" ? source.url : "";
   resetOut("", source.kind === "url");
   stage("send");
   busy(true);
@@ -261,7 +426,11 @@ $("maker-form").addEventListener("submit", async (e) => {
       ? new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 1 })
       : new Anthropic({ apiKey: "relay", baseURL: RELAY, dangerouslyAllowBrowser: true, maxRetries: 1 });
     const out = await codeReport({ client, system: await prompt(), schema: await schema(), source, onEvent, signal: controller.signal });
-    lastMeta = { input: source.kind === "pdf" ? { kind: "pdf", file: source.name } : source.kind === "url" ? { kind: "url", url: source.url } : { kind: "text", title: source.title, source: source.source },
+    const input = source.kind === "pdf" ? { kind: "pdf", file: source.name }
+      : source.kind === "url" ? { kind: "url", url: source.url }
+      : source.kind === "images" ? { kind: "images", files: source.images.map((i) => i.name), with_text: Boolean(source.text), title: source.title || "", source: source.source || "" }
+      : { kind: "text", type: source.type || "pasted text", title: source.title, source: source.source };
+    lastMeta = { input,
                  report_date: source.date || null, key: key ? "visitor's own" : "project's, through the relay", model: out.model, read_at: new Date().toISOString(), usage: out.usage, cost_usd: Number(out.cost.toFixed(4)) };
     lastMeta.schema_enforced = out.schema_enforced !== false;
     finish(out.result, out.usage, `$${out.cost.toFixed(3)} at standard prices` +
@@ -374,71 +543,3 @@ anatKey.forEach((li) => {
 });
 let pinTimer = 0;
 addEventListener("resize", () => { clearTimeout(pinTimer); pinTimer = setTimeout(drawPins, 120); });
-
-// ---- How it was made: the codebook's fields, by group, with a search -----------------------------
-(function () {
-  const body = document.querySelector("#cb-table tbody");
-  if (!body) return;
-  const rows = [...body.querySelectorAll("tr[data-group]")];
-  let last = null;
-  const heads = [];
-  rows.forEach((r) => {
-    if (r.dataset.group !== last) {
-      last = r.dataset.group;
-      const h = document.createElement("tr");
-      h.className = "gh";
-      h.dataset.head = last;
-      h.innerHTML = `<td colspan="4">${esc(last)}</td>`;
-      r.before(h);
-      heads.push(h);
-    }
-  });
-  const chips = [...document.querySelectorAll("#cb-groups button")];
-  const onlyNew = $("cb-new");
-  const q = $("cb-q");
-  function apply() {
-    const want = chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.group);
-    const text = q.value.trim().toLowerCase();
-    const fresh = onlyNew.getAttribute("aria-pressed") === "true";
-    let n = 0;
-    rows.forEach((r) => {
-      const ok = (!want.length || want.includes(r.dataset.group)) && (!fresh || r.dataset.shcc === "no") && (!text || r.dataset.text.includes(text));
-      r.hidden = !ok;
-      if (ok) n++;
-    });
-    heads.forEach((h) => { h.hidden = !rows.some((r) => !r.hidden && r.dataset.group === h.dataset.head); });
-    $("cb-count").textContent = `${n} of ${rows.length} rows`;
-  }
-  [...chips, onlyNew].forEach((b) => b.addEventListener("click", () => {
-    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
-    apply();
-  }));
-  q.addEventListener("input", apply);
-  apply();
-})();
-
-// ---- Run it: what a batch run costs ---------------------------------------------------------
-(function () {
-  const C = JSON.parse($("calc-data").textContent);
-  const input = $("n-reports"), out = $("cost-out");
-  const update = () => { out.textContent = "about $" + (Math.max(0, Number(input.value) || 0) * C.per_report).toFixed(2); };
-  input.addEventListener("input", update);
-  update();
-})();
-
-// ---- Social media pilot: filters on the table of posts, if present ------------------------------
-(function () {
-  const bar = $("soc-filter");
-  if (!bar) return;
-  const rows = [...document.querySelectorAll("#soc-table tbody tr")];
-  bar.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-f]");
-    if (!b) return;
-    bar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-    const f = b.dataset.f;
-    let n = 0;
-    rows.forEach((r) => { r.hidden = f !== "all" && r.dataset[f] !== "yes"; if (!r.hidden) n++; });
-    const c = $("soc-count");
-    if (c) c.textContent = `${n} of ${rows.length} posts`;
-  });
-})();

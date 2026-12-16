@@ -1,0 +1,6 @@
+dataset: Insecurity Insight, Ukraine (UKR) attacks on health care incident data (HDX)
+file: 2016-2026 UKR Attacks on Health Care Incident Data.xlsx
+hdx_last_modified: 2026-12-07T08:05:52.157096
+url: https://data.humdata.org/dataset/f21002e5-4e00-4c95-bff1-ecd698bf9ff4/resource/03db9083-4f16-4337-b20b-26aae4fe59dc/download/2016-2026-ukr-attacks-on-health-care-incident-data.xlsx
+retrieved: 2026-12-09 21:29:46 EST
+bytes: 405013

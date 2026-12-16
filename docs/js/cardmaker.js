@@ -2,10 +2,12 @@
 //
 // Reads one incident report with the pilot's two frozen codebooks and returns its
 // incident cards as the model writes them. Used by the live card maker on
-// toolkit.html, with the visitor's own Anthropic API key. Same model, effort, system prompt and output
-// schema as the pilot runs (project/R/09_code_reports_llm.R); the only differences
-// are that the request is streamed rather than batched, and that a link is first
-// fetched in a call of its own with the web fetch tool, then read like pasted text.
+// toolkit.html, with the visitor's own Anthropic API key or through the project's relay
+// (relay/worker.js). Same model, effort, system prompt and output schema as the pilot
+// runs (project/R/09_code_reports_llm.R); the differences are that the request is
+// streamed rather than batched, that a report can also be a PDF, a file turned into
+// text in the browser, or images, and that a link is first fetched in a call of its
+// own with the web fetch tool, then read like pasted text.
 
 export const MODEL = "claude-opus-5-5";
 export const EFFORT = "medium";
@@ -27,8 +29,21 @@ function addUsage(a, b) {
   return out;
 }
 
+// ---- What a report can be -------------------------------------------------------------
+// One request may carry at most 32 MB, and base64 adds a third to a file's size, so the
+// files of one report (a PDF, or images) may come to at most 22 MB together.
+export const MAX_BINARY = 22 * 1024 * 1024;
+// Images: the types the API reads; at most five per report. An image whose long edge is
+// over 2,576 pixels (the most the model uses) or that is over 3.75 MB (5 MB once
+// encoded) is scaled down in the browser before it is sent.
+export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+export const MAX_IMAGES = 5;
+export const MAX_EDGE = 2576;
+export const IMAGE_KEEP_BYTES = 3.75 * 1024 * 1024;
+
 // The user turn. ReliefWeb reports reached the model as a header (title, type,
-// source, date) and the page text; other sources follow the same order.
+// source, date) and the page text; other sources follow the same order. A PDF or
+// images come first, followed by the header.
 export function userContent(src) {
   const date = src.date ? `Date: ${src.date}` : "Date: not given; use the date printed in the report, if any";
   if (src.kind === "pdf") {
@@ -37,11 +52,171 @@ export function userContent(src) {
       { type: "text", text: `The report is the attached PDF file.\nTitle: ${src.name}\nType: PDF document\n${date}` },
     ];
   }
-  return [{
-    type: "text",
-    text: `Title: ${src.title || "not given"}\nType: ${src.type || "pasted text"}\nSource: ${src.source || "not given"}\n${date}\n\n${src.text}`,
-  }];
+  const head = `Title: ${src.title || "not given"}\nType: ${src.type || "pasted text"}\nSource: ${src.source || "not given"}\n${date}`;
+  if (src.kind === "images") {
+    const n = src.images.length;
+    const where = n === 1 ? "the attached image" : `the ${n} attached images, in order`;
+    return [
+      ...src.images.map((im) => ({ type: "image", source: { type: "base64", media_type: im.media_type, data: im.data } })),
+      { type: "text", text: `The report is in ${where}${src.text ? ", and in the text below" : ""}.\n${head}` + (src.text ? `\n\n${src.text}` : "") },
+    ];
+  }
+  return [{ type: "text", text: `${head}\n\n${src.text}` }];
 }
+
+// ---- Files turned into text in the browser ---------------------------------------------------
+
+const ENTITIES = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
+const unescapeXml = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|lt|gt|amp|quot|apos);/gi, (m, e) =>
+  e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENTITIES[e.toLowerCase()]);
+
+// The text of a Word file's word/document.xml, one line per paragraph
+export function wordXmlText(xml) {
+  return xml.split(/<\/w:p>/).map((para) => {
+    let line = "";
+    for (const m of para.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\/>|<w:(?:br|cr)(?:\s[^>]*)?\/>/g)) {
+      line += m[1] !== undefined ? unescapeXml(m[1]) : m[0].startsWith("<w:tab") ? "\t" : "\n";
+    }
+    return line.trim();
+  }).filter(Boolean).join("\n");
+}
+
+// A .docx file is a zip archive; its text is in word/document.xml. The archive's central
+// directory gives the entry's place and size, and the browser's own DecompressionStream
+// inflates it, so no library is needed.
+export async function docxText(buffer) {
+  const u8 = new Uint8Array(buffer);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const bad = () => new Error("not a Word (.docx) file");
+  let end = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { end = i; break; }
+  }
+  if (end < 0) throw bad();
+  const dec = new TextDecoder();
+  let p = dv.getUint32(end + 16, true), entry = null;
+  for (let n = dv.getUint16(end + 10, true); n > 0 && p + 46 <= u8.length; n--) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const nameLen = dv.getUint16(p + 28, true);
+    if (dec.decode(u8.subarray(p + 46, p + 46 + nameLen)) === "word/document.xml") {
+      entry = { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), at: dv.getUint32(p + 42, true) };
+      break;
+    }
+    p += 46 + nameLen + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+  }
+  if (!entry || dv.getUint32(entry.at, true) !== 0x04034b50) throw bad();
+  const start = entry.at + 30 + dv.getUint16(entry.at + 26, true) + dv.getUint16(entry.at + 28, true);
+  const data = u8.subarray(start, start + entry.size);
+  let xml;
+  if (entry.method === 0) xml = data;
+  else if (entry.method === 8) {
+    xml = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  } else throw bad();
+  return wordXmlText(dec.decode(xml));
+}
+
+// A saved email (.eml): its subject, sender, date and text. The plain-text part is used
+// if there is one; otherwise the HTML part is returned for the page to turn into text.
+const b64bytes = (s) => Uint8Array.from(atob(s.replace(/[^A-Za-z0-9+/=]/g, "")), (c) => c.charCodeAt(0));
+function qpBytes(s) {
+  s = s.replace(/=\r?\n/g, "");
+  const out = [], enc = new TextEncoder();
+  for (let i = 0; i < s.length; i++) {
+    const hex = s.slice(i + 1, i + 3);
+    if (s[i] === "=" && /^[0-9A-Fa-f]{2}$/.test(hex)) { out.push(parseInt(hex, 16)); i += 2; }
+    else out.push(...enc.encode(s[i]));
+  }
+  return new Uint8Array(out);
+}
+function decodeAs(bytes, charset) {
+  try { return new TextDecoder(charset || "utf-8").decode(bytes); } catch (e) { return new TextDecoder().decode(bytes); }
+}
+const headerWords = (v) => (v || "").replace(/\?=\s+=\?/g, "?==?").replace(/=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g,
+  (m, cs, enc, t) => decodeAs(enc.toUpperCase() === "B" ? b64bytes(t) : qpBytes(t.replace(/_/g, " ")), cs));
+const param = (v, name) => { const m = new RegExp(`${name}\\s*=\\s*(?:"([^"]*)"|([^;\\s]+))`, "i").exec(v || ""); return m ? (m[1] ?? m[2]) : null; };
+function splitHead(raw) {
+  const m = raw.match(/\r?\n\r?\n/);
+  const head = m ? raw.slice(0, m.index) : raw, body = m ? raw.slice(m.index + m[0].length) : "";
+  const headers = {};
+  for (const line of head.replace(/\r?\n[ \t]+/g, " ").split(/\r?\n/)) {
+    const i = line.indexOf(":");
+    const k = line.slice(0, i).trim().toLowerCase();
+    if (i > 0 && !(k in headers)) headers[k] = line.slice(i + 1).trim();
+  }
+  return { headers, body };
+}
+function mimeTree(raw, depth = 0) {
+  const { headers, body } = splitHead(raw);
+  const ct = headers["content-type"] || "text/plain";
+  const type = ct.split(";")[0].trim().toLowerCase();
+  const boundary = param(ct, "boundary");
+  if (type.startsWith("multipart/") && boundary && depth < 6) {
+    const b = boundary.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const parts = body.split(new RegExp(`^--${b}(?:--)?[ \\t]*\\r?$`, "m")).slice(1).filter((x) => x.trim());
+    return { type, parts: parts.map((x) => mimeTree(x.replace(/^\r?\n/, ""), depth + 1)) };
+  }
+  const cte = (headers["content-transfer-encoding"] || "").toLowerCase();
+  const text = cte === "base64" ? decodeAs(b64bytes(body), param(ct, "charset"))
+    : cte === "quoted-printable" ? decodeAs(qpBytes(body), param(ct, "charset")) : body;
+  return { type, attachment: /^attachment/i.test(headers["content-disposition"] || ""), text };
+}
+function findPart(node, type) {
+  if (node.parts) {
+    for (const p of node.parts) { const f = findPart(p, type); if (f) return f; }
+    return null;
+  }
+  return node.type === type && !node.attachment ? node : null;
+}
+export function emlText(raw) {
+  const { headers } = splitHead(raw);
+  const tree = mimeTree(raw);
+  const plain = findPart(tree, "text/plain"), html = findPart(tree, "text/html");
+  return { subject: headerWords(headers.subject), from: headerWords(headers.from), date: headers.date || "",
+    text: plain ? plain.text.replace(/\r\n/g, "\n").trim() : "", html: !plain && html ? html.text : "" };
+}
+
+// A web page, as pasted or saved, turned into the text of its article: the longest
+// <article> or <main> element if there is one, without menus, scripts, captions, forms
+// and footers. The title is the page's first heading. `doc` is a parsed HTML document.
+const DROP = "script,style,noscript,template,nav,aside,footer,form,button,select,iframe,svg,canvas,figure,figcaption," +
+  "picture,video,audio,dialog,[role=navigation],[role=banner],[role=contentinfo],[role=complementary],[aria-hidden=true],[hidden]";
+const BLOCK = /^(P|DIV|SECTION|ARTICLE|MAIN|HEADER|H[1-6]|UL|OL|TR|TABLE|BLOCKQUOTE|PRE|DL|DT|DD|HR|ADDRESS)$/;
+export function htmlToText(doc) {
+  const body = doc.body || doc.documentElement;
+  if (!body) return { title: "", text: "" };
+  let root = body;
+  for (const el of body.querySelectorAll("article, main, [role=main]")) {
+    const n = (el.textContent || "").trim().length;
+    if (n >= 300 && n > (root === body ? 0 : (root.textContent || "").trim().length)) root = el;
+  }
+  const h1 = root.querySelector("h1") || body.querySelector("h1");
+  const title = ((h1 && h1.textContent) || doc.title || "").replace(/\s+/g, " ").trim().slice(0, 300);
+  const copy = root.cloneNode(true);
+  copy.querySelectorAll(DROP).forEach((el) => el.remove());
+  const out = [];
+  (function walk(node) {
+    for (const n of node.childNodes) {
+      if (n.nodeType === 3) out.push(n.nodeValue.replace(/\s+/g, " "));
+      else if (n.nodeType === 1) {
+        const tag = n.tagName.toUpperCase();
+        if (tag === "BR") { out.push("\n"); continue; }
+        const block = BLOCK.test(tag);
+        if (block) out.push("\n");
+        if (tag === "LI") out.push("\n- ");
+        if (tag === "TD" || tag === "TH") out.push(" ");
+        walk(n);
+        if (block) out.push("\n");
+      }
+    }
+  })(copy);
+  const text = out.join("").replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return { title, text };
+}
+export function cleanHtml(html, Parser = globalThis.DOMParser) {
+  return htmlToText(new Parser().parseFromString(html, "text/html"));
+}
+
+export const wordCount = (t) => String(t || "").split(/\s+/).filter(Boolean).length;
 
 // Picks complete incident cards and totals out of the JSON as it streams in, so
 // each card can be shown as soon as the model has finished writing it.
@@ -125,8 +300,9 @@ export async function fetchPage({ client, url, date, signal }) {
   }
   if (src.type === "text" && src.data) {
     // A map, dashboard or app built by scripts comes back as little more than its title
-    if (src.data.split(/\s+/).filter(Boolean).length < 40) return { error: "little_text", usage };
-    return { source: { kind: "text", title: doc.title || "", type: "web page", source: r.url || url, text: src.data, date }, usage };
+    const words = wordCount(src.data);
+    if (words < 40) return { error: "little_text", usage };
+    return { source: { kind: "text", title: doc.title || "", type: "web page", source: r.url || url, text: src.data, date }, words, usage };
   }
   return { error: "unsupported_content_type", usage };
 }
@@ -160,7 +336,7 @@ function parseAnswer(text) {
 }
 
 // Codes one report. `client` is an Anthropic client; `onEvent` receives
-// {type: "stage" | "attack_hc" | "reason" | "incident" | "total" | "fetch_error", data}.
+// {type: "stage" | "fetched" | "attack_hc" | "reason" | "incident" | "total" | "fetch_error", data}.
 export async function codeReport({ client, system, schema, source, onEvent, signal }) {
   let usage = {};
   if (source.kind === "url") {
@@ -172,6 +348,7 @@ export async function codeReport({ client, system, schema, source, onEvent, sign
       return { result: null, text: "", fetch_error: f.error, stop_reason: null, model: MODEL, usage, cost: costOf(usage) };
     }
     onEvent({ type: "stage", data: "fetched" });
+    onEvent({ type: "fetched", data: { url: source.url, title: f.source.title || f.source.name || "", words: f.words ?? null, pdf: f.source.kind === "pdf" } });
     source = f.source;
   }
   const read = async (enforce) => {

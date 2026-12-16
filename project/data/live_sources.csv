@@ -1,0 +1,45 @@
+name,feed_url,region,country,language,type,ownership
+WHO news,https://www.who.int/rss-feeds/news-english.xml,Global,,en,UN agency,UN
+MSF,https://www.msf.org/rss/all,Global,,en,NGO,non-profit
+The New Humanitarian,https://www.thenewhumanitarian.org/rss/all.xml,Global,,en,specialist media,non-profit
+Al Jazeera English,https://www.aljazeera.com/xml/rss/all.xml,Middle East,Qatar,en,international broadcaster,state-funded
+France 24,https://www.france24.com/en/rss,Europe,France,en,international broadcaster,public
+DW,https://rss.dw.com/rdf/rss-en-all,Europe,Germany,en,international broadcaster,public
+RFI Afrique,https://www.rfi.fr/fr/afrique/rss,Africa,France,fr,international broadcaster,public
+Voice of America,https://www.voanews.com/api/zq$omekvi_,Americas,United States,en,international broadcaster,government-funded
+BBC World,https://feeds.bbci.co.uk/news/world/rss.xml,Europe,United Kingdom,en,international broadcaster,public
+The Guardian World,https://www.theguardian.com/world/rss,Europe,United Kingdom,en,national newspaper,private
+New York Times World,https://rss.nytimes.com/services/xml/rss/nyt/World.xml,Americas,United States,en,national newspaper,private
+Washington Times World,https://www.washingtontimes.com/rss/headlines/news/world/,Americas,United States,en,national newspaper,private
+Le Monde International,https://www.lemonde.fr/international/rss_full.xml,Europe,France,fr,national newspaper,private
+El Pais Internacional,https://elpais.com/rss/internacional/portada.xml,Europe,Spain,es,national newspaper,private
+TASS,https://tass.com/rss/v2.xml,Europe,Russia,en,news agency,state
+Meduza,https://meduza.io/rss/en/all,Europe,Russia (in exile),en,national media,private
+Xinhua,http://www.xinhuanet.com/english/rss/worldrss.xml,Asia,China,en,news agency,state
+South China Morning Post,https://www.scmp.com/rss/91/feed,Asia,China (Hong Kong),en,national newspaper,private
+Anadolu Agency,https://www.aa.com.tr/en/rss/default?cat=guncel,Middle East,Turkey,en,news agency,state
+Kyiv Independent,https://kyivindependent.com/news-archive/rss/,Europe,Ukraine,en,national media,private
+Ukrainska Pravda,https://www.pravda.com.ua/eng/rss/,Europe,Ukraine,en,national media,private
+Ukrinform,https://www.ukrinform.net/rss/block-lastnews,Europe,Ukraine,en,news agency,state
+Times of Israel,https://www.timesofisrael.com/feed/,Middle East,Israel,en,national media,private
+Jerusalem Post,https://www.jpost.com/rss/rssfeedsfrontpage.aspx,Middle East,Israel,en,national newspaper,private
+Middle East Monitor,https://www.middleeastmonitor.com/feed/,Middle East,United Kingdom,en,specialist media,private
+Al-Monitor,https://www.al-monitor.com/rss,Middle East,United States,en,specialist media,private
+Arab News,https://www.arabnews.com/rss.xml,Middle East,Saudi Arabia,en,national newspaper,private
+Yemen Monitor,https://www.yemenmonitor.com/rss,Middle East,Yemen,en,national media,private
+Dabanga,https://www.dabangasudan.org/en/feed,Africa,Sudan,en,national media,non-profit
+Radio Tamazuj,https://www.radiotamazuj.org/en/rss,Africa,South Sudan,en,national media,non-profit
+Radio Okapi,https://www.radiookapi.net/rss.xml,Africa,DR Congo,fr,national broadcaster,UN
+Actualite.cd,https://actualite.cd/rss.xml,Africa,DR Congo,fr,national media,private
+Premium Times,https://www.premiumtimesng.com/feed,Africa,Nigeria,en,national newspaper,private
+Daily Nation,https://www.nation.africa/kenya/rss.xml,Africa,Kenya,en,national newspaper,private
+Myanmar Now,https://myanmar-now.org/en/feed/,Asia,Myanmar,en,national media,private
+The Irrawaddy,https://www.irrawaddy.com/feed,Asia,Myanmar,en,national media,private
+Dawn,https://www.dawn.com/feeds/home,Asia,Pakistan,en,national newspaper,private
+The News International,https://www.thenews.com.pk/rss/1/1,Asia,Pakistan,en,national newspaper,private
+Hindustan Times World,https://www.hindustantimes.com/feeds/rss/world-news/rssfeed.xml,Asia,India,en,national newspaper,private
+The Hindu International,https://www.thehindu.com/news/international/feeder/default.rss,Asia,India,en,national newspaper,private
+Caracol Radio,https://www.caracol.com.co/arc/outboundfeeds/rss/?outputType=xml,Americas,Colombia,es,national broadcaster,private
+El Colombiano,https://www.elcolombiano.com/rss/colombia.xml,Americas,Colombia,es,national newspaper,private
+HaitiLibre,https://www.haitilibre.com/rss-flash-en.xml,Americas,Haiti,en,national media,private
+Le Nouvelliste,https://www.lenouvelliste.com/rss,Americas,Haiti,fr,national newspaper,private

@@ -246,21 +246,23 @@ fz <- function(force, col, pilot) forces[[col]][forces$force == force & forces$p
 
 # ---- 5. Example incident cards ------------------------------------------------------------
 
+# The cards come from the latest full year's runs (R/09 and R/11 with the year 2025)
+card_year <- 2025
 events <- bind_rows(lapply(model_pilots, function(iso3) {
   cty <- pilot_of(iso3)
-  read_csv(sprintf("data/processed/llm_events_%s_%d.csv", iso3, cty$year), show_col_types = FALSE,
+  read_csv(sprintf("data/processed/llm_events_%s_%d.csv", iso3, card_year), show_col_types = FALSE,
            col_types = cols(first_rw_id = "c", sind_id = "c", possible_sind_id = "c", date = "D",
                          killed = "c", injured = "c")) |>
     mutate(iso3 = iso3, country = cty$name)
 }))
 examples <- tribble(
   ~iso3, ~level, ~date, ~month, ~settlement,
-  "ukr", "day", "2022-03-09", NA, "Mariupol",
-  "ukr", "day", "2022-04-08", NA, "Derhachi",
-  "ukr", "day", "2022-11-23", NA, "Vilniansk",
-  "syr", "day", "2023-10-22", NA, "Ariha",
-  "syr", "day", "2023-09-20", NA, "Al-Hasakeh",
-  "syr", "month", NA, "2023-07", NA
+  "ukr", "day", "2025-06-10", NA, "Odesa",
+  "ukr", "day", "2025-03-19", NA, "Krasnopillia",
+  "ukr", "day", "2025-07-29", NA, "Kamianske",
+  "syr", "day", "2025-07-15", NA, "As-Sweida",
+  "syr", "day", "2025-07-16", NA, "As-Sweida",
+  "syr", "month", NA, "2025-03", "Jableh"
 )
 sign_label <- c(direct_hit = "the facility itself was struck", repeat_strike = "struck before",
                 double_tap = "a second strike on responders", marked_or_notified = "marked or notified",
@@ -390,24 +392,35 @@ replays <- tribble(
   "syr", "4008459", "A human rights report on one strike",
   "syr", "4023430", "No specific attack, but totals"
 )
-replay_json <- lapply(seq_len(nrow(replays)), function(i) {
-  x <- replays[i, ]
-  meta_run <- fromJSON(paste0(stems[[x$iso3]], "_batch.json"))
-  lines <- readLines(file.path("data/raw/llm_batches", paste0(meta_run$batch_id, "_results.jsonl")), warn = FALSE)
-  hit <- lines[str_detect(lines, fixed(paste0('"custom_id":"rw_', x$rw_id, '"')))]
-  if (length(hit) != 1) stop("Saved answer not found for ReliefWeb report ", x$rw_id)
-  m <- fromJSON(hit, simplifyVector = FALSE)$result$message
-  text <- Filter(\(b) b$type == "text", m$content)[[1]]$text
-  u <- m$usage
-  rep <- read_csv(sprintf("data/processed/reliefweb_%s_2022_2026_reports.csv", x$iso3), show_col_types = FALSE,
-                  col_types = cols(rw_id = "c")) |> filter(rw_id == x$rw_id)
-  list(id = x$rw_id, shows = x$shows, country = pilot_of(x$iso3)$name, title = rep$title, source = rep$source,
-       format = rep$format, date = format(as.Date(rep$date_original)), words = rep$n_words_body, url = rep$url,
-       run = meta_run$run_id, model = m$model, output = text,
-       usage = list(input_tokens = u$input_tokens, cache_creation_input_tokens = u$cache_creation_input_tokens,
-                    cache_read_input_tokens = u$cache_read_input_tokens, output_tokens = u$output_tokens))
-})
-write(toJSON(replay_json, auto_unbox = TRUE, null = "null"), file.path(data_dir, "replays.json"))
+# The raw answers are not in the repository (data/raw/ is not pushed). Without them,
+# the replays saved in docs/data/replays.json are kept as they are.
+replay_file <- file.path(data_dir, "replays.json")
+raw_answers <- sapply(unique(replays$iso3), function(i)
+  file.path("data/raw/llm_batches", paste0(fromJSON(paste0(stems[[i]], "_batch.json"))$batch_id, "_results.jsonl")))
+if (all(file.exists(raw_answers))) {
+  replay_json <- lapply(seq_len(nrow(replays)), function(i) {
+    x <- replays[i, ]
+    meta_run <- fromJSON(paste0(stems[[x$iso3]], "_batch.json"))
+    lines <- readLines(file.path("data/raw/llm_batches", paste0(meta_run$batch_id, "_results.jsonl")), warn = FALSE)
+    hit <- lines[str_detect(lines, fixed(paste0('"custom_id":"rw_', x$rw_id, '"')))]
+    if (length(hit) != 1) stop("Saved answer not found for ReliefWeb report ", x$rw_id)
+    m <- fromJSON(hit, simplifyVector = FALSE)$result$message
+    text <- Filter(\(b) b$type == "text", m$content)[[1]]$text
+    u <- m$usage
+    rep <- read_csv(sprintf("data/processed/reliefweb_%s_2022_2026_reports.csv", x$iso3), show_col_types = FALSE,
+                    col_types = cols(rw_id = "c")) |> filter(rw_id == x$rw_id)
+    list(id = x$rw_id, shows = x$shows, country = pilot_of(x$iso3)$name, title = rep$title, source = rep$source,
+         format = rep$format, date = format(as.Date(rep$date_original)), words = rep$n_words_body, url = rep$url,
+         run = meta_run$run_id, model = m$model, output = text,
+         usage = list(input_tokens = u$input_tokens, cache_creation_input_tokens = u$cache_creation_input_tokens,
+                      cache_read_input_tokens = u$cache_read_input_tokens, output_tokens = u$output_tokens))
+  })
+  write(toJSON(replay_json, auto_unbox = TRUE, null = "null"), file.path(data_dir, "replays.json"))
+} else if (file.exists(replay_file)) {
+  message("Raw model answers not found in data/raw/llm_batches/; keeping the saved ", replay_file, ".")
+} else {
+  stop("Neither the raw model answers (data/raw/llm_batches/) nor ", replay_file, " are there.")
+}
 
 # The codebook's fields, from the tables of Parts B and C of the extraction codebook
 md_inline <- function(x) {
@@ -463,6 +476,13 @@ social_sources <- if (file.exists(social_sources_file)) read_text(social_sources
 # ---- Fill the template -----------------------------------------------------------------
 
 style <- str_match(paste(readLines(style_file, warn = FALSE), collapse = "\n"), "(?s)<style>(.*?)</style>")[, 2]
+# Live map (R/18 to R/20): the page's script fills these in from data/live/incidents.json;
+# the values here show until it runs. The daily job updates only the JSON file.
+live_feeds <- nrow(read_csv("data/live_sources.csv", show_col_types = FALSE))
+live_json <- "../docs/data/live/incidents.json"
+live_updated <- if (file.exists(live_json)) {
+  fmt_date(as.Date(substr(fromJSON(live_json)$meta$updated, 1, 10)))
+} else "daily"
 values <- list(
   style = style, site_url = site_url, repo_url = repo_url, built_on = fmt_date(Sys.Date()),
   reports_total = fmt_n(sum(runs$reports)),
@@ -518,7 +538,7 @@ values <- list(
   hc_acc = sprintf("%.2f", hc$accuracy), hc_prec = sprintf("%.2f", hc$precision),
   hc_rec = sprintf("%.2f", hc$recall), hc_tp = hc$tp, hc_fn = hc$fn, hc_yes = hc$tp + hc$fn,
   hand_agree = sum(hand$code_hand == hand$code_now), hand_n = nrow(hand),
-  cards_ukr = cards_ukr, cards_syr = cards_syr,
+  cards_ukr = cards_ukr, cards_syr = cards_syr, card_year = card_year,
   format_rows = format_rows, attach_share = pct(mean(read_reports$n_files > 0)),
   words_median = fmt_n(median(read_reports$n_words_body)),
   src_record = paste(gh("project/output/ukr_2022/shcc_versions.csv", "ukr_2022/shcc_versions.csv"), "·",
@@ -535,8 +555,8 @@ values <- list(
                    gh("project/output/syr_2023/llm_response.csv", "syr_2023/llm_response.csv"), "·",
                    gh("project/output/ukr_2022/llm_forces.csv", "ukr_2022/llm_forces.csv"), "·",
                    gh("project/output/syr_2023/llm_forces.csv", "syr_2023/llm_forces.csv")),
-  src_cards = paste(gh("project/data/processed/llm_events_ukr_2022.csv"), "·",
-                    gh("project/data/processed/llm_events_syr_2023.csv")),
+  src_cards = paste(gh(sprintf("project/data/processed/llm_events_ukr_%d.csv", card_year)), "·",
+                    gh(sprintf("project/data/processed/llm_events_syr_%d.csv", card_year))),
   src_hand = paste(gh("hand-coding/output/metrics_20.csv"), "·", gh("project/output/ukr_2022/llm_hand_code_check.csv",
                                                                     "ukr_2022/llm_hand_code_check.csv")),
   f_codebook = gh("project/docs/codebook_extract_v2.md"), f_screen = gh("project/docs/codebook_screen_v1.md"),
@@ -545,7 +565,8 @@ values <- list(
   codebook_rows = codebook_rows, group_chips = group_chips, n_fields = n_fields,
   prompt_tokens = fmt_n(prompt_tokens),
   live_p50 = sprintf("$%.2f", live_q[[1]]), live_p90 = sprintf("$%.2f", live_q[[2]]),
-  social_view = social_view, social_sources = social_sources
+  social_view = social_view, social_sources = social_sources,
+  live_feeds = live_feeds, live_updated = live_updated
 )
 calc <- list(
   per_report = sum(runs$cost) / sum(runs$reports),

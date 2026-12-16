@@ -2,13 +2,14 @@
 #
 # Builds the project website (GitHub Pages) at ../docs/index.html, in the
 # eight steps of Bardach and Patashnik: the problem and who can act on it, the
-# evidence for Ukraine in 2022 (with Syria and the occupied Palestinian
-# territory in brief), the alternatives, criteria and projected outcomes, the
+# evidence for Ukraine (the release history of the 2022 record, and a model run on
+# the 2025 reports), with Syria and the occupied Palestinian territory in brief, the alternatives, criteria and projected outcomes, the
 # trade-offs, what OCHA should do, the message for OCHA, and the use of AI.
 #
 # The policy question, problem statement, Why UN OCHA, alternatives, criteria,
-# projected outcomes, limits and Use of AI are read from ../README.md, so the website and the
-# README always say the same thing. Every number on the page is computed here
+# projected outcomes and limits are read from ../README.md, so the website and the
+# README always say the same thing. The page's Use of AI is a shorter version of the
+# README's and is written in templates/site.html. Every number on the page is computed here
 # from the files below; each figure caption links to its data file and script.
 #
 # Inputs, in the repository:
@@ -22,8 +23,9 @@
 #   data/raw/boundaries/geoBoundaries-UKR-ADM1_simplified.geojson              (R/06)
 #   output/ukr_2022/shcc_*.csv and data/processed/shcc_ukr_2022_incidents.csv  (R/08)
 # Model run and match to SHCC, in the repository:
-#   data/processed/llm_runs/extract_ukr_2022_<run>_*                           (R/09)
-#   output/ukr_2022/llm_*.csv and data/processed/llm_events_ukr_2022.csv       (R/11)
+#   data/processed/llm_runs/extract_ukr_<year>_<run>_*                         (R/09)
+#   output/ukr_<year>/llm_*.csv and data/processed/llm_events_ukr_<year>.csv   (R/11)
+#   (2025 for the model run; the 2022 run gives the publication delay and the checks)
 #
 # Writes ../docs/index.html from R/templates/site.html: {{key}} placeholders
 # take the values computed here; the charts and map read the same values as JSON.
@@ -45,12 +47,20 @@ boundaries_file <- "data/raw/boundaries/geoBoundaries-UKR-ADM1_simplified.geojso
 template_file <- "R/templates/site.html"
 out_file <- "../docs/index.html"
 hand_dir <- "../hand-coding"
-pilot <- "output/ukr_2022"   # R/08 and R/11 results for the Ukraine pilot
+pilot <- "output/ukr_2022"   # R/08 and R/11 results for 2022: the release history of the record
 invasion <- as.Date("2022-02-24")
+# The model run shown on the page: the latest full year. Its SHCC record is measured
+# from the entry dates in the current file; when each incident was first published
+# cannot be measured, because the HDX file is now updated in place.
+m_year <- 2025
+mpilot <- sprintf("output/ukr_%d", m_year)
+m_start <- as.Date(sprintf("%d-01-01", m_year))
+m_end <- as.Date(sprintf("%d-12-31", m_year))
 
 needed <- c(shcc_file, boundaries_file, file.path(pilot, "shcc_versions.csv"),
             "data/processed/shcc_ukr_2022_incidents.csv", file.path(pilot, "llm_match.csv"),
-            "data/processed/llm_events_ukr_2022.csv")
+            "data/processed/llm_events_ukr_2022.csv", file.path(mpilot, "llm_match.csv"),
+            sprintf("data/processed/llm_events_ukr_%d.csv", m_year))
 missing <- needed[!file.exists(needed)]
 if (length(missing) > 0) {
   stop("Missing: ", paste(missing, collapse = ", "),
@@ -153,8 +163,6 @@ not_yet <- grep("^\\*\\*Limits\\.\\*\\*", readme, value = TRUE)
 if (length(not_yet) != 1) stop("README has no single 'Limits' paragraph.")
 why <- section_lines("## Why UN OCHA")
 why_html <- paste0("<p><strong>Why OCHA.</strong> ", md_inline(paste(why[nzchar(str_trim(why))], collapse = " ")), "</p>")
-ai <- section_lines("## Use of AI")   # shown as written in the README
-ai_html <- paste0("<p>", md_inline(ai[nzchar(str_trim(ai))]), "</p>", collapse = "\n")
 
 # The install and run commands, exactly as in the README
 code_block <- function(lines, lang) {
@@ -257,9 +265,9 @@ end22 <- filter(known, day == max(day[day <= as.Date("2022-12-31")]))
 entered_end22 <- sum(inc_post$entered <= as.Date("2022-12-31"), na.rm = TRUE)
 occurred_end22 <- nrow(inc_post)
 
-# ---- Map: 2022 incidents by oblast ------------------------------------------------
+# ---- Map: incidents of the model-run year by oblast ---------------------------------
 
-y22 <- y22 |>
+ym <- filter(shcc, year == m_year) |>
   mutate(
     l_all = 1L,
     l_facility = as.integer(`Number of Attacks on Health Facilities Reporting Destruction` > 0 |
@@ -283,15 +291,17 @@ layer_defs <- tibble(
 shcc_unit <- function(a) {
   case_when(a %in% c("Zaporizhia Oblast", "Zaporizhzhia Oblast") ~ "Zaporizhia Oblast",
             a == "Odesa Oblast" ~ "Odessa Oblast",
-            str_detect(a, "district$") ~ "Kyiv",
+            str_detect(a, regex("district$", ignore_case = TRUE)) ~ "Kyiv",
+            a %in% c("Beryslav Raion", "Kherson Raion") ~ "Kherson Oblast",   # as in R/countries.R
             TRUE ~ a)
 }
 boundary_unit <- function(n) if_else(n %in% c("Autonomous Republic of Crimea", "Sevastopol"), "Crimean Peninsula", n)
 display_name <- c("Zaporizhia Oblast" = "Zaporizhzhia Oblast", "Odessa Oblast" = "Odesa Oblast",
                   "Kyiv" = "Kyiv (city)", "Crimean Peninsula" = "Crimean Peninsula (Crimea and Sevastopol)")
 
-by_unit <- y22 |>
-  filter(!no_info) |>
+no_info_m <- ym$oblast == "No Information"
+by_unit <- ym |>
+  filter(!no_info_m) |>
   mutate(unit = shcc_unit(oblast)) |>
   group_by(unit) |>
   summarise(across(starts_with("l_"), sum), .groups = "drop")
@@ -319,7 +329,7 @@ layers <- layer_defs |>
   rowwise() |>
   mutate(bins = list(make_bins(units[[key]])),
          mapped = sum(units[[key]]),
-         total = sum(y22[[paste0("l_", key)]]),
+         total = sum(ym[[paste0("l_", key)]]),
          no_oblast = total - mapped) |>
   ungroup()
 
@@ -397,9 +407,10 @@ run_cost <- sum(as.numeric(run$input_tokens)) / 1e6 * price_input +
   sum(as.numeric(run$output_tokens)) / 1e6 * price_output
 per_1000 <- run_cost / nrow(run) * 1000
 
-# ---- Model run on the 2022 reports (R/09) and the match to SHCC (R/11) -----------
+# ---- Model run on the reports of m_year (R/09) and the match to SHCC (R/11) --------
 
-run_meta_file <- max(list.files("data/processed/llm_runs", pattern = "^extract_ukr_2022_\\d{8}_\\d{6}_batch\\.json$",
+run_meta_file <- max(list.files("data/processed/llm_runs",
+                                pattern = sprintf("^extract_ukr_%d_\\d{8}_\\d{6}_batch\\.json$", m_year),
                                 full.names = TRUE))
 run_meta <- fromJSON(run_meta_file)
 m_reports_run <- read_csv(sub("_batch\\.json$", "_reports.csv", run_meta_file), show_col_types = FALSE,
@@ -409,23 +420,27 @@ m_cost <- with(m_reports_run, (sum(input_tokens) * price_input + sum(cache_write
                                  sum(cache_read_tokens) * 0.20 + sum(output_tokens) * price_output) / 1e6 * 0.5)
 
 # Day level only: attacks dated to the day, matched within days (R/11)
-m_funnel <- read_csv(file.path(pilot, "llm_funnel.csv"), show_col_types = FALSE) |>
+m_funnel <- read_csv(file.path(mpilot, "llm_funnel.csv"), show_col_types = FALSE) |>
   filter(is.na(level) | level == "day")
-m_match <- read_csv(file.path(pilot, "llm_match.csv"), show_col_types = FALSE) |>
+m_match <- read_csv(file.path(mpilot, "llm_match.csv"), show_col_types = FALSE) |>
   filter(level == "day") |>
-  rename(window_days = window, shcc_2022_with_oblast = shcc_with_area)
-m_month <- read_csv(file.path(pilot, "llm_by_month.csv"), show_col_types = FALSE)
-m_oblast <- read_csv(file.path(pilot, "llm_by_area.csv"), show_col_types = FALSE) |>
-  rename(shcc_2022 = shcc)
+  rename(window_days = window, shcc_with_oblast = shcc_with_area)
+m_month <- read_csv(file.path(mpilot, "llm_by_month.csv"), show_col_types = FALSE)
+m_oblast <- read_csv(file.path(mpilot, "llm_by_area.csv"), show_col_types = FALSE) |>
+  rename(shcc_n = shcc)
 # The two oblasts with the most SHCC incidents, to show why matches are set
 # against chance: how often an incident falls there, and the chance match share
-m_busy <- slice_max(m_oblast, shcc_2022, n = 2, with_ties = FALSE)
-m_period_days <- as.numeric(as.Date("2022-12-31") - as.Date("2022-02-24")) + 1
-m_source <- read_csv(file.path(pilot, "llm_by_source.csv"), show_col_types = FALSE)
-m_time <- read_csv(file.path(pilot, "llm_timeliness.csv"), show_col_types = FALSE)
+m_busy <- slice_max(m_oblast, shcc_n, n = 2, with_ties = FALSE)
+m_period_days <- as.numeric(m_end - m_start) + 1
+m_source <- read_csv(file.path(mpilot, "llm_by_source.csv"), show_col_types = FALSE)
+# When each incident was first published can be measured only from releases kept as
+# files, so that row is left out for years after the HDX file came to be updated in place
+m_time <- read_csv(file.path(mpilot, "llm_timeliness.csv"), show_col_types = FALSE) |>
+  filter(!str_starts(measure, "First ReliefWeb report to first HDX"))
+# The checks against the hand codes and the WHO totals were run on the 2022 reports
 m_hand <- read_csv(file.path(pilot, "llm_hand_code_check.csv"), show_col_types = FALSE, col_types = cols(rw_id = "c"))
 m_tot <- read_csv(file.path(pilot, "llm_totals_check.csv"), show_col_types = FALSE, col_types = cols(rw_id = "c"))
-m_events <- read_csv("data/processed/llm_events_ukr_2022.csv", show_col_types = FALSE,
+m_events <- read_csv(sprintf("data/processed/llm_events_ukr_%d.csv", m_year), show_col_types = FALSE,
                      col_types = cols(first_rw_id = "c", sind_id = "c", possible_sind_id = "c")) |>
   filter(level == "day") |>
   mutate(shcc_status = str_replace(shcc_status, fixed("(no area)"), "(no oblast)"))
@@ -448,14 +463,46 @@ m_match_rows <- paste0(
   sprintf("%.1f%%", 100 * m_match$chance_share_shcc_matched), "</td></tr>", collapse = "\n")
 
 time_label <- c("Attack to first ReliefWeb report (model events)" = "Attack to the first ReliefWeb report (attacks the model found)",
-                "Attack to SHCC entry (SHCC 2022 incidents)" = "Attack to entry in the SHCC database (all SHCC incidents dated 2022)",
+                "Attack to SHCC entry (SHCC YEAR incidents)" = "Attack to entry in the SHCC database (all SHCC incidents dated YEAR)",
                 "Attack to SHCC entry (matched events)" = "Attack to SHCC entry (matched attacks)",
                 "First ReliefWeb report to SHCC entry (matched events)" = "First ReliefWeb report to SHCC entry (matched attacks)",
                 "First ReliefWeb report to first HDX release (matched events)" = "First ReliefWeb report to the first HDX release with the incident (matched attacks)")
 fmt_day <- function(x) vapply(x, \(v) if (v == round(v)) fmt_n(round(v)) else sprintf("%.1f", v), "")
+names(time_label) <- str_replace(names(time_label), "YEAR", as.character(m_year))
+time_label <- str_replace(time_label, "YEAR", as.character(m_year))
 m_time_rows <- paste0("<tr><th>", time_label[m_time$measure], "</th><td class=\"num\">", fmt_n(m_time$n),
                       "</td><td class=\"num\">", fmt_day(m_time$median_days), "</td><td class=\"num\">",
                       fmt_day(m_time$p25_days), "–", fmt_day(m_time$p75_days), "</td></tr>", collapse = "\n")
+
+# The oblasts with the most attacks in the record and among the attacks the model found
+and_list <- function(x) if (length(x) < 3) paste(x, collapse = " and ") else
+  paste0(paste(head(x, -1), collapse = ", "), " and ", tail(x, 1))
+top3_shcc <- slice_max(m_oblast, shcc_n, n = 3, with_ties = FALSE)$area
+top3_model <- slice_max(m_oblast, events, n = 3, with_ties = FALSE)$area
+m_busy_text <- if (setequal(top3_shcc, top3_model)) {
+  sprintf("The published record and the model point to the same front-line oblasts: %s hold the most attacks in both.", and_list(top3_shcc))
+} else {
+  sprintf("The published record holds the most attacks in %s; the model found the most in %s.", and_list(top3_shcc), and_list(top3_model))
+}
+# The attack reported most often, to show why repeats are removed
+m_top <- slice_max(m_events, n_reports, n = 1, with_ties = FALSE)
+m_top_text <- with(m_top, if (!is.na(facility)) sprintf("the attack on the %s in %s on %s", facility, coalesce(settlement, area), fmt_date(date))
+                   else sprintf("an attack in %s on %s", coalesce(settlement, area), fmt_date(date)))
+
+# Insecurity Insight posts its own updates on ReliefWeb, so some matches can be circular
+m_circular_text <- if (nrow(src_ii) == 0) {
+  sprintf("Insecurity Insight posts its own updates on ReliefWeb, but none of the %s attacks reached ReliefWeb only through them, so none of the matches is circular in that way.",
+          fmt_n(nrow(m_events)))
+} else {
+  sprintf("Part of the match is circular. Insecurity Insight posts its own updates on ReliefWeb, and %s of the attacks reached ReliefWeb only through them (%s matched). Of the %s attacks also reported by other organisations, %s (%s) match, against %s by chance.",
+          fmt_n(src_ii$events), if (src_ii$matched == src_ii$events) "all" else fmt_n(src_ii$matched),
+          fmt_n(src_other$events), fmt_n(src_other$matched), pct(src_other$share_matched), pct(src_other$chance_share))
+}
+
+# The 2022 run, for the publication delay: the summary figure, the trade-offs and the key message
+t22 <- read_csv(file.path(pilot, "llm_timeliness.csv"), show_col_types = FALSE)
+tm22 <- function(prefix, col = "median_days") t22[[col]][str_starts(t22$measure, fixed(prefix))]
+mm22 <- read_csv(file.path(pilot, "llm_match.csv"), show_col_types = FALSE) |> filter(level == "day", window == main_w)
 
 hand_yes_n <- sum(m_hand$code_hand == "yes")
 hand_agree <- sum(m_hand$code_hand == m_hand$code_now)
@@ -480,56 +527,128 @@ dis_rows <- paste0("<tr><td>", disagree$id, "</td><td>", esc(disagree$source), "
 f2 <-function(x) sprintf("%.2f", x)
 layer_n <- function(k, col) fmt_n(layers[[col]][layers$key == k])
 
-# ---- Syria and oPt, 2023 (R/08, R/11), as on the toolkit page ----------------------
+# ---- The record in each pilot (R/08), and Syria (R/11) --------------------------------
 
 source("R/countries.R")
-pilot_label <- c(ukr = "Ukraine 2022", syr = "Syria 2023", pse = "oPt 2023")
-record3 <- bind_rows(lapply(names(pilot_label), function(iso3) {
-  cty <- c(list(iso3 = iso3), countries[[iso3]])
+syr_year <- 2025
+pilot_label <- c("ukr 2022" = "Ukraine 2022", "ukr 2025" = "Ukraine 2025", "syr 2023" = "Syria 2023",
+                 "syr 2025" = "Syria 2025", "pse 2023" = "oPt 2023")
+record3 <- bind_rows(lapply(names(pilot_label), function(p) {
+  cty <- pick_country(strsplit(p, " ")[[1]])
+  iso3 <- cty$iso3
   d <- pilot_dir(cty)
   ver <- read_csv(file.path(d, "shcc_versions.csv"), show_col_types = FALSE)
   tim <- read_csv(file.path(d, "shcc_entry_timing.csv"), show_col_types = FALSE)
   inc <- read_csv(sprintf("data/processed/shcc_%s_%d_incidents.csv", iso3, cty$year), show_col_types = FALSE)
   first_key <- cty$first_release_order[1]
+  no_release <- first_key == "current"   # no earlier release of this year was kept
   tibble(
-    Pilot = pilot_label[[iso3]],
-    `First release` = str_remove(ver$version[ver$key == first_key], "^v\\. "),
-    `Incidents then` = fmt_n(ver$incidents[ver$key == first_key]),
+    Pilot = pilot_label[[p]],
+    `First release` = if (no_release) "none kept" else str_remove(ver$version[ver$key == first_key], "^v\\. "),
+    `Incidents then` = if (no_release) "" else fmt_n(ver$incidents[ver$key == first_key]),
     `Incidents now` = fmt_n(ver$incidents[ver$key == "current"]),
     `Entered by 31 Dec of the year` = pct(tim$share_of_current[tim$label == sprintf("31 Dec %d", cty$year)]),
     `Median days, attack to entry` = fmt_n(median(inc$lag_days, na.rm = TRUE))
   )
 }))
-src_pilots <- paste(sapply(c("ukr_2022", "syr_2023", "pse_2023"), \(p) gh(sprintf("project/output/%s/", p), paste0(p, "/"))),
+src_pilots <- paste(sapply(c("ukr_2022", "ukr_2025", "syr_2023", "syr_2025", "pse_2023"), \(p) gh(sprintf("project/output/%s/", p), paste0(p, "/"))),
                     collapse = " · ")
 src_pilots <- paste(src_pilots, "(<code>shcc_versions.csv</code>, <code>shcc_entry_timing.csv</code>) ·", gh("project/R/08_shcc_versions.R"))
 
-syr_f <- read_csv("output/syr_2023/llm_funnel.csv", show_col_types = FALSE)
+syr_dir <- sprintf("output/syr_%d", syr_year)
+syr_f <- read_csv(file.path(syr_dir, "llm_funnel.csv"), show_col_types = FALSE)
 fs <- function(step, lv = "") syr_f$n[syr_f$step == step & coalesce(syr_f$level, "") == lv][1]
-syr_m <- read_csv("output/syr_2023/llm_match.csv", show_col_types = FALSE)
+syr_m <- read_csv(file.path(syr_dir, "llm_match.csv"), show_col_types = FALSE)
 syr_d <- filter(syr_m, level == "day", window == 1)
 syr_mo <- filter(syr_m, level == "month", window == 0)
-syr_ev <- read_csv("data/processed/llm_events_syr_2023.csv", show_col_types = FALSE, col_types = cols(.default = "c"))
+syr_ev <- read_csv(sprintf("data/processed/llm_events_syr_%d.csv", syr_year), show_col_types = FALSE,
+                   col_types = cols(.default = "c"))
 syr_text <- sprintf(paste(
-  "The model read the %s English 2023 reports on Syria that mention health care and coded %s <code>yes</code>, listing %s incidents.",
+  "The model read the %s English %d reports on Syria that mention health care and coded %s <code>yes</code>, listing %s incidents.",
   "Only %s are dated to the day: most come from monthly summaries. After removing repeats, %s attacks have a governorate,",
   "%s dated to the day and %s to the month only. By day, %s of the %s match an SHCC incident in the same governorate within a day",
-  "(%s would by chance); by month, %s of the %s match (%s, against %s by chance). They cover %s of the %s SHCC incidents of 2023",
+  "(%s would by chance); by month, %s of the %s match (%s, against %s by chance). They cover %s of the %s SHCC incidents of %d",
   "that give a governorate."),
-  fmt_n(fs("Reports sent to the model")), fs("Reports coded yes (a specific attack)"),
+  fmt_n(fs("Reports sent to the model")), syr_year, fs("Reports coded yes (a specific attack)"),
   fs("Incidents the model listed", "day"), fs("Dated to the day", "day"), syr_mo$events,
   sum(syr_ev$level == "day"), sum(syr_ev$level == "month"), syr_d$events_matched, syr_d$events,
   pct(syr_d$chance_share_events_matched), syr_mo$events_matched, syr_mo$events, pct(syr_mo$share_events_matched),
-  pct(syr_mo$chance_share_events_matched), pct(syr_mo$share_shcc_matched), syr_mo$shcc_with_area)
-src_syr <- paste(gh("project/output/syr_2023/llm_funnel.csv"), "·", gh("project/output/syr_2023/llm_match.csv"), "·",
-                 gh("project/data/processed/llm_events_syr_2023.csv"), "·", gh("project/R/11_match_shcc.R"))
+  pct(syr_mo$chance_share_events_matched), pct(syr_mo$share_shcc_matched), syr_mo$shcc_with_area, syr_year)
+src_syr <- paste(gh(sprintf("project/%s/llm_funnel.csv", syr_dir)), "·", gh(sprintf("project/%s/llm_match.csv", syr_dir)), "·",
+                 gh(sprintf("project/data/processed/llm_events_syr_%d.csv", syr_year)), "·", gh("project/R/11_match_shcc.R"))
+
+# ---- Ukraine, 2022 and the model-run year side by side -------------------------------
+
+# One model run: the reports read, the attacks found, the match to SHCC, the delays and the cost
+run_facts <- function(iso3, year) {
+  d <- sprintf("output/%s_%d", iso3, year)
+  f <- read_csv(file.path(d, "llm_funnel.csv"), show_col_types = FALSE)
+  fs <- function(step) f$n[f$step == step][1]
+  mt <- read_csv(file.path(d, "llm_match.csv"), show_col_types = FALSE) |> filter(level == "day", window == main_w)
+  ti <- read_csv(file.path(d, "llm_timeliness.csv"), show_col_types = FALSE)
+  tt <- function(prefix) ti$median_days[str_starts(ti$measure, fixed(prefix))]
+  rr <- read_csv(sprintf("data/processed/llm_runs/extract_%s_%d_%s_reports.csv", iso3, year, f$run_id[1]),
+                 show_col_types = FALSE, col_types = cols(rw_id = "c"))
+  cost <- with(rr, (sum(input_tokens) * price_input + sum(cache_write_tokens) * 5 +
+                      sum(cache_read_tokens) * 0.20 + sum(output_tokens) * price_output) / 1e6 * 0.5)
+  list(reports = fs("Reports sent to the model"), yes = fs("Reports coded yes (a specific attack)"),
+       events = mt$events, match = mt$share_events_matched, chance = mt$chance_share_events_matched,
+       cover = mt$shcc_matched / mt$shcc_with_area,
+       to_report = tt("Attack to first ReliefWeb"), report_to_entry = tt("First ReliefWeb report to SHCC entry"),
+       report_to_pub = tt("First ReliefWeb report to first HDX"), per_1000 = cost / nrow(rr) * 1000)
+}
+r22 <- run_facts("ukr", 2022)
+rm_ <- run_facts("ukr", m_year)
+rec <- function(label, col) record3[[col]][record3$Pilot == label]
+rec22 <- function(col) rec("Ukraine 2022", col)
+recm <- function(col) rec(sprintf("Ukraine %d", m_year), col)
+both <- function(f) c(f(r22), f(rm_))
+change_rows <- tribble(
+  ~group, ~measure, ~y22, ~ym,
+  "The SHCC record", "Incidents of the year in the current file", rec22("Incidents now"), recm("Incidents now"),
+  "The SHCC record", "Incidents of the year in the first release kept",
+    sprintf("%s (v. %s)", rec22("Incidents then"), rec22("First release")), sprintf("%s (v. %s)", recm("Incidents then"), recm("First release")),
+  "The SHCC record", "Entered by 31 December of the year", rec22("Entered by 31 Dec of the year"), recm("Entered by 31 Dec of the year"),
+  "The SHCC record", "Median days from attack to entry", rec22("Median days, attack to entry"), recm("Median days, attack to entry"),
+  "The model on ReliefWeb", "English reports that mention health care", fmt_n(r22$reports), fmt_n(rm_$reports),
+  "The model on ReliefWeb", "Reports coded as describing a specific attack", fmt_n(r22$yes), fmt_n(rm_$yes),
+  "The model on ReliefWeb", "Attacks dated to the day, with an oblast, after removing repeats", fmt_n(r22$events), fmt_n(rm_$events),
+  "The model on ReliefWeb", sprintf("Matched to an SHCC incident within ±%d day (by chance)", main_w),
+    sprintf("%s (%s)", pct(r22$match), pct(r22$chance)), sprintf("%s (%s)", pct(rm_$match), pct(rm_$chance)),
+  "The model on ReliefWeb", "SHCC incidents with an oblast that the model's attacks cover", pct(r22$cover), pct(rm_$cover),
+  "The model on ReliefWeb", "Median days from attack to the first ReliefWeb report", fmt_day(r22$to_report), fmt_day(rm_$to_report),
+  "The model on ReliefWeb", "Median days from the first report to SHCC entry (matched attacks)", fmt_day(r22$report_to_entry), fmt_day(rm_$report_to_entry),
+  "The model on ReliefWeb", "Median days from the first report to the first HDX release (matched attacks)", fmt_day(r22$report_to_pub), "cannot be measured*",
+  "The model on ReliefWeb", "Model cost per 1,000 reports (batch prices)", sprintf("$%.2f", r22$per_1000), sprintf("$%.2f", rm_$per_1000)
+)
+change_table <- paste0(
+  '<div class="scroll"><table class="change"><thead><tr><th></th><th class="num">Ukraine 2022</th><th class="num">Ukraine ', m_year,
+  '</th></tr></thead><tbody>',
+  paste0(sapply(unique(change_rows$group), function(g) {
+    x <- filter(change_rows, group == g)
+    paste0('<tr class="grp"><th colspan="3">', esc(g), '</th></tr>',
+           paste0('<tr><th scope="row">', esc(x$measure), '</th><td class="num">', esc(x$y22), '</td><td class="num">', esc(x$ym), '</td></tr>',
+                  collapse = ""))
+  }), collapse = ""),
+  '</tbody></table></div>')
+syr23 <- function(col) rec("Syria 2023", col)
+syrm <- function(col) rec(sprintf("Syria %d", syr_year), col)
+change_syr <- sprintf(
+  "In Syria, %s of the %d incidents were entered by 31 December, against %s for 2023; the median from attack to entry was %s days, against %s.",
+  syrm("Entered by 31 Dec of the year"), syr_year, syr23("Entered by 31 Dec of the year"),
+  syrm("Median days, attack to entry"), syr23("Median days, attack to entry"))
+src_change <- paste(gh("project/output/ukr_2022/"), "·", gh(sprintf("project/%s/", mpilot)), "·",
+                    gh("project/R/08_shcc_versions.R"), "·", gh("project/R/11_match_shcc.R"))
 
 values <- list(
   site_url = site_url, repo_url = repo_url,
   built_on = fmt_date(Sys.Date()),
   question = md_inline(question), audience = md_inline(audience),
-  problem_html = problem_html, why_html = why_html, ai_html = ai_html,
+  problem_html = problem_html, why_html = why_html,
   install_code = install_code, run_code = run_code,
+  f_countries = gh("project/R/countries.R"), f_live_job = gh(".github/workflows/live-map.yml"), f_live_pull = gh("project/R/18_live_pull.R"),
+  f_live_code = gh("project/R/19_live_code.R"), f_live_build = gh("project/R/20_live_build.R"),
+  f_live_sources = gh("project/data/live_sources.csv"), f_live_json = gh("docs/data/live/incidents.json"),
   f_versions = gh("project/output/ukr_2022/shcc_versions.csv"),
   f_first = gh("project/output/ukr_2022/shcc_first_release.csv"),
   f_timing = gh("project/output/ukr_2022/shcc_entry_timing.csv"),
@@ -564,9 +683,12 @@ values <- list(
   entry_months = entry_months_txt,
   shcc_peak_month = format(as.Date(paste0(y22_months$month[which.max(y22_months$n)], "-01")), "%B"),
   shcc_peak_month_n = fmt_n(max(y22_months$n)),
-  no_oblast_n = fmt_n(sum(no_info)), no_oblast_pct = pct(mean(no_info)),
-  facility_2022 = layer_n("facility", "total"), children_2022 = layer_n("children", "total"),
-  transport_2022 = layer_n("transport", "total"), hw_2022 = layer_n("hw", "total"),
+  m_year = m_year, syr_year = syr_year, shcc_m = fmt_n(nrow(ym)),
+  m_period = sprintf("%s to %s", trimws(format(m_start, "%e %b")), fmt_date(m_end)),
+  lag_m = fmt_n(shcc_lag$median_lag[shcc_lag$year == m_year]),
+  no_oblast_n = fmt_n(sum(no_info_m)), no_oblast_pct = pct(mean(no_info_m)),
+  facility_m = layer_n("facility", "total"), children_m = layer_n("children", "total"),
+  transport_m = layer_n("transport", "total"), hw_m = layer_n("hw", "total"),
   boundaries_retrieved = fmt_date(boundaries_retrieved),
   rel_first = fmt_n(v("dd_2023", "incidents_2022")),
   rel_first_still = fmt_n(v("dd_2023", "ids_in_current")),
@@ -607,7 +729,7 @@ values <- list(
   # created_at is in UTC; the date is given in New York time, as on the toolkit page
   m_run_date = fmt_date(as.Date(as.POSIXct(substr(run_meta$created_at, 1, 19), format = "%Y-%m-%dT%H:%M:%S", tz = "UTC"),
                                 tz = "America/New_York")),
-  m_cost = sprintf("$%.2f", m_cost),
+  m_cost = sprintf("$%.2f", m_cost), m_per_1000 = sprintf("$%.2f", m_cost / nrow(m_reports_run) * 1000),
   m_reports = fmt_n(fn("Reports sent to the model")),
   m_coded = fmt_n(fn("Reports coded (a valid answer)")),
   m_yes = fmt_n(fn("Reports coded yes (a specific attack)")),
@@ -621,38 +743,48 @@ values <- list(
   m_beyond = fmt_n(round(mm$matched_beyond_chance)),
   m_same_day_pct = pct(m_match$share_events_matched[m_match$window_days == 0]),
   m_same_day_chance = pct(m_match$chance_share_events_matched[m_match$window_days == 0]),
-  m_shcc_known = fmt_n(mm$shcc_2022_with_oblast),
+  m_shcc_known = fmt_n(mm$shcc_with_oblast),
   m_period_days = fmt_n(m_period_days),
-  m_busy = paste(fmt_n(m_busy$shcc_2022), "incidents in", m_busy$area, collapse = " and "),
-  m_busy_every = paste(floor(m_period_days / max(m_busy$shcc_2022)), "to", ceiling(m_period_days / min(m_busy$shcc_2022))),
+  m_busy = paste(fmt_n(m_busy$shcc_n), "incidents in", m_busy$area, collapse = " and "),
+  m_busy_every = paste(floor(m_period_days / max(m_busy$shcc_n)), "to", ceiling(m_period_days / min(m_busy$shcc_n))),
+  m_busy_text = m_busy_text,
+  change_table = change_table, change_syr = change_syr, src_change = src_change,
+  m_rw_reports = fmt_n(rm_$reports), m22_rw_reports = fmt_n(r22$reports),
+  m_rel_first = recm("Incidents then"), m_rel_first_v = recm("First release"), m_rel_cur = recm("Incidents now"),
   m_busy_areas = paste(m_busy$area, collapse = " and "),
   m_busy_chance = paste(pct(m_busy$chance_share), collapse = " and "),
   m_shcc_cov = sprintf("%.0f%%", 100 * mm$share_shcc_matched),
   m_repeat = fmt_n(m_status("likely repeat of a matched attack")),
   m_possible = fmt_n(m_status("possibly in SHCC (no oblast)")),
   m_notfound = fmt_n(m_status("not found in SHCC")),
-  m_ii_only = fmt_n(src_ii$events),
+  m_ii_only = if (nrow(src_ii) == 0) "none" else fmt_n(src_ii$events),
+  m_circular_text = m_circular_text,
   m_other_n = fmt_n(src_other$events), m_other_matched = fmt_n(src_other$matched),
   m_other_pct = pct(src_other$share_matched), m_other_chance = pct(src_other$chance_share),
-  m_mariupol_reports = fmt_n(m_events$n_reports[m_events$date == as.Date("2022-03-09") & m_events$settlement %in% "Mariupol"][1]),
-  m_ii_matched = if (src_ii$matched == src_ii$events) "all" else fmt_n(src_ii$matched),
+  m_top_text = esc(m_top_text), m_top_reports = fmt_n(m_top$n_reports),
+
   m_notfound_text = sprintf("%s %s no SHCC incident nearby", fmt_n(m_status("not found in SHCC")),
                             if (m_status("not found in SHCC") == 1) "has" else "have"),
   m_days_report = fmt_day(tm("Attack to first ReliefWeb")),
   m_within7 = pct(tm("Attack to first ReliefWeb", "share_reported_within_7_days")),
-  m_shcc_lag = fmt_day(tm("Attack to SHCC entry (SHCC 2022")),
+  m_shcc_lag = fmt_day(tm(sprintf("Attack to SHCC entry (SHCC %d", m_year))),
   m_matched_entry = fmt_day(tm("Attack to SHCC entry (matched")),
   m_report_to_entry = fmt_day(tm("First ReliefWeb report to SHCC entry")),
-  m_report_to_pub = fmt_day(tm("First ReliefWeb report to first HDX")),
+  m22_events = fmt_n(mm22$events), m22_matched = fmt_n(mm22$events_matched),
+  m22_match_pct = pct(mm22$share_events_matched), m22_chance_pct = pct(mm22$chance_share_events_matched),
+  m22_days_report = fmt_day(tm22("Attack to first ReliefWeb")),
+  m22_report_to_entry = fmt_day(tm22("First ReliefWeb report to SHCC entry")),
+  m22_report_to_pub = fmt_day(tm22("First ReliefWeb report to first HDX")),
+  src_m22_time = paste(gh("project/output/ukr_2022/llm_timeliness.csv"), "·", gh("project/R/11_match_shcc.R")),
   m_match_rows = m_match_rows, m_time_rows = m_time_rows,
   m_hand_text = m_hand_text, m_tot_text = m_tot_text,
-  src_m_funnel = paste(gh("project/output/ukr_2022/llm_funnel.csv"), "·", gh("project/R/09_code_reports_llm.R"), "·",
+  src_m_funnel = paste(gh(sprintf("project/%s/llm_funnel.csv", mpilot)), "·", gh("project/R/09_code_reports_llm.R"), "·",
                        gh("project/R/11_match_shcc.R")),
-  src_m_months = paste(gh("project/output/ukr_2022/llm_by_month.csv"), "·", gh("project/R/11_match_shcc.R")),
-  src_m_match = paste(gh("project/output/ukr_2022/llm_match.csv"), "·", gh("project/output/ukr_2022/llm_by_area.csv"), "·",
-                      gh("project/output/ukr_2022/llm_by_source.csv"), "·", gh("project/R/11_match_shcc.R")),
-  src_m_time = paste(gh("project/output/ukr_2022/llm_timeliness.csv"), "·", gh("project/R/11_match_shcc.R")),
-  src_m_events = paste(gh("project/data/processed/llm_events_ukr_2022.csv"), "·",
+  src_m_months = paste(gh(sprintf("project/%s/llm_by_month.csv", mpilot)), "·", gh("project/R/11_match_shcc.R")),
+  src_m_match = paste(gh(sprintf("project/%s/llm_match.csv", mpilot)), "·", gh(sprintf("project/%s/llm_by_area.csv", mpilot)), "·",
+                      gh(sprintf("project/%s/llm_by_source.csv", mpilot)), "·", gh("project/R/11_match_shcc.R")),
+  src_m_time = paste(gh(sprintf("project/%s/llm_timeliness.csv", mpilot)), "·", gh("project/R/11_match_shcc.R")),
+  src_m_events = paste(gh(sprintf("project/data/processed/llm_events_ukr_%d.csv", m_year)), "·",
                        gh("project/data/processed/llm_runs/", "llm_runs/"), "(the model's answers, the prompt and the schema)"),
   src_m_checks = paste(gh("project/output/ukr_2022/llm_hand_code_check.csv"), "·",
                        gh("project/output/ukr_2022/llm_totals_check.csv")),
@@ -690,11 +822,12 @@ chart_data <- list(
                    model = c(m_model$accuracy, m_model$precision, m_model$recall, m_model$f1),
                    keyword = c(m_kw$accuracy, m_kw$precision, m_kw$recall, m_kw$f1)),
   m_funnel = transmute(m_funnel, label = step, value = n),
-  m_months = transmute(filter(m_month, month >= "2022-02"),
+  m_year = m_year,
+  m_months = transmute(filter(m_month, month >= format(m_start, "%Y-%m"), month <= format(m_end, "%Y-%m")),
                        label = format(as.Date(paste0(month, "-01")), "%b"), model = model_events, shcc = shcc_incidents),
   m_chance = transmute(m_match, label = unname(window_label[as.character(window_days)]),
                        observed = share_events_matched, chance = chance_share_events_matched),
-  m_oblast = filter(m_oblast, events > 0 | shcc_2022 > 0),
+  m_oblast = filter(m_oblast, events > 0 | shcc_n > 0),
   m_events = transmute(m_events, date = as.character(date), area, settlement, facility, summary, n_reports,
                        first_report = as.character(first_report), source = first_source, url = first_url,
                        status = shcc_status, sind_id),

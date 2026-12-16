@@ -1,0 +1,6 @@
+force,events,death_stated,anyone_killed,patients_killed_stated,others_killed_stated,who_did_it_named,weapon_named,intent_reported,reported_deliberate,reported_unintentional,any_intent_sign,direct_hit,repeat_strike,double_tap,marked_or_notified,precision_weapon,military_use_claimed,warning_given,service_impact_stated,closed_or_suspended,patients_moved,days_out_stated
+Not stated,6,2,2,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,2,1,0,0
+Armed Individuals Affiliated With The Former Government's Security Forces,3,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Armed Elements,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0
+Government Forces And Militias Close To The Interim Government,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0
+Pro-Assad Forces,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

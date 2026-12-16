@@ -10,7 +10,10 @@
 # The file is updated in place, so the script asks HDX for the current download
 # link and records the date retrieved next to the file.
 #
-# Writes (not pushed to GitHub):
+# The repository keeps the files the results use (HDX keeps no earlier copy);
+# running this script replaces them with HDX's newest file.
+#
+# Writes:
 #   data/raw/hdx_<iso3>/2016-2026-<iso3>-attacks-on-health-care-incident-data.xlsx
 #   data/raw/hdx_<iso3>/2016-2026-<iso3>-attacks-on-health-care-incident-data_retrieved.txt
 #

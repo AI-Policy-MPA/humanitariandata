@@ -6,7 +6,7 @@
 
 ## What to do
 
-1. Write `project/R/14_check_quoted_totals.R`. It draws 20 rows at random from `project/data/processed/reliefweb_quoted_totals.csv` with `set.seed(20261203)` and `dplyr::slice_sample(n = 20)`, and writes them to `project/data/processed/quoted_totals_check.csv` with four empty columns: `count_correct`, `organisation_correct`, `measure_correct`, `note`.
+1. Write `project/R/21_check_quoted_totals.R`. It draws 20 rows at random from `project/data/processed/reliefweb_quoted_totals.csv` with `set.seed(20261203)` and `dplyr::slice_sample(n = 20)`, and writes them to `project/data/processed/quoted_totals_check.csv` with four empty columns: `count_correct`, `organisation_correct`, `measure_correct`, `note`.
 2. For each of the 20 rows, open the report at its `url` (the ReliefWeb page; do not open attached PDFs) and fill in:
    - `count_correct`: `yes` if the page states this number as a total of attacks for Ukraine, `no` if not.
    - `organisation_correct`: `yes`, `no` or `unclear`: is the total attributed to the organisation in `organisation`?
@@ -26,7 +26,7 @@ Everything else. In particular, do not edit `project/data/processed/reliefweb_qu
 
 ## What finished looks like
 
-- `project/R/14_check_quoted_totals.R` runs from the `project/` folder and writes the 20-row sheet.
+- `project/R/21_check_quoted_totals.R` runs from the `project/` folder and writes the 20-row sheet.
 - `project/data/processed/quoted_totals_check.csv` has all 20 rows filled in.
 - `project/docs/quoted_totals_check.md` reports the three shares and the errors.
 - A list of every point where `README.md`, `AGENTS.md` or this file did not say what to do, and what was assumed.
