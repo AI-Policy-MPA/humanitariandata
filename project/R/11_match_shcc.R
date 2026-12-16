@@ -28,16 +28,16 @@
 #      settlement one day before or after is marked as a likely repeat (an attack
 #      at night is dated either day). The rest are then paired, the same way, with
 #      SHCC incidents that give no area ("possibly in SHCC").
-#   4. Chance. Where attacks are frequent an SHCC incident falls near almost any
+#   4. Coincidence. Where attacks are frequent an SHCC incident falls near almost any
 #      date. Step 3 is repeated with every event moved 7, 14, 21 and 28 days (day
 #      level) or 1, 2 and 3 months (month level) earlier and later; the average
-#      share matched then is the share expected by chance alone.
+#      share matched then is the probability of matching by coincidence.
 #   5. Fields. For day-level events matched to an SHCC incident, each detail the
 #      model coded (codebook v2) is set beside the SHCC column for the same thing:
 #      who did it, the weapon, damage, ambulances, health workers killed, injured,
 #      kidnapped or arrested, and so on. Agreement is compared with the agreement
-#      between the events and the SHCC incidents they meet when moved by chance
-#      (step 4), which shows how much agreement the base rates alone produce.
+#      between the events and the SHCC incidents they meet when their dates are
+#      moved (step 4), which shows how much agreement the base rates alone produce.
 #   6. Profile and response details. The share of month-level events with each
 #      feature, beside the share of SHCC incidents in the same period; and the
 #      details SHCC does not publish (deaths of patients and others, intent as
@@ -60,9 +60,10 @@
 #
 # Writes, to output/<iso3>_<year>/
 #   llm_funnel.csv       reports, incidents and events kept at each step
-#   llm_match.csv        match rates by level and window, with chance rates
+#   llm_match.csv        match rates by level and window, with the probability of
+#                        matching by coincidence (columns chance_*)
 #   llm_by_month.csv     events and SHCC incidents by month
-#   llm_by_area.csv      events, matches and chance by area
+#   llm_by_area.csv      events, matches and matches by coincidence, by area
 #   llm_by_source.csv    day-level events reported only by Insecurity Insight or not
 #   llm_timeliness.csv   days to first report, SHCC entry and publication
 #   llm_fields.csv       model and SHCC coding of the same matched attacks, field by field
@@ -514,7 +515,7 @@ mevents_out <- status_of(mevents, mm_main, integer(), mm_main2)
 
 # ---- 4. By area, month and source -------------------------------------------------
 
-# Matches expected by chance, by a grouping of the events
+# Matches expected by coincidence, by a grouping of the events
 chance_by <- function(ev, known, shs, window, group) {
   bind_rows(lapply(shs, function(s) {
     m <- greedy_match(ev, known, window, s)
@@ -618,7 +619,7 @@ compare_fields <- function(pairs) {
 }
 # Agreement overall; and, for yes-or-no details, the share of SHCC's "yes" that the
 # model also found and the share of the model's "yes" that SHCC also has. Both are
-# set beside the same measures for the pairs that the moved dates produce (chance).
+# set beside the same measures for the pairs that the moved dates produce (coincidence).
 field_rows <- function(level, m, ev, chance_matches) {
   obs <- compare_fields(pair_up(m, ev))
   chance <- bind_rows(lapply(chance_matches, \(cm) compare_fields(pair_up(cm, ev)))) |>

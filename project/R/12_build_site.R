@@ -429,7 +429,7 @@ m_month <- read_csv(file.path(mpilot, "llm_by_month.csv"), show_col_types = FALS
 m_oblast <- read_csv(file.path(mpilot, "llm_by_area.csv"), show_col_types = FALSE) |>
   rename(shcc_n = shcc)
 # The two oblasts with the most SHCC incidents, to show why matches are set
-# against chance: how often an incident falls there, and the chance match share
+# against coincidence: how often an incident falls there, and the probability of matching by coincidence
 m_busy <- slice_max(m_oblast, shcc_n, n = 2, with_ties = FALSE)
 m_period_days <- as.numeric(m_end - m_start) + 1
 m_source <- read_csv(file.path(mpilot, "llm_by_source.csv"), show_col_types = FALSE)
@@ -494,13 +494,18 @@ m_circular_text <- if (nrow(src_ii) == 0) {
   sprintf("Insecurity Insight posts its own updates on ReliefWeb, but none of the %s attacks reached ReliefWeb only through them, so none of the matches is circular in that way.",
           fmt_n(nrow(m_events)))
 } else {
-  sprintf("Part of the match is circular. Insecurity Insight posts its own updates on ReliefWeb, and %s of the attacks reached ReliefWeb only through them (%s matched). Of the %s attacks also reported by other organisations, %s (%s) match, against %s by chance.",
+  sprintf("Part of the match is circular. Insecurity Insight posts its own updates on ReliefWeb, and %s of the attacks reached ReliefWeb only through them (%s matched). Of the %s attacks also reported by other organisations, %s (%s) match, against a %s probability of matching by coincidence.",
           fmt_n(src_ii$events), if (src_ii$matched == src_ii$events) "all" else fmt_n(src_ii$matched),
           fmt_n(src_other$events), fmt_n(src_other$matched), pct(src_other$share_matched), pct(src_other$chance_share))
 }
 
 # The 2022 run, for the publication delay: the summary figure, the trade-offs and the key message
 t22 <- read_csv(file.path(pilot, "llm_timeliness.csv"), show_col_types = FALSE)
+# Attacks whose reports state a given detail (llm_response.csv: one row per detail)
+resp_n <- function(dir, what) {
+  r <- read_csv(file.path(dir, "llm_response.csv"), show_col_types = FALSE)
+  r$events_with[r$measure == what]
+}
 tm22 <- function(prefix, col = "median_days") t22[[col]][str_starts(t22$measure, fixed(prefix))]
 mm22 <- read_csv(file.path(pilot, "llm_match.csv"), show_col_types = FALSE) |> filter(level == "day", window == main_w)
 
@@ -567,10 +572,10 @@ syr_text <- sprintf(paste(
   "The model read the %s English %d reports on Syria that mention health care and coded %s <code>yes</code>, listing %s incidents.",
   "Only %s are dated to the day: most come from monthly summaries. After removing repeats, %s attacks have a governorate,",
   "%s dated to the day and %s to the month only. By day, %s of the %s match an SHCC incident in the same governorate within a day",
-  "(%s would by chance); by month, %s of the %s match (%s, against %s by chance). They cover %s of the %s SHCC incidents of %d",
+  "(%s probability of matching by coincidence); by month, joining attacks in the same place and month, %s of the %s match (%s, against %s). They cover %s of the %s SHCC incidents of %d",
   "that give a governorate."),
   fmt_n(fs("Reports sent to the model")), syr_year, fs("Reports coded yes (a specific attack)"),
-  fs("Incidents the model listed", "day"), fs("Dated to the day", "day"), syr_mo$events,
+  fs("Incidents the model listed", "day"), fs("Dated to the day", "day"), nrow(syr_ev),
   sum(syr_ev$level == "day"), sum(syr_ev$level == "month"), syr_d$events_matched, syr_d$events,
   pct(syr_d$chance_share_events_matched), syr_mo$events_matched, syr_mo$events, pct(syr_mo$share_events_matched),
   pct(syr_mo$chance_share_events_matched), pct(syr_mo$share_shcc_matched), syr_mo$shcc_with_area, syr_year)
@@ -613,7 +618,7 @@ change_rows <- tribble(
   "The model on ReliefWeb", "English reports that mention health care", fmt_n(r22$reports), fmt_n(rm_$reports),
   "The model on ReliefWeb", "Reports coded as describing a specific attack", fmt_n(r22$yes), fmt_n(rm_$yes),
   "The model on ReliefWeb", "Attacks dated to the day, with an oblast, after removing repeats", fmt_n(r22$events), fmt_n(rm_$events),
-  "The model on ReliefWeb", sprintf("Matched to an SHCC incident within ±%d day (by chance)", main_w),
+  "The model on ReliefWeb", sprintf("Matched to an SHCC incident within ±%d day (probability of matching by coincidence)", main_w),
     sprintf("%s (%s)", pct(r22$match), pct(r22$chance)), sprintf("%s (%s)", pct(rm_$match), pct(rm_$chance)),
   "The model on ReliefWeb", "SHCC incidents with an oblast that the model's attacks cover", pct(r22$cover), pct(rm_$cover),
   "The model on ReliefWeb", "Median days from attack to the first ReliefWeb report", fmt_day(r22$to_report), fmt_day(rm_$to_report),
@@ -776,6 +781,11 @@ values <- list(
   m22_report_to_entry = fmt_day(tm22("First ReliefWeb report to SHCC entry")),
   m22_report_to_pub = fmt_day(tm22("First ReliefWeb report to first HDX")),
   src_m22_time = paste(gh("project/output/ukr_2022/llm_timeliness.csv"), "·", gh("project/R/11_match_shcc.R")),
+  # What the reports say about intent, which the public SHCC file does not hold (R/11, llm_response.csv)
+  m_resp_n = fmt_n(resp_n(mpilot, "events")), m_sign_n = fmt_n(resp_n(mpilot, "any_intent_sign")),
+  m_intent_n = fmt_n(resp_n(mpilot, "intent_reported")),
+  m22_resp_n = fmt_n(resp_n(pilot, "events")), m22_sign_n = fmt_n(resp_n(pilot, "any_intent_sign")),
+  src_resp = paste(gh(sprintf("project/%s/llm_response.csv", mpilot)), "·", gh("project/output/ukr_2022/llm_response.csv")),
   m_match_rows = m_match_rows, m_time_rows = m_time_rows,
   m_hand_text = m_hand_text, m_tot_text = m_tot_text,
   src_m_funnel = paste(gh(sprintf("project/%s/llm_funnel.csv", mpilot)), "·", gh("project/R/09_code_reports_llm.R"), "·",

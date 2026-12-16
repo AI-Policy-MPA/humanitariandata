@@ -15,7 +15,7 @@ Every report on [ReliefWeb](https://reliefweb.int) whose primary country is Ukra
 | 2026 (to 28 Oct) | 1,019 | 940 | 718 | 300 | 104 |
 | **Total** | **11,062** | **10,628** | **9,150** | **3,761** | **1,442** |
 
-Source: `../output/reliefweb_ukr_2022_2026_summary.csv`. A report can describe an attack on health care only if it mentions health care, so the 1,583 reports of 2022 in the fifth column are the ones the model read (README, result 4).
+Source: `../output/reliefweb_ukr_2022_2026_summary.csv`. A report can describe an attack on health care only if it mentions health care, so the 1,583 reports of 2022 and the 408 of 2025 in the fifth column are the ones the model read (README, results 4 and 9).
 
 | File | What it is |
 |---|---|
@@ -34,7 +34,7 @@ The same download for Syria (`R/02_reliefweb_pull.R`, `R/05_reliefweb_combine.R 
 | 2026 (to 2 Dec) | 803 | 781 | 583 | 187 | 37 |
 | **Total** | **6,919** | **6,668** | **5,476** | **2,103** | **587** |
 
-Source: `../output/reliefweb_syr_2022_2026_summary.csv`. The 663 reports of 2023 that mention health care are the ones the model read for the Syria pilot (README, result 6). File: `reliefweb_syr_2022_2026_reports.csv` (all 6,919 reports).
+Source: `../output/reliefweb_syr_2022_2026_summary.csv`. The 663 reports of 2023 and the 368 of 2025 that mention health care are the ones the model read for the Syria pilot (README, results 6 and 9). File: `reliefweb_syr_2022_2026_reports.csv` (all 6,919 reports).
 
 Columns of `reliefweb_ukr_2022_2026_reports.csv`:
 
@@ -83,6 +83,8 @@ The exact word lists are in `R/05_reliefweb_combine.R`.
 |---|---|---|---|---|---|
 | `extract_ukr_2022_20261202_222807_*` (2 Dec 2026) | 1,583 English 2022 reports on Ukraine that mention health care | screen v1, extract v2 | 122 | 176 | 434 |
 | `extract_syr_2023_20261202_222853_*` (2 Dec 2026) | 663 English 2023 reports on Syria that mention health care | screen v1, extract v2 | 25 | 39 | 83 |
+| `extract_ukr_2025_20261216_135541_*` (16 Dec 2026) | 408 English 2025 reports on Ukraine that mention health care | screen v1, extract v2 | 56 | 79 | 121 |
+| `extract_syr_2025_20261216_135547_*` (16 Dec 2026) | 368 English 2025 reports on Syria that mention health care | screen v1, extract v2 | 35 | 43 | 33 |
 | `posts_ukr_2022_20261210_124106_*` (10 Dec 2026) | 50 Ukrainian Telegram posts of 2022 that mention health care (`R/16_code_posts_llm.R`, below) | screen v1, extract v2 | 6 | 6 | 0 |
 
 Each run has these files:
@@ -126,7 +128,7 @@ The tables in `../output/social_ukr_2022/` (`R/17_social_pilot.R`) join these to
 
 ## Attacks found by the model and their SHCC match
 
-`llm_events_ukr_2022.csv` and `llm_events_syr_2023.csv` (`R/11_match_shcc.R ukr`, `syr`): the attacks the model's incidents describe with a first-level area and a date in the pilot year, after the same attack in several reports is counted once. Ukraine: 59 attacks between 24 February and 31 December 2022, all dated to the day (README, result 4). Syria: 12 attacks in 2023, 7 dated to the day and 5 to the month only (result 6). An attack's details combine its reports: a yes/no detail is yes if any report says so, a category is the value most reports give, and the numbers killed and injured are shown as the range across reports.
+`llm_events_ukr_2022.csv`, `llm_events_syr_2023.csv`, `llm_events_ukr_2025.csv` and `llm_events_syr_2025.csv` (`R/11_match_shcc.R ukr`, `syr`, `ukr 2025`, `syr 2025`): the attacks the model's incidents describe with a first-level area and a date in the pilot year, after the same attack in several reports is counted once. Ukraine: 59 attacks between 24 February and 31 December 2022, all dated to the day (README, result 4). Syria: 12 attacks in 2023, 7 dated to the day and 5 to the month only (result 6). For 2025 (result 9): Ukraine, 33 attacks, 28 dated to the day and 5 to the month only; Syria, 12 attacks, 4 dated to the day and 8 to the month only. An attack's details combine its reports: a yes/no detail is yes if any report says so, a category is the value most reports give, and the numbers killed and injured are shown as the range across reports.
 
 | Column | Meaning |
 |---|---|

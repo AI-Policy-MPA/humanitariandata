@@ -16,7 +16,7 @@
 #  3. Can it answer the same questions as the ReliefWeb cards? For each question on
 #     the card, the share of cards that answer it, for posts and for the Ukraine 2022
 #     ReliefWeb run; and the cards from posts matched to the SHCC record within a day
-#     in the same oblast, against chance, as in R/11.
+#     in the same oblast, against the probability of matching by coincidence, as in R/11.
 #
 # Inputs
 #   data/processed/telegram_ukr_2022_sample.csv, _channels.csv   (R/15)
@@ -31,7 +31,7 @@
 #   output/social_ukr_2022/social_posts.csv                       one row per post: metadata and model codes, no text
 #   output/social_ukr_2022/social_photos.csv                      one row per photo: metadata markers found
 #   output/social_ukr_2022/social_questions.csv                   each card question: share answered, posts and ReliefWeb
-#   output/social_ukr_2022/social_match.csv                       cards from posts matched to SHCC, and by chance
+#   output/social_ukr_2022/social_match.csv                       cards from posts matched to SHCC, and by coincidence
 #   output/social_ukr_2022/social_view.html, social_sources.html  the panel on toolkit.html (R/13)
 #
 # Run from the project/ folder after R/16 --collect:
@@ -338,8 +338,8 @@ view <- paste0('
     <p class="qbig">', cards_n, ' <span>cards</span></p>
     <p class="qcap">from the ', yes_n, ' of ', n, ' posts the model coded as describing a specific attack on health care</p>
     <ul class="qlist">
-      <li>Matched to an SHCC incident in the same oblast within a day: <b>', match_out$matched, '</b> of ', match_out$events, ' attacks with a date to the day and an oblast (', pct(match_out$share), '; by chance ', pct(match_out$chance_share),
-      '). ReliefWeb cards: ', pct(match_out$rw_share), ' (by chance ', pct(match_out$rw_chance), ').</li>
+      <li>Matched to an SHCC incident in the same oblast within a day: <b>', match_out$matched, '</b> of ', match_out$events, ' attacks with a date to the day and an oblast (', pct(match_out$share), ', against a ', pct(match_out$chance_share), ' probability of matching by coincidence',
+      '). ReliefWeb cards: ', pct(match_out$rw_share), ' (against ', pct(match_out$rw_chance), ').</li>
     </ul>
   </div>
 </div>
@@ -398,5 +398,5 @@ write_file(paste0('    <li>Telegram public channel previews (<code>t.me/s/</code
 
 message(sprintf("Posts: %d; coded yes: %d; cards: %d. Photos checked: %d, with metadata markers: %d.",
                 n, yes_n, cards_n, ph_n, ph_marker))
-message(sprintf("Matched to SHCC within a day: %d of %d (chance %.1f).", match_out$matched, match_out$events, match_out$chance_matched))
+message(sprintf("Matched to SHCC within a day: %d of %d (by coincidence %.1f).", match_out$matched, match_out$events, match_out$chance_matched))
 print(questions)

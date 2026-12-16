@@ -193,7 +193,7 @@ field_rows <- rows_html(vapply(field_keys, function(k) {
 fu <- function(k, col) fields[[col]][fields$iso3 == "ukr" & fields$field == k]
 fs <- function(k, col) fields[[col]][fields$iso3 == "syr" & fields$field == k]
 found_txt <- function(k) {
-  sprintf("%d of %d (%s; %s by chance)", fu(k, "both_say"), fu(k, "shcc_says"), pct(fu(k, "share_of_shcc_found")),
+  sprintf("%d of %d (%s; %s probability of agreeing by coincidence)", fu(k, "both_say"), fu(k, "shcc_says"), pct(fu(k, "share_of_shcc_found")),
           pct(fu(k, "chance_share_of_shcc_found")))
 }
 

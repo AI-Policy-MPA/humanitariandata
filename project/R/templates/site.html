@@ -38,11 +38,11 @@
   --series-2: #3fa9d6;
   --bar-muted: #6b6f76;
   --seq-0: #2e3035;
-  --seq-1: #6b1d21;
-  --seq-2: #9a1f25;
+  --seq-1: #ff9a90;         /* map steps: lightest for the fewest attacks, darkest for the most */
+  --seq-2: #f0443f;
   --seq-3: #cc2229;
-  --seq-4: #f0443f;
-  --seq-5: #ff9a90;
+  --seq-4: #9a1f25;
+  --seq-5: #6b1d21;
   --font-display: "Barlow Condensed", "Avenir Next Condensed", "DIN Condensed", "Arial Narrow", sans-serif;
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -448,7 +448,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
     <div class="drow"><span class="dl">Attack → first ReliefWeb report</span><span class="dbar"><i style="--d: {{m22_days_report}}"></i><b>{{m22_days_report}} days</b></span></div>
     <div class="drow"><span class="dl">First report → entered by Insecurity Insight</span><span class="dbar"><i style="--d: {{m22_report_to_entry}}"></i><b>{{m22_report_to_entry}} days</b></span></div>
     <div class="drow key"><span class="dl">First report → first public release on HDX</span><span class="dbar"><i style="--d: {{m22_report_to_pub}}"></i><b>{{m22_report_to_pub}} days</b></span></div>
-    <p class="src">Data: {{src_m22_time}}. For {{m_year}}, the day each incident was first published cannot be measured: the HDX file is now updated in place, and its earlier versions were not kept.</p>
+    <p class="src">Data: {{src_m22_time}}. For {{m_year}}, the day each incident was first published cannot be measured: HDX now replaces the file with each update and keeps no earlier copies.</p>
   </figure>
   <p class="callout">This page covers the Ukraine pilot in full, and the Syria and occupied Palestinian territory results in brief (<a href="#pilots">below</a>). The <a href="toolkit.html"><strong>Pilot OCHA toolkit</strong></a> puts the method to work: a live map of attacks on health care, read every day from ReliefWeb and the news; a card maker that turns any report, link or document into incident cards; and a guide to what each card holds.</p>
 </section>
@@ -487,8 +487,8 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
 <section id="data">
   <p class="kicker">Step 2 · Assemble some evidence</p>
   <h2>The evidence</h2>
-  <p class="takeaway">A model read {{m_reports}} of OCHA's own ReliefWeb reports from 2022, and every attack it found was checked against the published SHCC record and against chance.</p>
-  <p>Four findings follow: how the published record grew, a test of the model against reports I coded by hand, what the model found in all the reports, and the same checks for Syria and the occupied Palestinian territory.</p>
+  <p class="takeaway">A model read {{m_reports}} of OCHA's own ReliefWeb reports from {{m_year}}, and every attack it found was checked against the published SHCC record and against the probability of matching by coincidence.</p>
+  <p>Five findings follow: how the published record grew, a test of the model against reports I coded by hand, what the model found in all the {{m_year}} reports, the same checks for Syria and the occupied Palestinian territory, and what changed between 2022 and {{m_year}}.</p>
   <h3>Sources</h3>
   <div class="scroll"><table class="text">
     <thead><tr><th>Source</th><th>What it holds</th><th>Used for</th></tr></thead>
@@ -498,7 +498,6 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
       <tr><th scope="row"><a href="https://extranet.who.int/ssa/">WHO Surveillance System for Attacks on Health Care</a></th><td>Attacks verified by WHO</td><td>Running totals, as quoted in ReliefWeb reports</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The README also names the Aid Worker Security Database as a cross-check for health workers; it is not used yet.</p>
   <details class="more"><summary>The ReliefWeb and SHCC data in detail: reports and incidents by year</summary>
 
   <h3>ReliefWeb: {{rw_total}} reports on Ukraine since 2022</h3>
@@ -608,9 +607,6 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
     <li>Entries cluster in a few months ({{entry_months}}), so part of the delay may be back-filling rather than coding time. Insecurity Insight also ran a public map during 2022, which this page does not measure.</li>
     <li>The WHO totals were found with a fixed text pattern ("<em>N</em> attacks on health care") in the page text of English ReliefWeb reports dated 24 February 2022 to 28 February 2023; {{who_n}} reports quote one. Reports that give totals in other words, or only in attached PDFs, are missed. Some reports repeat an older total, so the line shows the highest total quoted so far.</li>
   </ul>
-  <div class="callout">
-    <p><strong>Limits.</strong> {{not_yet}}</p>
-  </div>
   </details>
 </section>
 
@@ -621,7 +617,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
   <p><strong>Question coded.</strong> Does the report describe at least one specific attack on health care? (yes / no). The codebook combines the SHCC <em>Attacks Data Codebook</em> (2019) definitions and event criteria with eight rules for coding whole reports. Rule B2: a "yes" needs an identifiable event (a place, a date, or a particular facility, worker or vehicle); a total alone is "no".</p>
   <p>The 20 reports were coded by hand first ({{hand_yes}} yes, {{hand_no}} no) and committed before any model output existed. The model, <code>claude-opus-5-5</code> through the Anthropic API, then coded the same text with the same codebook, zero-shot. A keyword rule (a health term in the same sentence as a harm word) gives a simple dictionary comparison.</p>
   <figure>
-    <figcaption><strong>Right every time it said yes, but it found few of the attacks</strong> · agreement with my hand codes; always answering "no" scores {{baseline}} accuracy</figcaption>
+    <figcaption><strong>Its one yes was right, but it found few of the attacks</strong> · agreement with my hand codes; always answering "no" scores {{baseline}} accuracy</figcaption>
     <div class="legend"><span style="--sw: var(--series-1)">Language model</span><span style="--sw: var(--series-2)">Keyword rule</span></div>
     <div class="chart" id="c-metrics" data-label="Accuracy, precision, recall and F1 for the model and the keyword rule"></div>
   </figure>
@@ -663,22 +659,24 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
 <section id="model" class="sub">
   <p class="kicker">Step 2 · Finding 3 · The model run</p>
   <h2>What a model found in {{m_reports}} ReliefWeb reports, against the SHCC record</h2>
-  <p class="takeaway">{{m_match_pct}} of the attacks the model found in the {{m_year}} reports match an SHCC incident, against {{m_chance_pct}} by chance. The first ReliefWeb report came a median of {{m_days_report}} days after the attack; SHCC entered the matched attacks a median of {{m_report_to_entry}} days after that report.</p>
+  <p class="takeaway">{{m_match_pct}} of the attacks the model found in the {{m_year}} reports match an SHCC incident, against a {{m_chance_pct}} probability of matching by coincidence. The first ReliefWeb report came a median of {{m_days_report}} days after the attack; SHCC entered the matched attacks a median of {{m_report_to_entry}} days after that report.</p>
   <div class="tiles">
     <div class="tile"><div class="tile-label">Reports coded yes (a specific attack)</div><div class="tile-value">{{m_yes}}</div><div class="tile-sub">of {{m_coded}} coded ({{m_yes_pct}})</div></div>
     <div class="tile"><div class="tile-label">Attacks found, after removing repeats</div><div class="tile-value">{{m_events}}</div><div class="tile-sub">dated to the day, {{m_period}}, with an oblast</div></div>
-    <div class="tile key"><div class="tile-label">Matched to an SHCC incident (same oblast, ±{{m_window}} day)</div><div class="tile-value">{{m_match_pct}}</div><div class="tile-sub">{{m_chance_pct}} expected by chance alone</div></div>
+    <div class="tile key"><div class="tile-label">Matched to an SHCC incident (same oblast, ±{{m_window}} day)</div><div class="tile-value">{{m_match_pct}}</div><div class="tile-sub">{{m_chance_pct}} probability of matching by coincidence</div></div>
     <div class="tile"><div class="tile-label">Days from attack to first ReliefWeb report</div><div class="tile-value">{{m_days_report}}</div><div class="tile-sub">median; attack to SHCC entry: {{m_shcc_lag}} days</div></div>
   </div>
   <figure>
-    <figcaption><strong>Most matches are real: {{m_match_pct}} within a day, against {{m_chance_pct}} by chance</strong> · share of the attacks found that match an SHCC incident, by how many days apart the dates may be; same oblast; each SHCC incident used once</figcaption>
-    <div class="legend"><span style="--sw: var(--series-1)">Actual dates</span><span style="--sw: var(--bar-muted)">Dates moved by 1 to 4 weeks (chance)</span></div>
+    <figcaption><strong>Most matches are real: {{m_match_pct}} within a day, against a {{m_chance_pct}} probability of matching by coincidence</strong> · share of the attacks found that match an SHCC incident, by how many days apart the dates may be; same oblast; each SHCC incident used once</figcaption>
+    <div class="legend"><span style="--sw: var(--series-1)">Actual dates</span><span style="--sw: var(--bar-muted)">Dates moved by 1 to 4 weeks (coincidence)</span></div>
     <div class="chart" id="c-m-chance" data-label="Share of attacks matched to SHCC, actual dates and moved dates"></div>
   </figure>
-  <p>At ±{{m_window}} day, {{m_matched}} of the {{m_events}} attacks ({{m_match_pct}}) match an SHCC incident in the same oblast, against {{m_chance_pct}} by chance; on the same day, {{m_same_day_pct}} against {{m_same_day_chance}}. So most of the attacks the model found are in the SHCC record, and the matches are not chance. Together they cover {{m_shcc_cov}} of the {{m_shcc_known}} SHCC incidents of {{m_year}} that give an oblast.</p>
+  <p>At ±{{m_window}} day, {{m_matched}} of the {{m_events}} attacks ({{m_match_pct}}) match an SHCC incident in the same oblast, against a {{m_chance_pct}} probability of matching by coincidence; on the same day, {{m_same_day_pct}} against {{m_same_day_chance}}. So most of the attacks the model found are in the SHCC record, and the match rate is well above what coincidence gives. Together they cover {{m_shcc_cov}} of the {{m_shcc_known}} SHCC incidents of {{m_year}} that give an oblast.</p>
   <p class="src">Data: {{src_m_match}}</p>
-  <p>{{m_within7}} of the attacks the model found were in a ReliefWeb report within a week of happening (median {{m_days_report}} days); across SHCC's {{m_year}} record, the median from attack to entry is {{m_shcc_lag}} days, and for the matched attacks {{m_matched_entry}} days. For the matched attacks, SHCC entered the incident a median of {{m_report_to_entry}} days after the first ReliefWeb report. When each was first published on HDX cannot be measured, because the file is now updated in place; for 2022, the first public release came a median of {{m22_report_to_pub}} days after the first report. Some matches are chance, so the figures for matched attacks are approximate.</p>
-  <details class="more"><summary>How the model read the reports, and how the matches are tested against chance</summary>
+  <p>The reports also hold what the public SHCC file does not: what they say about intent and the signs of it (such as the facility itself struck, struck before, a second strike on responders, a marked or notified facility, or a precision weapon). They state at least one sign for {{m_sign_n}} of the {{m_resp_n}} attacks the model found in {{m_year}} (dated to the day or the month), and intent itself for {{m_intent_n}}; for 2022, a sign for {{m22_sign_n}} of {{m22_resp_n}}. The public file says where and when an attack happened, not what reports say about whether health care was targeted. The cards record what reports say, not a legal finding.</p>
+  <p class="src">Data: {{src_resp}}</p>
+  <p>{{m_within7}} of the attacks the model found were in a ReliefWeb report within a week of happening (median {{m_days_report}} days); across SHCC's {{m_year}} record, the median from attack to entry is {{m_shcc_lag}} days, and for the matched attacks {{m_matched_entry}} days. For the matched attacks, SHCC entered the incident a median of {{m_report_to_entry}} days after the first ReliefWeb report. When each first became public on HDX cannot be measured, because HDX now replaces the file with each update and keeps no earlier copies; for 2022, the first public release came a median of {{m22_report_to_pub}} days after the first report. Some matches are coincidences, so the figures for matched attacks are approximate.</p>
+  <details class="more"><summary>How the model read the reports, and how the matches are tested against coincidence</summary>
   <p>The same model (<code>{{m_model}}</code>) read all {{m_reports}} English {{m_year}} reports on Ukraine with at least 50 words that mention health care, on {{m_run_date}}, through the Anthropic Message Batches API. In one call per report it applied the screening codebook ({{f_codebook}}, unchanged since the hand-coding test) and the extraction codebook ({{f_extract}}, version 2, the same for every country): is a specific attack described, and if so, for each incident the date, area, place, what was hit, who was harmed, the weapon, who carried it out, what the report says about intent and the effect on care, plus any totals the report quotes. The run cost {{m_cost}}. </p>
   <figure>
     <figcaption><strong>From the reports to the attacks found</strong></figcaption>
@@ -697,10 +695,10 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
 
   <h3>How many are in the SHCC record?</h3>
   <p>Each attack found by the model is paired with an SHCC incident in the same oblast within a set number of days, closest dates first, each SHCC incident used once.</p>
-  <p><strong>Why the matches are compared with chance.</strong> The public SHCC file gives the date and oblast of each incident, but not the town (coordinates are withheld) or a description. A match therefore shows that a model attack and an SHCC incident fall in the same oblast on nearby dates, not that they are the same attack. Where SHCC records many incidents, different attacks pair up often: from {{m_period}}, a period of {{m_period_days}} days, SHCC records {{m_busy}}, about one every {{m_busy_every}} days. A high match rate on its own could reflect how busy an oblast was rather than the model finding the attacks in the record.</p>
-  <p><strong>How chance is measured.</strong> The matching is run eight more times, with every attack moved 7, 14, 21 or 28 days earlier or later, and the share matched is averaged over the eight runs. A moved attack keeps its oblast and stays within four weeks of its real date, on the same day of the week, so it meets SHCC incidents about as often as a real attack in that place and period would. But it is too far from its own incident to match it, so whatever it matches is a different attack. The share matched with moved dates is the "by chance" share: the match rate expected from how busy each oblast was alone. In {{m_busy_areas}}, the oblasts with the most SHCC incidents, it is {{m_busy_chance}} within ±{{m_window}} day; across all {{m_events}} attacks, {{m_chance_pct}}. The gap between the actual share and the chance share is the evidence that the matches are real. Within ±7 days, a date moved by 7 days can still reach its own incident, so the chance share there is too high; ±{{m_window}} day is the main result.</p>
+  <p><strong>Why the matches are compared with coincidence.</strong> The public SHCC file gives the date and oblast of each incident, but not the town (coordinates are withheld) or a description. A match therefore shows that a model attack and an SHCC incident fall in the same oblast on nearby dates, not that they are the same attack. Where SHCC records many incidents, different attacks pair up often: from {{m_period}}, a period of {{m_period_days}} days, SHCC records {{m_busy}}, about one every {{m_busy_every}} days. A high match rate on its own could reflect how busy an oblast was rather than the model finding the attacks in the record.</p>
+  <p><strong>How the probability of matching by coincidence is measured.</strong> The matching is run eight more times, with every attack moved 7, 14, 21 or 28 days earlier or later, and the share matched is averaged over the eight runs. A moved attack keeps its oblast and stays within four weeks of its real date, on the same day of the week, so it meets SHCC incidents about as often as a real attack in that place and period would. But it is too far from its own incident to match it, so whatever it matches is a different attack. The share matched with moved dates is the probability of matching by coincidence: the match rate expected from how busy each oblast was alone. In {{m_busy_areas}}, the oblasts with the most SHCC incidents, it is {{m_busy_chance}} within ±{{m_window}} day; across all {{m_events}} attacks, {{m_chance_pct}}. The gap between the actual share and this probability is the evidence that the matches are real. Within ±7 days, a date moved by 7 days can still reach its own incident, so the probability there is too high; ±{{m_window}} day is the main result.</p>
   <div class="scroll"><table>
-    <thead><tr><th>Dates within</th><th class="num">Attacks matched</th><th class="num">Share</th><th class="num">By chance</th><th class="num">SHCC {{m_year}} incidents matched</th><th class="num">Share of the {{m_shcc_known}} with an oblast</th><th class="num">By chance</th></tr></thead>
+    <thead><tr><th>Dates within</th><th class="num">Attacks matched</th><th class="num">Share</th><th class="num">Probability by coincidence</th><th class="num">SHCC {{m_year}} incidents matched</th><th class="num">Share of the {{m_shcc_known}} with an oblast</th><th class="num">Probability by coincidence</th></tr></thead>
     <tbody>
 {{m_match_rows}}
     </tbody>
@@ -717,6 +715,9 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
     </tbody>
   </table></div>
   <p class="src">Data: {{src_m_time}}</p>
+  <div class="callout">
+    <p><strong>Limits.</strong> {{not_yet}}</p>
+  </div>
   </details>
 
   <h3>The attacks found, one by one</h3>
@@ -755,10 +756,10 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
 <section id="change" class="sub">
   <p class="kicker">Step 2 · Finding 5 · 2022 and {{m_year}}</p>
   <h2>What changed between 2022 and {{m_year}}</h2>
-  <p class="takeaway">SHCC now enters attacks within weeks, not months. The attacks the model finds in ReliefWeb still match the record well above chance, but ReliefWeb carries fewer of them, and later.</p>
+  <p class="takeaway">SHCC now enters attacks within weeks, not months. The attacks the model finds in ReliefWeb still match the record well above the probability of matching by coincidence, but ReliefWeb carries fewer of them, and later.</p>
   <p>The same checks, run on Ukraine in 2022, the first year of the full-scale invasion, and in {{m_year}}, the latest full year. The model, prompt and codebooks are the same in both runs.</p>
   {{change_table}}
-  <p class="note">* The SHCC file on HDX is now updated in place, and its earlier versions were not kept, so the day each {{m_year}} incident was first published cannot be measured. The {{m_year}} record can still change: its first release kept, of May 2026, held more incidents than the current file does. {{change_syr}}</p>
+  <p class="note">* HDX now replaces the SHCC file with each update and keeps no earlier copies, so the day each {{m_year}} incident first became public cannot be measured. The {{m_year}} record can still change: its first release kept, of May 2026, held more incidents than the current file does. {{change_syr}}</p>
   <p class="src">Data: {{src_change}}</p>
 </section>
 
@@ -783,7 +784,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
 <section id="outcomes" class="band">
   <p class="kicker">Step 5 · Project the outcomes</p>
   <h2>How the options compare</h2>
-  <p class="takeaway">A two-speed release that keeps every version makes the record fast and checkable; AI-assisted coding adds a cheap early signal but misses attacks.</p>
+  <p class="takeaway">A two-speed release that keeps every version makes the record fast and checkable; AI-assisted coding adds a cheap early signal and the intent the public record lacks, but it misses attacks and is still retrospective.</p>
   <figure class="glance-fig">
     <figcaption><strong>Only the two-speed release is strong on every measured criterion</strong> · each alternative at a glance; * marks a projection, as in the table below</figcaption>
     <div class="scroll"><table class="glance">
@@ -793,7 +794,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
     <tr><th scope="row">B. More analysts</th><td><span class="rate r2"><i></i><i></i><i></i></span>Could add sources not coded now*</td><td><span class="rate r2"><i></i><i></i><i></i></span>Faster entry, not a faster release*</td><td><span class="rate r3"><i></i><i></i><i></i></span>As today</td><td><span class="rate r1"><i></i><i></i><i></i></span>Staff cost, not estimated</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
     <tr class="rec"><th scope="row">C. Two-speed release, every version kept<em>Start now</em></th><td><span class="rate r3"><i></i><i></i><i></i></span>No change</td><td><span class="rate r3"><i></i><i></i><i></i></span>About a month after the first report, not a year*</td><td><span class="rate r3"><i></i><i></i><i></i></span>Core fields analysts already code</td><td><span class="rate r3"><i></i><i></i><i></i></span>Low: a release standard on HDX*</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
     <tr><th scope="row">D. Pool the sources</th><td><span class="rate r3"><i></i><i></i><i></i></span>Likely the largest gain*</td><td><span class="rate r1"><i></i><i></i><i></i></span>Slower at first, while a shared codebook is agreed*</td><td><span class="rate na"><i></i><i></i><i></i></span>Depends on the shared codebook</td><td><span class="rate r1"><i></i><i></i><i></i></span>High: four organizations</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
-    <tr class="rec"><th scope="row">E. AI-assisted coding<em>In parallel</em></th><td><span class="rate r2"><i></i><i></i><i></i></span>An early signal: covers {{m_shcc_cov}} of SHCC's record</td><td><span class="rate r3"><i></i><i></i><i></i></span>First report {{m_days_report}} days after the attack</td><td><span class="rate r2"><i></i><i></i><i></i></span>Every yes was right, but it found {{tp}} of {{hand_yes}} attacks</td><td><span class="rate r3"><i></i><i></i><i></i></span>About {{m_per_1000}} per 1,000 reports, plus review time</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
+    <tr class="rec"><th scope="row">E. AI-assisted coding, towards live reporting<em>In parallel</em></th><td><span class="rate r2"><i></i><i></i><i></i></span>An early signal: covers {{m_shcc_cov}} of SHCC's record</td><td><span class="rate r2"><i></i><i></i><i></i></span>First report {{m_days_report}} days after the attack; retrospective</td><td><span class="rate r2"><i></i><i></i><i></i></span>Its one yes was right, but it found {{tp}} of {{hand_yes}} attacks</td><td><span class="rate r3"><i></i><i></i><i></i></span>About {{m_per_1000}} per 1,000 reports, plus review time</td><td><span class="rate na"><i></i><i></i><i></i></span>Not measured</td></tr>
     </tbody></table></div>
     <p class="glance-key"><span><span class="rate r3"><i></i><i></i><i></i></span> Strong</span><span><span class="rate r2"><i></i><i></i><i></i></span> Partial</span><span><span class="rate r1"><i></i><i></i><i></i></span> Weak</span><span><span class="rate na"><i></i><i></i><i></i></span> Not measured</span></p>
   </figure>
@@ -808,8 +809,8 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
   <h2>Where the alternatives pull apart</h2>
   <p class="takeaway">Each alternative is strong in one place and weak in another. Three tensions decide the choice.</p>
   <div class="trio">
-    <div><p class="n">Trade-off 1</p><h3>The delay is in publishing</h3><p>For 2022, Insecurity Insight entered the matched attacks a median of {{m22_report_to_entry}} days after the first ReliefWeb report, but the first public release that held them came a median of {{m22_report_to_pub}} days after it. By {{m_year}}, entry took a median of {{lag_m}} days from the attack, but when an attack became public can no longer be checked: the file on HDX is updated in place. That favours a faster, versioned release (C) over more analysts (B).</p></div>
-    <div><p class="n">Trade-off 2</p><h3>Fast, but it misses attacks</h3><p>The model is fast and cheap, but it found only {{tp}} of the {{hand_yes}} reports I had coded as describing an attack, and on damage it agrees with SHCC's coding no more often than chance. Analysts still have to review what it drafts (E).</p></div>
+    <div><p class="n">Trade-off 1</p><h3>The delay is in publishing</h3><p>For the attacks ReliefWeb carried in 2022, Insecurity Insight entered them a median of {{m22_report_to_entry}} days after they first appeared in a report, but they became public on HDX only a median of {{m22_report_to_pub}} days after that report. In {{m_year}} entry is fast too, a median of {{lag_m}} days after the attack. But HDX now replaces the file with each update and keeps no earlier copies, so there is no way to see when an attack first became public. That favours a faster release that keeps every version (C) over more analysts (B), who would speed up entry, which is now fast; their value is in checking live reports from the ground within hours.</p></div>
+    <div><p class="n">Trade-off 2</p><h3>Fast, but it misses attacks</h3><p>The model is fast and cheap, but it found only {{tp}} of the {{hand_yes}} reports I had coded as describing an attack, and on damage it agrees with SHCC's coding no more often than by coincidence. Analysts still have to review what it drafts, and reading published reports, it is retrospective (E).</p></div>
     <div><p class="n">Trade-off 3</p><h3>More coverage costs more effort</h3><p>The attacks found in ReliefWeb reports cover {{m_shcc_cov}} of SHCC's Ukraine {{m_year}} incidents that give an oblast, and {{m_ii_only}} of the {{m_events}} reached ReliefWeb only through Insecurity Insight's own updates. Pooling the sources (D) would close more of the gap, but asks the most of partners.</p></div>
   </div>
   <p>Which weighs more depends on the use: an operational alert needs speed; an annual advocacy report needs completeness. This analysis gives timeliness the most weight, because in 2022 the delay sat in publication, and for {{m_year}} publication cannot be checked; both are steps OCHA can change. Equity matters too, and it is the gap the field names most: SHCC says its counts are likely underestimated because of insecurity and communication disruptions (<a href="https://insecurityinsight.org/wp-content/uploads/2026/04/2025-SHCC-Executive-Summary.pdf">2025 summary</a>). It was not measured for any alternative.</p>
@@ -823,11 +824,11 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
 <section id="recommendation" class="dark">
   <p class="kicker">Step 7 · Decide</p>
   <h2>Make the release fast and checkable, then add the model</h2>
-  <p class="takeaway">Publish a fast core record of each attack, keep every release so users can check what changed and when, and let a model help analysts read the reports.</p>
+  <p class="takeaway">Publish a fast core record of each attack, keep every release so users can check what changed and when, and let a model help analysts read the reports now, as a step towards secure, live reporting from the ground.</p>
   <div class="trio">
     <div><p class="n">Now · Alternative C</p><h3>Two-speed release that users can check</h3><ul><li>Agree with Insecurity Insight to publish a core record on HDX (date, area and type of attack) soon after each incident is entered.</li><li>Keep every release, give each incident the date it was entered and the date it was first published, and log incidents removed or changed. The {{m_rel_first_v}} release held {{m_rel_first}} Ukraine incidents of {{m_year}}; the current file holds {{m_rel_cur}}, with no record of why.</li><li>Keep the full coding for the regular release. It uses fields analysts already code, so the cost is low.</li></ul></div>
-    <div><p class="n">In parallel · Alternative E</p><h3>AI to assist analysts</h3><ul><li>Screen new ReliefWeb reports and the news with a model and draft incident cards, including response details the public file does not hold. It complements the AI tools Insecurity Insight already uses to find incidents (<a href="https://insecurityinsight.org/wp-content/uploads/2026/04/2025-SHCC-Methodology.pdf">methodology</a>).</li><li>Analysts verify every card; damage and perpetrator are never coded without review; an attack only one outlet reports is marked as such.</li><li>About {{m_per_1000}} per 1,000 reports read (<a href="#country">how to run it</a>).</li></ul></div>
-    <div><p class="n">Later</p><h3>More analysts, pooling, and a tailored model</h3><ul><li><strong>More analysts (B):</strong> entry is not the main delay.</li><li><strong>Pooling the sources (D):</strong> the largest gain at the highest cost; without shared data, double counting cannot be checked. Revisit once a shared, versioned core record exists.</li><li><strong>A tailored model, fed from the ground:</strong> a smaller, open model trained on the cards analysts have checked, run by humanitarian organisations on their own servers. Health workers and partners upload reports from the ground; an analyst checks each card before it informs decisions on immediate protection. It could reach attacks the news never covers. Not tested here.</li></ul></div>
+    <div><p class="n">In parallel · Alternative E</p><h3>AI-assisted coding, towards live reporting</h3><ul><li>Insecurity Insight already uses AI to find incidents (<a href="https://insecurityinsight.org/wp-content/uploads/2026/04/2025-SHCC-Methodology.pdf">methodology</a>). What the pilot adds is intent: a model reads OCHA's own ReliefWeb reports and the news and drafts cards that record what each report says about intent and the signs it states, which the public SHCC file does not hold. The {{m_year}} reports state at least one sign for {{m_sign_n}} of the {{m_resp_n}} attacks dated to the day or the month. Analysts can start using it now.</li><li>Analysts verify every card; damage and perpetrator are never coded without review; an attack only one outlet reports is marked as such.</li><li>About {{m_per_1000}} per 1,000 reports read (<a href="#country">how to run it</a>).</li><li>On its own this is retrospective: it tells OCHA what happened, not what to do now. The cards analysts check are the data to train a secure model for live reporting (next column).</li></ul></div>
+    <div><p class="n">Next and later</p><h3>More analysts, pooling, and live reporting from the ground</h3><ul><li><strong>More analysts (B):</strong> not to enter attacks faster, which is already fast, but to check live reports from the ground within hours, so the guidance is timely.</li><li><strong>Pooling the sources (D):</strong> the largest gain at the highest cost; without shared data, double counting cannot be checked. Revisit once a shared, versioned core record exists.</li><li><strong>A secure model for live reporting from the ground:</strong> trained on the cards analysts have checked and run by humanitarian organisations on their own servers. Health workers and partners report an attack as it happens and get live feedback drawn from the checked reports, such as whether to change a route or how to protect a facility. This timely use is what makes AI worth adopting, but only under strict guardrails: protection for the people who report, an analyst check before any guidance goes out, and data-sharing agreements. Without it, the record stays retrospective. Not tested here.</li></ul></div>
   </div>
   <p class="note"><strong>Why this order:</strong> entry has become faster, a median of {{lag_m}} days from attack to entry for Ukraine in {{m_year}}, against {{lag_2022}} for 2022, but no one can check when those incidents became public, and the record still changes after release. ReliefWeb alone is now a thinner and slower source ({{m_rw_reports}} English reports on Ukraine in {{m_year}}, against {{m22_rw_reports}} in 2022), so the model also reads the news. <strong>Not yet known:</strong> whether some places are missed more than others (equity), the gap the field names most; how the method does in other years, other languages and attached PDFs; how the attacks on the live map compare with the SHCC record; and when the {{m_year}} incidents were first published.</p>
 </section>
@@ -835,10 +836,10 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
 <section id="story" class="band">
   <p class="kicker">Step 8 · Tell your story</p>
   <h2>Key message</h2>
-  <p class="takeaway">The record of attacks on health care is mostly complete. In 2022 it was about a year late; by {{m_year}} attacks were entered within weeks, but no one can check when they became public, and the record still changes after release. OCHA can make the release fast and checkable, and a model can help analysts read OCHA's own reports.</p>
+  <p class="takeaway">The record of attacks on health care is mostly complete. In 2022 it was about a year late; by {{m_year}} attacks were entered within weeks, but no one can check when they became public, and the record still changes after release. OCHA can make the release fast and checkable, a model can help analysts read OCHA's own reports now, and a secure model fed by reports from the ground could give timely protection guidance.</p>
   <p class="lead-story">Attacks on health care are rising faster than analysts can code the reports. OCHA publishes the record that Insecurity Insight compiles for SHCC on HDX, and that record is meant to guide the medical response, support accountability and inform protection and access decisions.</p>
-  <p>For Ukraine in 2022, the record was mostly complete: {{m22_match_pct}} of the attacks a model found in OCHA's own ReliefWeb reports match an SHCC incident, against {{m22_chance_pct}} by chance. But it was late. Reports appeared a median of {{m22_days_report}} days after an attack, and Insecurity Insight entered the attacks a median of {{m22_report_to_entry}} days after the first report, yet the first public release that held them came a median of {{m22_report_to_pub}} days after it. In {{m_year}}, {{m_match_pct}} of the attacks the model found match an SHCC incident (against {{m_chance_pct}} by chance), and attacks were entered a median of {{lag_m}} days after they happened. When they were first published cannot be measured, because the file on HDX is updated in place and its earlier versions are not kept.</p>
-  <p>So the first fix is in publishing, not coding: a short core record on HDX soon after entry, with every release kept and every change logged, so users can see what the record held and when. A model can add an early signal and details the public file leaves out, such as whether anyone was killed, at about $7 per 1,000 reports, as long as analysts check its work. It misses attacks described only in general terms, and it does not replace the record.</p>
+  <p>For Ukraine in 2022, the record was mostly complete: {{m22_match_pct}} of the attacks a model found in OCHA's own ReliefWeb reports match an SHCC incident, against a {{m22_chance_pct}} probability of matching by coincidence. But it was late. Reports appeared a median of {{m22_days_report}} days after an attack, and Insecurity Insight entered the attacks a median of {{m22_report_to_entry}} days after the first report, yet they became public on HDX only a median of {{m22_report_to_pub}} days after that report. In {{m_year}}, {{m_match_pct}} of the attacks the model found match an SHCC incident (against a {{m_chance_pct}} probability of matching by coincidence), and attacks were entered a median of {{lag_m}} days after they happened. But HDX now replaces the file with each update and keeps no earlier copies, so there is no way to see when those attacks first became public.</p>
+  <p>So the first fix is in publishing, not coding: a short core record on HDX soon after entry, with every release kept and every change logged, so users can see what the record held and when. A model can add an early signal and what the public file leaves out, above all what reports say about intent and the signs of it, at about $7 per 1,000 reports, as long as analysts check its work. It misses attacks described only in general terms, and it does not replace the record. Insecurity Insight already uses AI to find incidents, and a model reading published reports is still retrospective. The stronger case is timely: a secure model through which workers on the ground report attacks and get live protection guidance, trained on the cards analysts check now and used only under strict guardrails.</p>
   <div class="next"><a class="btn" href="toolkit.html">Open the Pilot OCHA toolkit →</a><a class="btn ghost" href="#reproduce">Rebuild this page</a></div>
 </section>
 
@@ -848,7 +849,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
   <ul class="findings">
     <li><strong>One source in the pilots.</strong> Only ReliefWeb was read. SHCC draws on many more sources, so SHCC incidents with no match are expected; the figures measure what ReliefWeb and a model add, not the completeness of SHCC.</li>
     <li><strong>Partly circular.</strong> Insecurity Insight posts its own updates on ReliefWeb, so some attacks reach ReliefWeb through the organisation that compiles SHCC.</li>
-    <li><strong>Matching by date and area only.</strong> The public SHCC file has no town or description, so some pairs are chance; the moved-date baseline measures how many.</li>
+    <li><strong>Matching by date and area only.</strong> The public SHCC file has no town or description, so some pairs are coincidences; moving the dates measures how many.</li>
     <li><strong>Spelling.</strong> The same attack can appear twice when reports spell a town differently. Repeats are flagged only where the town is spelled the same way.</li>
     <li><strong>Inputs beyond the pilots.</strong> The card maker and the live map also read PDFs, web pages, images and other languages, and news from many outlets; cards from these have not been checked against people.</li>
     <li><strong>Intent.</strong> The cards record what reports say about intent and the signs they state. They are a starting point for an analyst's judgement, not a substitute for it.</li>
@@ -862,7 +863,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
   <ul>
     <li><strong>Defining the problem:</strong> refining the wording of the problem statement.</li>
     <li><strong>Research:</strong> searching for data sources, each reviewed for credibility and validity.</li>
-    <li><strong>Rapid analysis of reports:</strong> Claude Opus 5.5 read 2,246 ReliefWeb reports (Ukraine 2022 and Syria 2023) for $15.43, with the results back within five minutes through the Message Batches API, and 776 reports from 2025 for $5.18. Every attack it found was checked against the SHCC record and against chance, and its screening against 20 reports that were hand-coded.</li>
+    <li><strong>Rapid analysis of reports:</strong> Claude Opus 5.5 read 2,246 ReliefWeb reports (Ukraine 2022 and Syria 2023) for $15.43, with the results back within five minutes through the Message Batches API, and 776 reports from 2025 for $5.18. Every attack it found was checked against the SHCC record and against the probability of matching by coincidence, and its screening against 20 reports that were hand-coded.</li>
     <li><strong>Building the website and the toolkit:</strong> Based on prompts, Claude Code wrote the code for both pages, which are hosted on GitHub Pages. The card maker calls the Claude API through a relay on Cloudflare Workers, on a key with a monthly spending limit, so visitors need no key of their own.</li>
     <li><strong>The live map:</strong> every morning at 05:17 UTC, a GitHub Actions job collects the last two days of ReliefWeb reports, news links from GDELT and 44 news feeds. Claude screens the headlines, reads each report kept with the pilot's prompt and output schema, and stops at $3 a run. Cards that describe the same attack are joined, and an attack only one outlet reports is marked single source. The cards appear without review; in use, an analyst would check each card before it enters the record.</li>
   </ul>
@@ -891,7 +892,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
   <p>A scheduled job ({{f_live_job}}) runs three scripts every morning and commits the new map data to the repository.</p>
   <ol class="findings">
     <li>Collect ({{f_live_pull}}): the ReliefWeb reports posted in the last two days, with their text; links and titles from GDELT's worldwide news index; and links, titles and summaries from the news and agency feeds in {{f_live_sources}}.</li>
-    <li>Read and code ({{f_live_code}}): the model screens the headlines, then reads each report kept, with the pilot's prompt and output schema unchanged. News pages are fetched with Anthropic's web fetch tool, which follows each site's rules for AI tools; sites that refuse are counted, not read. Each run stops at a spending limit of $3.</li>
+    <li>Read and code ({{f_live_code}}): the model screens the headlines, then reads each report kept, with the pilot's prompt and output schema unchanged. News pages are fetched with Anthropic's web fetch tool, which follows each site's rules for AI tools; sites that refuse are counted, not read. Each daily run stops at a spending limit of $3.</li>
     <li>Build ({{f_live_build}}): cards that describe the same attack become one event, placed at the label point of its first-level area from Natural Earth, and written to {{f_live_json}}.</li>
   </ol>
   <p>Report text is never stored in the repository: only titles, links, outlet names and the cards.</p>
@@ -1242,8 +1243,9 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
     });
     const scale = document.getElementById("map-model-scale"); scale.replaceChildren();
     const max = Math.max(...Object.values(modelCount));
-    const labs = modelBins.map((b, i) => {
-      const hi = i < modelBins.length - 1 ? modelBins[i + 1] - 1 : max;
+    const shown = modelBins.filter((b) => b <= max);   // no legend step above the highest count
+    const labs = shown.map((b, i) => {
+      const hi = i < shown.length - 1 ? shown[i + 1] - 1 : max;
       return hi > b ? `${int(b)}–${int(hi)}` : int(b);
     });
     ["None"].concat(labs).forEach((lab, i) => {
@@ -1268,7 +1270,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
       { name: "Attacks found", num: true, get: (r) => int(r.events) },
       { name: "Matched", num: true, get: (r) => int(r.matched) },
       { name: "Share matched", num: true, get: (r) => r.events > 0 ? pct(r.share_matched) : "" },
-      { name: "By chance", num: true, get: (r) => r.events > 0 ? pct(r.chance_share) : "" },
+      { name: "Probability by coincidence", num: true, get: (r) => r.events > 0 ? pct(r.chance_share) : "" },
       { name: "Not found in SHCC", num: true, get: (r) => int(r.not_found) },
       { name: `SHCC ${D.m_year} incidents`, num: true, get: (r) => int(r.shcc_n) }]);
     host.querySelector("summary").textContent = "Show by oblast";
@@ -1350,7 +1352,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
     ], int);
     barChart("c-m-chance", D.m_chance, [
       { key: "observed", name: "Actual dates" },
-      { key: "chance", name: "Moved dates (chance)", cls: "muted" }
+      { key: "chance", name: "Moved dates (coincidence)", cls: "muted" }
     ], pct, 1);
   }
 
