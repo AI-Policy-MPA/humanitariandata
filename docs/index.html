@@ -103,6 +103,14 @@ pre { background: var(--chrome); color: var(--text); border: 1px solid var(--gri
 .m-tile .ml { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .m-tile .mh { font-family: var(--font-display); font-size: 26px; font-weight: 700; text-transform: uppercase; line-height: 1.02; }
 .m-tile.red .mk { color: var(--accent-text); }
+/* Map tile: the SHCC map below, blurred and darkened like the photo on the toolkit tile */
+.m-tile.mapbg { position: relative; overflow: hidden; isolation: isolate; }
+.m-tile.mapbg::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.7) 40%, rgba(0,0,0,0.12) 100%); transition: background 0.15s; }
+.m-tile.mapbg:hover::after, .m-tile.mapbg:focus-visible::after { background: linear-gradient(0deg, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.8) 40%, rgba(0,0,0,0.3) 100%); }
+.m-tile .tile-map { position: absolute; inset: 14px 16px 18% 16px; z-index: -1; pointer-events: none; }   /* the whole country, above the text */
+.m-tile .tile-map svg { display: block; width: 100%; height: 100%; filter: blur(2.5px); }
+.m-tile .tile-map path { stroke: var(--surface); stroke-width: 2; }
+.m-tile .tile-map path.none { fill: #5a5e66; }   /* oblasts with no attack, so the outline of the country shows */
 .m-tile.red .mv { color: var(--accent); }
 .m-tile.pic { background: linear-gradient(0deg, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.78) 55%, rgba(0,0,0,0.4) 100%), var(--hero) center / cover no-repeat, var(--surface); background-blend-mode: normal, luminosity; }
 .m-tile.pic:hover, .m-tile.pic:focus-visible { background: linear-gradient(0deg, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0.5) 100%), var(--hero) center / cover no-repeat, var(--surface); background-blend-mode: normal, luminosity; }
@@ -131,7 +139,7 @@ section.band { --bg: var(--band); }
 section.sub { padding-top: 0; border-top: 0; }
 section.sub > .kicker:first-child { border-top: 1px solid var(--rule); padding-top: 52px; }
 .kicker { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 12px; }
-.takeaway { font-size: 20px; font-weight: 400; line-height: 1.45; color: var(--ink); margin: 8px 0 26px; max-width: 820px; }
+.takeaway { font-size: 20px; font-weight: 400; line-height: 1.45; color: var(--ink); margin: 8px 0 26px; }   /* full width, like the text below it */
 .callout { border-left: 3px solid var(--accent); background: var(--surface); padding: 12px 16px; margin: 18px 0; }
 ul.findings { padding-left: 20px; list-style: square; }
 ul.findings li { margin: 8px 0; }
@@ -261,7 +269,7 @@ figure.photo figcaption a { color: var(--ink); }
 .altcard.rec .altkey { background: var(--accent); color: var(--on-accent); }
 .altcard h3 { margin: 2px 0 6px; font-size: 23px; }
 .altcard h3 em { font-style: normal; font-size: 14px; font-weight: 600; letter-spacing: 0.05em; color: var(--on-accent); background: var(--accent); padding: 3px 8px 2px; margin-left: 10px; vertical-align: 3px; }
-.altcard p { margin: 0; font-size: 15.5px; }
+.altcard p { margin: 0; font-size: 15.5px; }   /* the same size in every card */
 .altcard .tags { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
 .tags span { font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
 .tags span + span::before { content: "· "; color: var(--axis); }
@@ -270,7 +278,7 @@ figure.photo figcaption a { color: var(--ink); }
 .critcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2px; margin: 22px 0; background: var(--chrome); border: 2px solid var(--chrome); }
 .critcards > div { padding: 14px 16px 16px; background: var(--surface); }
 .critcards h3 { margin: 0 0 8px; font-size: 21px; }
-.critcards p { margin: 0; font-size: 14.5px; }
+.critcards p { margin: 0; font-size: 15.5px; }
 
 /* ---- Outcomes at a glance: filled squares ---- */
 table.glance { border-collapse: collapse; font-size: 13.5px; min-width: 720px; margin: 0; }
@@ -293,7 +301,7 @@ table.glance tr.rec th[scope="row"] { box-shadow: inset 4px 0 0 var(--accent); p
 .trio > div { padding: 16px 18px 16px; background: var(--surface); }
 .trio .n { margin: 0; font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
 .trio h3 { margin: 6px 0 10px; font-size: 22px; }
-.trio p, .trio ul { font-size: 15px; margin: 0; }
+.trio p, .trio ul { font-size: 15.5px; margin: 0; }
 .trio ul { padding-left: 18px; list-style: square; }
 .trio li { margin: 6px 0; }
 .trio li::marker { color: var(--accent); }
@@ -361,7 +369,6 @@ footer .disclaimer { color: var(--muted); }
 
 /* ---- Map section: two maps side by side ---- */
 section.wide { padding-left: var(--gutter); padding-right: var(--gutter); }
-section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wide > p { max-width: 900px; }
 .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 2px; background: var(--chrome); border: 2px solid var(--chrome); margin-top: 28px; }
 .maps .mapfig { margin: 0; }
 .maps figcaption { min-height: 3.2em; }
@@ -411,7 +418,7 @@ section.wide > .kicker, section.wide > h2, section.wide > .takeaway, section.wid
   </div>
   <a class="m-tile red" href="#summary"><span class="mk">Entered late</span><span class="mv">41%</span><span class="ml">of Ukraine's 2022 incidents reached the SHCC record after the year ended</span></a>
   <a class="m-tile" href="#summary"><span class="mk">Report to release</span><span class="mv">345</span><span class="ml">median days from the first ReliefWeb report of an attack to its first public release on HDX, Ukraine 2022</span></a>
-  <a class="m-tile" href="#map"><span class="mk">Map</span><span class="mh">Where the 2025 attacks were recorded, and where the model found them</span><span class="ml">Oblast by oblast</span></a>
+  <a class="m-tile mapbg" href="#map"><span class="tile-map" aria-hidden="true"></span><span class="mk">Map</span><span class="mh">Where the 2025 attacks were recorded, and where the model found them</span><span class="ml">Oblast by oblast</span></a>
   <a class="m-tile pic" href="toolkit.html" style="--hero: url('img/huliaipole-ward-2023.jpg')"><span class="mk">Pilot OCHA toolkit</span><span class="mh">A live map of attacks on health care, read from the news every day</span></a>
 </header>
 <nav class="toc" aria-label="Sections">
@@ -1218,6 +1225,19 @@ Rscript R/13_build_toolkit.R</code></pre>
     bins.forEach((b, i) => { if (v >= b) c = i + 1; });
     return c;
   }
+  // Header tile: the same map as a blurred backdrop (decorative; drawn from the same data)
+  (function () {
+    const host = document.querySelector(".m-tile .tile-map");
+    if (!host) return;
+    const L = M.layers[0];
+    const svg = el("svg", { viewBox: `0 0 ${M.width} ${M.height}`, preserveAspectRatio: "xMidYMin meet", focusable: "false" }, host);
+    M.features.forEach((f) => {
+      const u = units[f.unit];
+      const c = classOf(u ? u[L.key] : 0, L.bins);
+      const p = el("path", { d: f.d }, svg);
+      if (c === 0) p.setAttribute("class", "none"); else p.style.fill = `var(--seq-${c})`;
+    });
+  })();
   function binLabels(L) {
     const max = Math.max(...M.units.map((u) => u[L.key]));
     return L.bins.map((b, i) => {
